@@ -15,49 +15,86 @@ body{font:16px/1.45 "Source Sans 3",system-ui,sans-serif;color:var(--zoloto)}
 body.idle{cursor:none}
 .sky{position:fixed;inset:0;background:radial-gradient(90% 75% at 50% 18%,#1d3456 0,#11223b 48%,#0b1626 100%)}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-.art{position:fixed;inset:0;display:grid;place-items:center}
+.art{position:fixed;inset:0;display:grid;place-items:center;transition:opacity 1s}
 .art img{width:96vw;height:96vh;object-fit:contain}
+body.kar .art{opacity:.07}
 @media (prefers-reduced-motion:no-preference){.art img{animation:syayvo 7s ease-in-out infinite alternate}}
 @keyframes syayvo{from{filter:drop-shadow(0 0 6px rgba(243,228,196,.10))}to{filter:drop-shadow(0 0 22px rgba(243,228,196,.32))}}
-#zast{transition:opacity .9s}
-#vid{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .9s}
-#vid.on{opacity:1;pointer-events:auto}
+/* відео: видиме лише в режимі «екран»; для «звуку» гравець прихований під заставкою */
+#vid{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .9s;z-index:1}
+#vid.on{opacity:1;pointer-events:auto;z-index:3}
 #vid iframe,#pl{position:absolute;inset:0;width:100%;height:100%;border:0}
-.pan{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:min(980px,94vw);padding:10px;border-radius:14px;background:rgba(6,12,22,.86);border:1px solid rgba(243,228,196,.22);transition:opacity .4s;z-index:5}
+/* караоке на заставці */
+.kar-t{position:fixed;inset:0;z-index:2;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:6vh 6vw;text-align:center}
+body.kar .kar-t{display:flex}
+.kar-t h2{margin:0 0 1vh;font:500 3.2vh/1.1 Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--tykho)}
+.kar-t .vr{font:600 6.4vh/1.28 "Source Sans 3",sans-serif;color:var(--zoloto);text-shadow:0 2px 18px rgba(0,0,0,.55);white-space:pre-line;transition:opacity .45s}
+.kar-t .vr.fade{opacity:0}
+.kar-t .nm{font:500 2.6vh/1 Oswald,sans-serif;color:var(--tykho);letter-spacing:.08em}
+/* панель ведучого звуку */
+.pan{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:min(1180px,96vw);padding:10px;border-radius:14px;background:rgba(6,12,22,.9);border:1px solid rgba(243,228,196,.22);transition:opacity .4s;z-index:9}
 .pan.off{opacity:0;pointer-events:none}
-.pan button{font:600 15px/1.15 "Source Sans 3",system-ui,sans-serif;min-height:44px;padding:6px 14px;border-radius:10px;border:1px solid rgba(243,228,196,.45);background:transparent;color:var(--zoloto);cursor:pointer;display:flex;align-items:center;gap:8px}
-.pan button b{font:500 13px/1 Oswald,sans-serif;display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--zoloto);color:var(--nich)}
+.pan button{font:600 15px/1.15 "Source Sans 3",system-ui,sans-serif;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid rgba(243,228,196,.45);background:transparent;color:var(--zoloto);cursor:pointer;display:flex;align-items:center;gap:8px;text-align:left}
+.pan button b{flex:none;font:500 13px/1 Oswald,sans-serif;display:grid;place-items:center;min-width:22px;height:22px;padding:0 4px;border-radius:6px;background:var(--zoloto);color:var(--nich)}
+.pan button i{font-style:normal;font-size:12px;color:var(--tykho);font-weight:400}
 .pan button:hover,.pan button.act{background:var(--zoloto);color:var(--nich)}
 .pan button:hover b,.pan button.act b{background:var(--nich);color:var(--zoloto)}
+.pan button:hover i,.pan button.act i{color:#40506a}
 .pan button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.pan .sep{flex-basis:100%;height:0}
 .msg{flex-basis:100%;margin:2px 4px 0;font-size:14px;color:var(--tykho);text-align:center}
 .msg a{color:var(--zoloto)}
+.vol{font:600 14px/1 "Source Sans 3",sans-serif;color:var(--tykho);align-self:center;padding:0 6px}
 </style>
 </head>
 <body>
-<div id="zast">
-  <div class="sky"></div>
-  <canvas id="sn" aria-hidden="true"></canvas>
-  <div class="art"><img src="zastavka-nich.webp" alt="Свято святого Миколая 2026"></div>
-</div>
-<div id="vid" aria-live="polite"><div id="pl"></div></div>
+<div class="sky"></div>
+<canvas id="sn" aria-hidden="true"></canvas>
+<div class="art"><img src="zastavka-nich.webp" alt="Свято святого Миколая 2026"></div>
+<div class="kar-t" aria-live="polite"><h2>Співаймо разом</h2><div class="vr" id="vr"></div><div class="nm" id="nm"></div></div>
+<div id="vid"><div id="pl"></div></div>
 
 <div class="pan" id="pan">
-  <button type="button" data-v="0"><b>1</b>Кліп «Миколай приходить уві сні»</button>
-  <button type="button" data-v="1"><b>2</b>Караоке «Ой хто, хто Миколая любить»</button>
-  <button type="button" id="b-z"><b>0</b>Заставка</button>
+  <button type="button" data-p="0"><b>1</b><span>Кліп «Миколай приходить уві сні»<br><i>відео на екрані · картка №1</i></span></button>
+  <button type="button" data-p="1"><b>2</b><span>«Ішов Миколай лужком бережком»<br><i>звук, заставка · №11</i></span></button>
+  <button type="button" data-p="2"><b>3</b><span>Караоке «Ой хто, хто Миколая любить»<br><i>текст на заставці · №23</i></span></button>
+  <button type="button" data-p="3"><b>4</b><span>«Миколай бородатий»<br><i>звук, заставка · №25</i></span></button>
+  <button type="button" data-p="4"><b>5</b><span>«Jingle Bells»<br><i>звук, заставка · №33</i></span></button>
+  <span class="sep"></span>
+  <button type="button" id="b-z"><b>0</b>Стоп і заставка</button>
+  <button type="button" id="b-dn"><b>↓</b>Тихіше</button>
+  <button type="button" id="b-up"><b>↑</b>Голосніше</button>
+  <span class="vol" id="vol">Гучність 100%</span>
+  <button type="button" id="b-nx"><b>→</b>Наступний куплет</button>
   <button type="button" id="b-fs"><b>F</b>На весь екран</button>
-  <p class="msg" id="msg">Глядачі бачать лише заставку або відео. Панель ховається, коли не рухати мишкою. Пробіл — пауза.</p>
+  <p class="msg" id="msg">Спершу клацніть мишкою по сторінці. Пробіл — пауза. Панель ховається, коли не рухати мишкою.</p>
 </div>
 
 <script>
 {
-const VIDEO=[
-  {id:'smcAvvHAlzU',t:'Кліп «Миколай приходить уві сні»'},
-  {id:'zUS_8YxcJMI',t:'Караоке «Ой хто, хто Миколая любить»'}
+const P_LIST=[
+  {id:'smcAvvHAlzU',t:'Кліп «Миколай приходить уві сні»',m:'ekran'},
+  {id:'a-S7fbGs6Hw',t:'«Ішов Миколай лужком бережком»',m:'zvuk'},
+  {id:'zUS_8YxcJMI',t:'Караоке «Ой хто, хто Миколая любить»',m:'kar'},
+  {id:'Bu3wXdEX0-c',t:'«Миколай бородатий»',m:'zvuk'},
+  {id:'7bx4S2YGS48',t:'«Jingle Bells»',m:'zvuk'}
+];
+const KUPLETY=[
+`Ой, хто, хто Миколая любить,
+Ой, хто, хто Миколаю служить,
+Тому святий Миколай
+На всякий час помагай, Миколаю.`,
+`Ой, хто, хто спішить в Твої двори,
+Того Ти на землі і в морі
+Все хорониш від напасти,
+Не даєш йому пропасти, Миколаю.`,
+`Миколаю, молися за нами,
+Благаєм Тебе зі сльозами.
+Будем Тебе величати,
+Ім’я Твоє прославляти, Миколаю.`
 ];
 const $=s=>document.querySelector(s);
-const pan=$('#pan'),msg=$('#msg'),vid=$('#vid'),zast=$('#zast');
+const pan=$('#pan'),msg=$('#msg'),vid=$('#vid'),vr=$('#vr'),nm=$('#nm'),volEl=$('#vol');
 const MSG0=msg.innerHTML;
 
 /* сніг */
@@ -74,11 +111,22 @@ const draw=()=>{if(run){x.clearRect(0,0,W,H);
 draw();
 
 /* панель ховається */
-let t;const wake=()=>{pan.classList.remove('off');document.body.classList.remove('idle');clearTimeout(t);t=setTimeout(()=>{pan.classList.add('off');document.body.classList.add('idle')},3000)};
+let t;const wake=()=>{pan.classList.remove('off');document.body.classList.remove('idle');clearTimeout(t);t=setTimeout(()=>{pan.classList.add('off');document.body.classList.add('idle')},3500)};
 addEventListener('mousemove',wake);wake();
 
+/* гучність і плавні переходи */
+let vol=100,fadeT=null,P=null,ready=false,want=null,cur=-1;
+const showVol=()=>{volEl.textContent='Гучність '+vol+'%'};
+function setVol(v){vol=Math.max(0,Math.min(100,v));showVol();try{P&&P.setVolume(vol)}catch(e){}}
+function fadeTo(target,ms,done){clearInterval(fadeT);const from=vol,steps=Math.max(1,Math.round(ms/60));let k=0;
+  fadeT=setInterval(()=>{k++;setVol(Math.round(from+(target-from)*k/steps));if(k>=steps){clearInterval(fadeT);done&&done()}},60)}
+
+/* куплети караоке */
+let kup=0;
+function showKup(i){kup=Math.max(0,Math.min(KUPLETY.length-1,i));vr.classList.add('fade');
+  setTimeout(()=>{vr.textContent=KUPLETY[kup];nm.textContent=(kup+1)+' / '+KUPLETY.length;vr.classList.remove('fade')},350)}
+
 /* YouTube */
-let P=null,ready=false,want=null,cur=-1;
 const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';
 s.onerror=()=>{msg.textContent='YouTube не завантажився — перевірте інтернет.'};
 document.head.appendChild(s);
@@ -87,33 +135,42 @@ window.onYouTubeIframeAPIReady=()=>{
     playerVars:{rel:0,modestbranding:1,iv_load_policy:3,playsinline:1,fs:0,disablekb:1,controls:0},
     events:{
       onReady:()=>{ready=true;if(want!==null){const w=want;want=null;play(w)}},
-      onStateChange:e=>{if(e.data===YT.PlayerState.ENDED)zastavka()},
-      onError:e=>{const v=VIDEO[cur];zastavka();
-        msg.innerHTML=`Відео «${v?v.t:''}» не вбудовується (код ${e.data}). Відкрийте його на YouTube: <a href="https://www.youtube.com/watch?v=${v?v.id:''}" target="_blank" rel="noopener">youtube.com/watch?v=${v?v.id:''}</a>`;wake()}
+      onStateChange:e=>{if(e.data===YT.PlayerState.ENDED)stop(true)},
+      onError:e=>{const v=P_LIST[cur];stop(true);
+        msg.innerHTML=`«${v?v.t:''}» не вмикається тут (код ${e.data}). Відкрийте на YouTube: <a href="https://www.youtube.com/watch?v=${v?v.id:''}" target="_blank" rel="noopener">youtube.com/watch?v=${v?v.id:''}</a>`;wake()}
     }});
 };
-function mark(){document.querySelectorAll('.pan [data-v]').forEach(b=>b.classList.toggle('act',+b.dataset.v===cur))}
+function mark(){document.querySelectorAll('.pan [data-p]').forEach(b=>b.classList.toggle('act',+b.dataset.p===cur))}
 function play(i){
-  cur=i;mark();msg.innerHTML=MSG0;
-  if(!ready){want=i;msg.textContent='Завантажую відео…';return}
-  P.loadVideoById(VIDEO[i].id);
-  vid.classList.add('on');run=false;
+  const it=P_LIST[i];cur=i;mark();msg.innerHTML=MSG0;
+  if(!ready){want=i;msg.textContent='Завантажую…';return}
+  clearInterval(fadeT);setVol(100);
+  P.loadVideoById(it.id);
+  vid.classList.toggle('on',it.m==='ekran');run=it.m!=='ekran';
+  document.body.classList.toggle('kar',it.m==='kar');
+  if(it.m==='kar')showKup(0);
 }
-function zastavka(){
-  vid.classList.remove('on');run=true;
-  try{P&&P.stopVideo()}catch(e){}
-  cur=-1;mark();
+function stop(now){
+  const end=()=>{try{P&&P.stopVideo()}catch(e){}setVol(100);vid.classList.remove('on');document.body.classList.remove('kar');run=true;cur=-1;mark()};
+  if(now||cur<0||!P)end();else fadeTo(0,1800,end);
 }
-document.querySelectorAll('.pan [data-v]').forEach(b=>b.addEventListener('click',()=>play(+b.dataset.v)));
-$('#b-z').addEventListener('click',zastavka);
+document.querySelectorAll('.pan [data-p]').forEach(b=>b.addEventListener('click',()=>play(+b.dataset.p)));
+$('#b-z').addEventListener('click',()=>stop());
+$('#b-dn').addEventListener('click',()=>fadeTo(vol-20,500));
+$('#b-up').addEventListener('click',()=>fadeTo(vol+20,500));
+$('#b-nx').addEventListener('click',()=>showKup(kup+1));
 const fs=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){msg.textContent='Натисніть F11, щоб розгорнути на весь екран.'}};
 $('#b-fs').addEventListener('click',fs);
 addEventListener('keydown',e=>{
-  if(e.key==='1')play(0);
-  else if(e.key==='2')play(1);
-  else if(e.key==='0'||e.key==='Escape')zastavka();
-  else if(e.key==='f'||e.key==='F'||e.key==='а'||e.key==='А')fs();
-  else if(e.key===' '&&P&&cur>=0){e.preventDefault();const st=P.getPlayerState();st===1?P.pauseVideo():P.playVideo()}
+  const k=e.key;
+  if(k>='1'&&k<='5'&&k.length===1){play(+k-1)}
+  else if(k==='0'||k==='Escape'){stop()}
+  else if(k==='ArrowDown'){e.preventDefault();fadeTo(vol-20,500)}
+  else if(k==='ArrowUp'){e.preventDefault();fadeTo(vol+20,500)}
+  else if(k==='ArrowRight'){showKup(kup+1)}
+  else if(k==='ArrowLeft'){showKup(kup-1)}
+  else if(k==='f'||k==='F'||k==='а'||k==='А'){fs()}
+  else if(k===' '&&P&&cur>=0){e.preventDefault();const st=P.getPlayerState();st===1?P.pauseVideo():P.playVideo()}
 });
 }
 </script>
