@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Екран свята Миколая</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+:root{--nich:#0b1626;--zoloto:#f3e4c4;--tykho:#cdbf9f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--nich)}
+body{font:16px/1.45 "Source Sans 3",system-ui,sans-serif;color:var(--zoloto)}
+body.idle{cursor:none}
+.sky{position:fixed;inset:0;background:radial-gradient(90% 75% at 50% 18%,#1d3456 0,#11223b 48%,#0b1626 100%)}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.hills{position:fixed;left:0;right:0;bottom:0;width:100%;height:24vh;pointer-events:none}
+.art{position:fixed;inset:0;display:grid;place-items:center;padding:3vh 0 4vh}
+.art img{height:92vh;max-width:90vw;object-fit:contain}
+@media (prefers-reduced-motion:no-preference){.art img{animation:syayvo 7s ease-in-out infinite alternate}}
+@keyframes syayvo{from{filter:drop-shadow(0 0 8px rgba(243,228,196,.10))}to{filter:drop-shadow(0 0 28px rgba(243,228,196,.34))}}
+#zast{transition:opacity .9s}
+#vid{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .9s}
+#vid.on{opacity:1;pointer-events:auto}
+#vid iframe,#pl{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pan{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:min(980px,94vw);padding:10px;border-radius:14px;background:rgba(6,12,22,.86);border:1px solid rgba(243,228,196,.22);transition:opacity .4s;z-index:5}
+.pan.off{opacity:0;pointer-events:none}
+.pan button{font:600 15px/1.15 "Source Sans 3",system-ui,sans-serif;min-height:44px;padding:6px 14px;border-radius:10px;border:1px solid rgba(243,228,196,.45);background:transparent;color:var(--zoloto);cursor:pointer;display:flex;align-items:center;gap:8px}
+.pan button b{font:500 13px/1 Oswald,sans-serif;display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--zoloto);color:var(--nich)}
+.pan button:hover,.pan button.act{background:var(--zoloto);color:var(--nich)}
+.pan button:hover b,.pan button.act b{background:var(--nich);color:var(--zoloto)}
+.pan button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.msg{flex-basis:100%;margin:2px 4px 0;font-size:14px;color:var(--tykho);text-align:center}
+.msg a{color:var(--zoloto)}
+</style>
+</head>
+<body>
+<div id="zast">
+  <div class="sky"></div>
+  <canvas id="sn" aria-hidden="true"></canvas>
+  <svg class="hills" viewBox="0 0 1600 240" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 150 C220 105 420 170 640 140 S1040 95 1260 135 S1500 160 1600 128 V240 H0Z" fill="#162a45"/>
+    <path d="M0 190 C260 160 520 215 800 186 S1300 160 1600 196 V240 H0Z" fill="#1d3352"/>
+  </svg>
+  <div class="art"><img src="zastavka.webp" alt="Свято святого Миколая 2026"></div>
+</div>
+<div id="vid" aria-live="polite"><div id="pl"></div></div>
+
+<div class="pan" id="pan">
+  <button type="button" data-v="0"><b>1</b>Кліп «Миколай приходить уві сні»</button>
+  <button type="button" data-v="1"><b>2</b>Караоке «Ой хто, хто Миколая любить»</button>
+  <button type="button" id="b-z"><b>0</b>Заставка</button>
+  <button type="button" id="b-fs"><b>F</b>На весь екран</button>
+  <p class="msg" id="msg">Глядачі бачать лише заставку або відео. Панель ховається, коли не рухати мишкою. Пробіл — пауза.</p>
+</div>
+
+<script>
+{
+const VIDEO=[
+  {id:'smcAvvHAlzU',t:'Кліп «Миколай приходить уві сні»'},
+  {id:'zUS_8YxcJMI',t:'Караоке «Ой хто, хто Миколая любить»'}
+];
+const $=s=>document.querySelector(s);
+const pan=$('#pan'),msg=$('#msg'),vid=$('#vid'),zast=$('#zast');
+const MSG0=msg.innerHTML;
+
+/* сніг */
+const c=$('#sn'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,H=0,F=[],run=true;
+const size=()=>{const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)};
+const mk=y=>({x:Math.random()*W,y:y??Math.random()*H,r:.8+Math.random()*2.6,s:.25+Math.random()*.9,w:Math.random()*6.28,o:.3+Math.random()*.6});
+size();F=Array.from({length:Math.round(Math.min(260,W*H/8000))},()=>mk());
+addEventListener('resize',size);
+const draw=()=>{if(run){x.clearRect(0,0,W,H);
+  for(const f of F){f.y+=f.s;f.w+=.01;f.x+=Math.sin(f.w)*.35;if(f.y>H+5)Object.assign(f,mk(-5));
+    x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fillStyle=`rgba(243,236,220,${f.o})`;x.fill()}}
+  if(!still)requestAnimationFrame(draw)};
+draw();
+
+/* панель ховається */
+let t;const wake=()=>{pan.classList.remove('off');document.body.classList.remove('idle');clearTimeout(t);t=setTimeout(()=>{pan.classList.add('off');document.body.classList.add('idle')},3000)};
+addEventListener('mousemove',wake);wake();
+
+/* YouTube */
+let P=null,ready=false,want=null,cur=-1;
+const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';
+s.onerror=()=>{msg.textContent='YouTube не завантажився — перевірте інтернет.'};
+document.head.appendChild(s);
+window.onYouTubeIframeAPIReady=()=>{
+  P=new YT.Player('pl',{width:'100%',height:'100%',
+    playerVars:{rel:0,modestbranding:1,iv_load_policy:3,playsinline:1,fs:0,disablekb:1,controls:0},
+    events:{
+      onReady:()=>{ready=true;if(want!==null){const w=want;want=null;play(w)}},
+      onStateChange:e=>{if(e.data===YT.PlayerState.ENDED)zastavka()},
+      onError:e=>{const v=VIDEO[cur];zastavka();
+        msg.innerHTML=`Відео «${v?v.t:''}» не вбудовується (код ${e.data}). Відкрийте його на YouTube: <a href="https://www.youtube.com/watch?v=${v?v.id:''}" target="_blank" rel="noopener">youtube.com/watch?v=${v?v.id:''}</a>`;wake()}
+    }});
+};
+function mark(){document.querySelectorAll('.pan [data-v]').forEach(b=>b.classList.toggle('act',+b.dataset.v===cur))}
+function play(i){
+  cur=i;mark();msg.innerHTML=MSG0;
+  if(!ready){want=i;msg.textContent='Завантажую відео…';return}
+  P.loadVideoById(VIDEO[i].id);
+  vid.classList.add('on');run=false;
+}
+function zastavka(){
+  vid.classList.remove('on');run=true;
+  try{P&&P.stopVideo()}catch(e){}
+  cur=-1;mark();
+}
+document.querySelectorAll('.pan [data-v]').forEach(b=>b.addEventListener('click',()=>play(+b.dataset.v)));
+$('#b-z').addEventListener('click',zastavka);
+const fs=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){msg.textContent='Натисніть F11, щоб розгорнути на весь екран.'}};
+$('#b-fs').addEventListener('click',fs);
+addEventListener('keydown',e=>{
+  if(e.key==='1')play(0);
+  else if(e.key==='2')play(1);
+  else if(e.key==='0'||e.key==='Escape')zastavka();
+  else if(e.key==='f'||e.key==='F'||e.key==='а'||e.key==='А')fs();
+  else if(e.key===' '&&P&&cur>=0){e.preventDefault();const st=P.getPlayerState();st===1?P.pauseVideo():P.playVideo()}
+});
+}
+</script>
+</body>
+</html>
