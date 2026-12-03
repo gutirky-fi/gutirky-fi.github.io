@@ -28,7 +28,11 @@ body.kar .art{opacity:.07}
 .kar-t{position:fixed;inset:0;z-index:2;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:6vh 6vw;text-align:center}
 body.kar .kar-t{display:flex}
 .kar-t h2{margin:0 0 1vh;font:500 3.2vh/1.1 Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--tykho)}
-.kar-t .vr{font:600 6.4vh/1.28 "Source Sans 3",sans-serif;color:var(--zoloto);text-shadow:0 2px 18px rgba(0,0,0,.55);white-space:pre-line;transition:opacity .45s}
+.kar-t .vr{display:flex;flex-direction:column;align-items:center;gap:.8vh;transition:opacity .45s}
+.ln{font:600 6.2vh/1.22 "Source Sans 3",sans-serif;color:rgba(243,228,196,.62);transition:color .4s}
+.ln span{--p:0%;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.ln.done{color:rgba(243,228,196,.38)}
+.ln.now span{background:linear-gradient(90deg,#ffcc66 var(--p),#f3e4c4 var(--p));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
 .kar-t .vr.fade{opacity:0}
 .kar-t .nm{font:500 2.6vh/1 Oswald,sans-serif;color:var(--tykho);letter-spacing:.08em}
 /* панель ведучого звуку */
@@ -67,6 +71,7 @@ body.kar .kar-t{display:flex}
   <span class="vol" id="vol">Гучність 100%</span>
   <button type="button" id="b-nx"><b>→</b>Наступний куплет</button>
   <button type="button" id="b-fs"><b>F</b>На весь екран</button>
+  <button type="button" id="b-rec"><b>R</b>Записати час караоке</button>
   <p class="msg" id="msg">Спершу клацніть мишкою по сторінці. Пробіл — пауза. Панель ховається, коли не рухати мишкою.</p>
 </div>
 
@@ -93,6 +98,10 @@ const KUPLETY=[
 Будем Тебе величати,
 Ім’я Твоє прославляти, Миколаю.`
 ];
+const LINES=KUPLETY.flatMap((v,vi)=>v.split('\n').map(t=>({t,vi})));
+const KEY='ekran-mykolai-kar-'+'zUS_8YxcJMI';
+const BAKED=null;   /* сюди можна вписати записаний час рядків */
+let TIM=BAKED;try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(j)&&j.length===LINES.length+1)TIM=j}catch(e){}
 const $=s=>document.querySelector(s);
 const pan=$('#pan'),msg=$('#msg'),vid=$('#vid'),vr=$('#vr'),nm=$('#nm'),volEl=$('#vol');
 const MSG0=msg.innerHTML;
@@ -122,9 +131,24 @@ function fadeTo(target,ms,done){clearInterval(fadeT);const from=vol,steps=Math.m
   fadeT=setInterval(()=>{k++;setVol(Math.round(from+(target-from)*k/steps));if(k>=steps){clearInterval(fadeT);done&&done()}},60)}
 
 /* куплети караоке */
-let kup=0;
-function showKup(i){kup=Math.max(0,Math.min(KUPLETY.length-1,i));vr.classList.add('fade');
-  setTimeout(()=>{vr.textContent=KUPLETY[kup];nm.textContent=(kup+1)+' / '+KUPLETY.length;vr.classList.remove('fade')},350)}
+let kup=-1,rec=false,REC=[];
+function showKup(i){i=Math.max(0,Math.min(KUPLETY.length-1,i));if(i===kup)return;kup=i;vr.classList.add('fade');
+  setTimeout(()=>{vr.innerHTML='';LINES.forEach((l,li)=>{if(l.vi!==kup)return;const d=document.createElement('div');d.className='ln';d.dataset.i=li;const sp=document.createElement('span');sp.textContent=l.t;d.appendChild(sp);vr.appendChild(d)});
+    nm.textContent=(kup+1)+' / '+KUPLETY.length;vr.classList.remove('fade');paint(-1,0)},350)}
+function paint(i,p){vr.querySelectorAll('.ln').forEach(d=>{const li=+d.dataset.i;d.classList.toggle('done',li<i);d.classList.toggle('now',li===i);d.firstChild.style.setProperty('--p',(li===i?Math.round(p*100):0)+'%')})}
+/* караоке саме: щокадру дивимось час пісні */
+setInterval(()=>{if(cur!==2||!P||!ready)return;let t;try{t=P.getCurrentTime()}catch(e){return}
+  if(rec){return}
+  if(!TIM)return;
+  let i=-1;for(let k=0;k<LINES.length;k++)if(t>=TIM[k])i=k;
+  if(i<0){showKup(0);paint(-1,0);return}
+  if(t>=TIM[LINES.length]){showKup(LINES[LINES.length-1].vi);paint(LINES.length,0);return}
+  showKup(LINES[i].vi);paint(i,Math.min(1,(t-TIM[i])/Math.max(.3,TIM[i+1]-TIM[i])))},50);
+function recStart(){rec=true;REC=[];play(2);msg.textContent='Запис часу: натискайте → щоразу, коли починається новий рядок (1 з '+LINES.length+'). Після останнього рядка — → ще раз. ← — скасувати останнє.';wake()}
+function recTap(){if(!P)return;REC.push(+P.getCurrentTime().toFixed(2));
+  if(REC.length<=LINES.length){const i=REC.length-1;showKup(LINES[i].vi);setTimeout(()=>paint(i,1),kup===LINES[i].vi?0:380);msg.textContent='Запис: рядок '+REC.length+' з '+LINES.length+' — далі →'}
+  if(REC.length===LINES.length+1){rec=false;TIM=REC.slice();try{localStorage.setItem(KEY,JSON.stringify(TIM))}catch(e){}
+    msg.innerHTML='Час записано ✓ Тепер караоке йде саме. Щоб він працював на будь-якому комп’ютері, надішліть Claude цей рядок: <b id="tim"></b>';$('#tim').textContent=JSON.stringify(TIM);wake()}}
 
 /* YouTube */
 const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';
@@ -148,7 +172,7 @@ function play(i){
   P.loadVideoById(it.id);
   vid.classList.toggle('on',it.m==='ekran');run=it.m!=='ekran';
   document.body.classList.toggle('kar',it.m==='kar');
-  if(it.m==='kar')showKup(0);
+  if(it.m==='kar'){kup=-1;showKup(0)}
 }
 function stop(now){
   const end=()=>{try{P&&P.stopVideo()}catch(e){}setVol(100);vid.classList.remove('on');document.body.classList.remove('kar');run=true;cur=-1;mark()};
@@ -158,7 +182,8 @@ document.querySelectorAll('.pan [data-p]').forEach(b=>b.addEventListener('click'
 $('#b-z').addEventListener('click',()=>stop());
 $('#b-dn').addEventListener('click',()=>fadeTo(vol-20,500));
 $('#b-up').addEventListener('click',()=>fadeTo(vol+20,500));
-$('#b-nx').addEventListener('click',()=>showKup(kup+1));
+$('#b-nx').addEventListener('click',()=>rec?recTap():showKup(kup+1));
+$('#b-rec').addEventListener('click',recStart);
 const fs=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){msg.textContent='Натисніть F11, щоб розгорнути на весь екран.'}};
 $('#b-fs').addEventListener('click',fs);
 addEventListener('keydown',e=>{
@@ -167,8 +192,9 @@ addEventListener('keydown',e=>{
   else if(k==='0'||k==='Escape'){stop()}
   else if(k==='ArrowDown'){e.preventDefault();fadeTo(vol-20,500)}
   else if(k==='ArrowUp'){e.preventDefault();fadeTo(vol+20,500)}
-  else if(k==='ArrowRight'){showKup(kup+1)}
-  else if(k==='ArrowLeft'){showKup(kup-1)}
+  else if(k==='ArrowRight'){e.preventDefault();rec?recTap():(!TIM&&showKup(kup+1))}
+  else if(k==='ArrowLeft'){e.preventDefault();if(rec){REC.pop();msg.textContent='Запис: скасовано, зараз рядок '+(REC.length+1)}else if(!TIM)showKup(kup-1)}
+  else if(k==='r'||k==='R'||k==='к'||k==='К'){recStart()}
   else if(k==='f'||k==='F'||k==='а'||k==='А'){fs()}
   else if(k===' '&&P&&cur>=0){e.preventDefault();const st=P.getPlayerState();st===1?P.pauseVideo():P.playVideo()}
 });
