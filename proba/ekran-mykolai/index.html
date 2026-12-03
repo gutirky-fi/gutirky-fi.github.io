@@ -10,16 +10,15 @@
 <style>
 :root{--nich:#0b1626;--zoloto:#f3e4c4;--tykho:#cdbf9f}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--nich)}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff}
 body{font:16px/1.45 "Source Sans 3",system-ui,sans-serif;color:var(--zoloto)}
 body.idle{cursor:none}
-.sky{position:fixed;inset:0;background:radial-gradient(90% 75% at 50% 18%,#1d3456 0,#11223b 48%,#0b1626 100%)}
+.sky{position:fixed;inset:0;background:#fff}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-.hills{position:fixed;left:0;right:0;bottom:0;width:100%;height:24vh;pointer-events:none}
-.art{position:fixed;inset:0;display:grid;place-items:center;padding:3vh 0 4vh}
-.art img{height:92vh;max-width:90vw;object-fit:contain}
+.art{position:fixed;inset:0;display:grid;place-items:center}
+.art img{width:100vw;height:100vh;object-fit:contain}
 @media (prefers-reduced-motion:no-preference){.art img{animation:syayvo 7s ease-in-out infinite alternate}}
-@keyframes syayvo{from{filter:drop-shadow(0 0 8px rgba(243,228,196,.10))}to{filter:drop-shadow(0 0 28px rgba(243,228,196,.34))}}
+@keyframes syayvo{from{filter:brightness(1) saturate(1)}to{filter:brightness(1.04) saturate(1.12)}}
 #zast{transition:opacity .9s}
 #vid{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .9s}
 #vid.on{opacity:1;pointer-events:auto}
@@ -38,12 +37,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 <body>
 <div id="zast">
   <div class="sky"></div>
+  <div class="art"><img src="zastavka-tv.webp" alt="Свято святого Миколая 2026"></div>
   <canvas id="sn" aria-hidden="true"></canvas>
-  <svg class="hills" viewBox="0 0 1600 240" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 150 C220 105 420 170 640 140 S1040 95 1260 135 S1500 160 1600 128 V240 H0Z" fill="#162a45"/>
-    <path d="M0 190 C260 160 520 215 800 186 S1300 160 1600 196 V240 H0Z" fill="#1d3352"/>
-  </svg>
-  <div class="art"><img src="zastavka.webp" alt="Свято святого Миколая 2026"></div>
 </div>
 <div id="vid" aria-live="polite"><div id="pl"></div></div>
 
@@ -70,11 +65,11 @@ const c=$('#sn'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:
 let W=0,H=0,F=[],run=true;
 const size=()=>{const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)};
 const mk=y=>({x:Math.random()*W,y:y??Math.random()*H,r:.8+Math.random()*2.6,s:.25+Math.random()*.9,w:Math.random()*6.28,o:.3+Math.random()*.6});
-size();F=Array.from({length:Math.round(Math.min(260,W*H/8000))},()=>mk());
+size();F=Array.from({length:Math.round(Math.min(140,W*H/14000))},()=>mk());
 addEventListener('resize',size);
 const draw=()=>{if(run){x.clearRect(0,0,W,H);
   for(const f of F){f.y+=f.s;f.w+=.01;f.x+=Math.sin(f.w)*.35;if(f.y>H+5)Object.assign(f,mk(-5));
-    x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fillStyle=`rgba(243,236,220,${f.o})`;x.fill()}}
+    x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fillStyle=`rgba(196,140,80,${f.o*.45})`;x.fill()}}
   if(!still)requestAnimationFrame(draw)};
 draw();
 
