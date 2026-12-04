@@ -23,7 +23,8 @@ body.kar .art{opacity:.07}
 @keyframes syayvo{from{filter:drop-shadow(0 0 4px rgba(255,236,190,.12))}to{filter:drop-shadow(0 0 18px rgba(255,236,190,.38))}}
 /* відео: видиме лише в режимі «екран»; для «звуку» гравець прихований під заставкою */
 #vid{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .9s;z-index:1}
-#vid.on{opacity:1;pointer-events:auto;z-index:3}
+#vid.on{opacity:1;z-index:3}
+#vid,#vid iframe{pointer-events:none!important}
 #vid iframe,#pl{position:absolute;inset:0;width:100%;height:100%;border:0}
 /* караоке на заставці */
 .kar-t{position:fixed;inset:0;z-index:2;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:6vh 6vw;text-align:center}
@@ -184,7 +185,11 @@ function stop(now){
   const end=()=>{try{P&&P.stopVideo()}catch(e){}setVol(100);vid.classList.remove('on');document.body.classList.remove('kar');run=true;cur=-1;mark()};
   if(now||cur<0||!P)end();else fadeTo(0,1800,end);
 }
-document.querySelectorAll('.pan [data-p]').forEach(b=>b.addEventListener('click',()=>play(+b.dataset.p)));
+document.querySelectorAll('.pan [data-p]').forEach(b=>b.addEventListener('click',()=>{play(+b.dataset.p);b.blur()}));
+/* після кліку кнопка не тримає фокус — пробіл і цифри йдуть сторінці */
+document.querySelectorAll('.pan button').forEach(b=>b.addEventListener('mouseup',()=>setTimeout(()=>b.blur(),0)));
+/* якщо фокус утік у вікно YouTube — повертаємо його сторінці */
+addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement&&document.activeElement.tagName==='IFRAME'){document.activeElement.blur();window.focus()}},0));
 $('#b-z').addEventListener('click',()=>stop());
 $('#b-dn').addEventListener('click',()=>fadeTo(vol-20,500));
 $('#b-up').addEventListener('click',()=>fadeTo(vol+20,500));
@@ -192,6 +197,7 @@ $('#b-up').addEventListener('click',()=>fadeTo(vol+20,500));
 const fs=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){msg.textContent='Натисніть F11, щоб розгорнути на весь екран.'}};
 $('#b-fs').addEventListener('click',fs);
 addEventListener('keydown',e=>{
+  if(e.repeat)return;
   const k=e.key;
   if(k>='1'&&k<='5'&&k.length===1){play(+k-1)}
   else if(k==='0'||k==='Escape'){stop()}
