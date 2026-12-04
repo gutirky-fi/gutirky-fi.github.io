@@ -88,6 +88,7 @@ body.m-ekran .pan{display:none!important}
   <button type="button" data-p="3"><b>4</b><span>«Миколай бородатий»<br><i>звук, заставка · №26</i></span></button>
   <button type="button" data-p="4"><b>5</b><span>«Jingle Bells»<br><i>звук, заставка · №34</i></span></button>
   <button type="button" data-p="6"><b>7</b><span>Колядки на саксофоні<br><i>зустріч гостей, по колу</i></span></button>
+  <button type="button" data-p="7"><b>8</b><span>Колядки на фортепіано<br><i>спокійний фон, по колу</i></span></button>
   <button type="button" data-p="5"><b>6</b><span>Фонова музика<br><i>майстерки й кава, грає по колу</i></span></button>
   <span class="sep"></span>
   <button type="button" id="b-z"><b>0</b>Стоп і заставка</button>
@@ -113,7 +114,8 @@ const P_LIST=[
   {id:'Bu3wXdEX0-c',t:'«Миколай бородатий»',m:'zvuk'},
   {id:'7bx4S2YGS48',t:'«Jingle Bells»',m:'zvuk'},
   {list:'PLILhtm9dtczxYvecO5zD5dWQMwBEyolLt',t:'Фон: дитячі новорічні пісні',m:'fon'},
-  {id:'uXhBJI__fVk',t:'Колядки на саксофоні (зустріч гостей)',m:'fon2'}
+  {id:'uXhBJI__fVk',t:'Колядки на саксофоні (зустріч гостей)',m:'fon2'},
+  {id:'iy0Lx9-_yIU',t:'Колядки на фортепіано',m:'fon2'}
 ];
 const KUPLETY=[
 `Ой, хто, хто Миколая любить,
@@ -277,7 +279,7 @@ if(MODE!=='odne'){$('#b-pult').style.display='none'}
 addEventListener('keydown',e=>{
   if(e.repeat)return;
   const k=e.key;
-  if(k>='1'&&k<='7'&&k.length===1){act({t:'play',i:+k-1})}
+  if(k>='1'&&k<='9'&&k.length===1&&P_LIST[+k-1]){act({t:'play',i:+k-1})}
   else if(k==='0'||k==='Escape'){act({t:'stop'})}
   else if(k==='ArrowDown'){e.preventDefault();act({t:'dn'})}
   else if(k==='ArrowUp'){e.preventDefault();act({t:'up'})}
