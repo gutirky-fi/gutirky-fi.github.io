@@ -217,7 +217,9 @@ function curUrl(){if(cur<0||!P)return '';let u='',t=0;try{u=P.getVideoUrl();t=Ma
 function openYT(url){url=url||curUrl();if(!url){msg.textContent='Зараз нічого не грає.';wake();return}
   try{P&&P.pauseVideo()}catch(e){}window.open(url,'_blank');msg.textContent='Відкрито на YouTube, а тут поставлено на паузу (пробіл — продовжити).';wake()}
 let FON={i:0,t:0};try{const j=JSON.parse(localStorage.getItem('ekran-mykolai-fon')||'null');if(j&&typeof j.i==='number')FON=j}catch(e){}
-function saveFon(){if(cur<0||!P||P_LIST[cur].m!=='fon')return;try{const i=P.getPlaylistIndex(),t=P.getCurrentTime();if(i>=0){FON={i,t:Math.max(0,t-2)};localStorage.setItem('ekran-mykolai-fon',JSON.stringify(FON))}}catch(e){}}
+/* після перерви — завжди з початку пісні: якщо поточну вже чути понад 30 с — з наступної, інакше цю ж спочатку */
+function saveFon(){if(cur<0||!P||P_LIST[cur].m!=='fon')return;try{const i=P.getPlaylistIndex(),t=P.getCurrentTime();if(i>=0){FON={i,t};localStorage.setItem('ekran-mykolai-fon',JSON.stringify(FON))}}catch(e){}}
+function fonStart(){let n=0;try{n=P.getPlaylist().length}catch(e){}const nx=(FON.t||0)>30?(FON.i||0)+1:(FON.i||0);return n>0?nx%n:nx}
 setInterval(saveFon,3000);
 let ending=false,unlocked=false,lockT=null;
 function ifr(){try{return P.getIframe()}catch(e){return null}}
@@ -230,7 +232,7 @@ function play(i){
   const it=P_LIST[i];cur=i;mark();msg.innerHTML=MSG0;
   if(!ready){want=i;msg.textContent='Завантажую…';return}
   clearInterval(fadeT);setVol(100);
-  if(it.list){P.loadPlaylist({list:it.list,listType:'playlist',index:FON.i||0,startSeconds:FON.t||0});setTimeout(()=>{try{P.setLoop(true);P.setShuffle(false)}catch(e){}},1500);setVol(60)}else P.loadVideoById(it.id);
+  if(it.list){P.loadPlaylist({list:it.list,listType:'playlist',index:(FON.t||0)>30?(FON.i||0)+1:(FON.i||0),startSeconds:0});setTimeout(()=>{try{P.setLoop(true);P.setShuffle(false)}catch(e){}},1500);setVol(60)}else P.loadVideoById(it.id);
   vid.classList.toggle('on',it.m==='ekran');run=it.m!=='ekran';
   document.body.classList.toggle('kar',it.m==='kar');
   if(it.m==='kar'){kup=-1;showKup(0)}
