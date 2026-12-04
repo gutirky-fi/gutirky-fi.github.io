@@ -82,17 +82,17 @@ body.m-ekran .pan{display:none!important}
 
 <div class="pult-h"><h1>Пульт свята Миколая</h1><p id="zv">Вікно екрана не відкрите — натисніть «Відкрити вікно екрана»</p></div>
 <div class="pan" id="pan">
-  <button type="button" data-p="0"><b>1</b><span>Кліп-збірка (14 хв)<br><i>за 14 хв до початку · №1</i></span></button>
-  <button type="button" data-p="1"><b>2</b><span>«Ішов Миколай лужком бережком»<br><i>звук, заставка · №11</i></span></button>
-  <button type="button" data-p="2"><b>3</b><span>Караоке «Ой хто, хто Миколая любить»<br><i>караоке на екрані · №23</i></span></button>
-  <button type="button" data-p="3"><b>4</b><span>«Миколай бородатий»<br><i>звук, заставка · №26</i></span></button>
-  <button type="button" data-p="4"><b>5</b><span>«Jingle Bells»<br><i>звук, заставка · №35</i></span></button>
-  <button type="button" data-p="6"><b>7</b><span>Колядки на саксофоні<br><i>зустріч гостей, по колу</i></span></button>
-  <button type="button" data-p="7"><b>8</b><span>Колядки на фортепіано<br><i>спокійний фон, по колу</i></span></button>
-  <button type="button" data-p="8"><b>9</b><span>Музика для майстерок<br><i>інструментальна, по колу</i></span></button>
-  <button type="button" data-p="9"><b>G</b><span>Гра: музика 1 хв<br><i>сама стихне — це таймер</i></span></button>
-  <button type="button" data-p="10"><b>D</b><span>Танці<br><i>до 0</i></span></button>
-  <button type="button" data-p="5"><b>6</b><span>Фонова музика<br><i>майстерки й кава, грає по колу</i></span></button>
+  <button type="button" data-p="0"><b>1</b><span>Саксофон — гості заходять<br><i>по колу · №1</i></span></button>
+  <button type="button" data-p="1"><b>2</b><span>Кліп-збірка (14 хв)<br><i>за 14 хв до початку · №1</i></span></button>
+  <button type="button" data-p="2"><b>3</b><span>«Ішов Миколай» — вхід Миколая<br><i>звук · №11</i></span></button>
+  <button type="button" data-p="3"><b>4</b><span>Караоке «Ой хто, хто Миколая любить»<br><i>на екрані · №23</i></span></button>
+  <button type="button" data-p="4"><b>5</b><span>«Миколай бородатий» — подарунки<br><i>звук · №26</i></span></button>
+  <button type="button" data-p="9"><b>G</b><span>Гра: музика 1 хв<br><i>сама стихне · №28</i></span></button>
+  <button type="button" data-p="10"><b>D</b><span>Танці<br><i>до 0 · №28</i></span></button>
+  <button type="button" data-p="5"><b>6</b><span>«Jingle Bells» — фінал<br><i>звук · №35</i></span></button>
+  <button type="button" data-p="6"><b>7</b><span>Фон: дитячі пісні<br><i>майстерки й кава</i></span></button>
+  <button type="button" data-p="7"><b>8</b><span>Фон: фортепіано<br><i>спокійно</i></span></button>
+  <button type="button" data-p="8"><b>9</b><span>Фон: для майстерок<br><i>без слів</i></span></button>
   <span class="sep"></span>
   <button type="button" id="b-z"><b>0</b>Стоп і заставка</button>
   <button type="button" id="b-dn"><b>↓</b>Тихіше</button>
@@ -111,13 +111,13 @@ body.m-ekran .pan{display:none!important}
 <script>
 {
 const P_LIST=[
-  {id:'smcAvvHAlzU',t:'Кліп «Миколай приходить уві сні»',m:'ekran'},
+  {id:'uXhBJI__fVk',t:'Колядки на саксофоні (зустріч гостей)',m:'fon2'},
+  {id:'smcAvvHAlzU',t:'Кліп-збірка «Миколай приходить уві сні»',m:'ekran'},
   {id:'a-S7fbGs6Hw',t:'«Ішов Миколай лужком бережком»',m:'zvuk'},
   {id:'zUS_8YxcJMI',t:'Караоке «Ой хто, хто Миколая любить»',m:'ekran'},
   {id:'Bu3wXdEX0-c',t:'«Миколай бородатий»',m:'zvuk'},
   {id:'7bx4S2YGS48',t:'«Jingle Bells»',m:'zvuk'},
   {list:'PLILhtm9dtczxYvecO5zD5dWQMwBEyolLt',t:'Фон: дитячі новорічні пісні',m:'fon'},
-  {id:'uXhBJI__fVk',t:'Колядки на саксофоні (зустріч гостей)',m:'fon2'},
   {id:'iy0Lx9-_yIU',t:'Колядки на фортепіано',m:'fon2'},
   {id:'pF9ZUQ3fbQ4',t:'Різдвяна музика для майстерок',m:'fon2'},
   {id:'XGzlLwHQJU0',t:'Гра: музика на 1 хвилину',m:'zvuk',limit:60,key:'g'},
