@@ -641,8 +641,8 @@ window.onYouTubeIframeAPIReady=()=>{
   P=new YT.Player('pl',{width:'100%',height:'100%',
     playerVars:{rel:0,modestbranding:1,iv_load_policy:3,playsinline:1,fs:0,disablekb:1,controls:0},
     events:{
-      onReady:()=>{ready=true;try{const f=P.getIframe();f.setAttribute('tabindex','-1');f.setAttribute('inert','')}catch(e){}if(want!==null){const w=want;want=null;play(w)}},
-      onStateChange:e=>{if(e.data===YT.PlayerState.ENDED&&!(cur>=0&&P_LIST[cur].m.startsWith('fon')))stop(true)},
+      onReady:()=>{ready=true;try{const f=P.getIframe();f.setAttribute('tabindex','-1');f.setAttribute('inert','')}catch(e){}if(want!==null){const w=want;want=null;play(w)}else warmLater(300)},
+      onStateChange:e=>{if(cur<0&&warmI>=0){if(e.data===YT.PlayerState.PLAYING){try{P.pauseVideo()}catch(x){}warmOk=true}return}if(e.data===YT.PlayerState.ENDED&&cur>=0&&P_LIST[cur].m==='fon2'){try{P.seekTo(0,true);P.playVideo()}catch(x){}return}if(e.data===YT.PlayerState.ENDED&&!(cur>=0&&P_LIST[cur].m.startsWith('fon')))stop(true)},
       onError:e=>{const v=P_LIST[cur];stop(true);
         const u=v&&v.list?`https://www.youtube.com/playlist?list=${v.list}`:`https://www.youtube.com/watch?v=${v?v.id:''}`;msg.innerHTML=`«${v?v.t:''}» не вмикається тут (код ${e.data}). Відкрийте на YouTube: <a href="${u}" target="_blank" rel="noopener">${u.replace('https://www.','')}</a>`;wake()}
     }});
@@ -668,6 +668,13 @@ function saveFon(){if(cur<0||!P||P_LIST[cur].m!=='fon')return;try{const i=P.getP
 function fonStart(){let n=0;try{n=P.getPlaylist().length}catch(e){}const nx=(FON.t||0)>30?(FON.i||0)+1:(FON.i||0);return n>0?nx%n:nx}
 setInterval(saveFon,3000);
 let gN=0,segStart=0,playAt=0,ending=false,unlocked=false,lockT=null;
+/* «підготовка наперед»: поки нічого не грає, наступна за сценарієм пісня тихо (без звуку, невидимо) завантажується
+   і стає на паузу на першій секунді — тоді клавіша вмикає її одразу. Не вдалося — вмикається як звичайно. */
+const NEXT={0:1,1:2,2:3,3:4,4:9,9:10,10:5};
+let lastI=-1,warmI=-1,warmOk=false,warmT=null;
+const startOf=it=>it.key==='d'?600:it.key==='g'?(gN%8)*180:0;
+function warmLater(ms){clearTimeout(warmT);warmT=setTimeout(()=>{if(cur>=0||!P||!ready)return;const i=lastI<0?0:(lastI===9&&gN<2)?9:NEXT[lastI];if(i==null)return;const it=P_LIST[i];if(!it||it.list)return;
+  try{warmI=i;warmOk=false;P.mute();P.loadVideoById({videoId:it.id,startSeconds:startOf(it)})}catch(e){warmI=-1}},ms)}
 function ifr(){try{return P.getIframe()}catch(e){return null}}
 function lock(){unlocked=false;clearTimeout(lockT);vid.inert=true;vid.classList.remove('click');const f=ifr();if(f){f.setAttribute('inert','');f.blur()}document.body.focus();$('#b-kl').classList.remove('act');msg.innerHTML=MSG0}
 function unlock(){if(!P)return;unlocked=true;vid.inert=false;vid.classList.add('click');const f=ifr();if(f)f.removeAttribute('inert');$('#b-kl').classList.add('act');
@@ -675,17 +682,19 @@ function unlock(){if(!P)return;unlocked=true;vid.inert=false;vid.classList.add('
   clearTimeout(lockT);const tick=()=>{n--;if(n<=0)return lock();msg.textContent='Можна клікнути по відео. Клавіші повернуться через '+n+' с.';lockT=setTimeout(tick,1000)};lockT=setTimeout(tick,1000);wake()}
 function play(i){
   saveFon();ending=false;playAt=Date.now();
-  const it=P_LIST[i];cur=i;mark();msg.innerHTML=MSG0;
+  const it=P_LIST[i];cur=i;lastI=i;mark();msg.innerHTML=MSG0;
   if(!ready){want=i;msg.textContent='Завантажую…';return}
-  clearInterval(fadeT);setVol(100);
-  if(it.list){P.loadPlaylist({list:it.list,listType:'playlist',index:(FON.t||0)>30?(FON.i||0)+1:(FON.i||0),startSeconds:0});setTimeout(()=>{try{P.setLoop(true);P.setShuffle(false)}catch(e){}},1500);setVol(60)}else if(it.key==='d'){segStart=600;P.loadVideoById({videoId:it.id,startSeconds:600})}else if(it.key==='g'){segStart=(gN++%8)*180;P.loadVideoById({videoId:it.id,startSeconds:segStart})}else if(it.m==='fon2'){P.loadPlaylist([it.id]);setTimeout(()=>{try{P.setLoop(true)}catch(e){}},1500);setVol(60)}else P.loadVideoById(it.id);
+  clearInterval(fadeT);setVol(100);clearTimeout(warmT);
+  const wasWarm=warmI===i&&warmOk;warmI=-1;warmOk=false;try{P.unMute()}catch(e){}
+  if(wasWarm){try{const st=startOf(it);segStart=st;if(it.key==='g')gN++;P.seekTo(st,true);P.playVideo();if(it.m==='fon2')setVol(60)}catch(e){}}
+  else if(it.list){P.loadPlaylist({list:it.list,listType:'playlist',index:(FON.t||0)>30?(FON.i||0)+1:(FON.i||0),startSeconds:0});setTimeout(()=>{try{P.setLoop(true);P.setShuffle(false)}catch(e){}},1500);setVol(60)}else if(it.key==='d'){segStart=600;P.loadVideoById({videoId:it.id,startSeconds:600})}else if(it.key==='g'){segStart=(gN++%8)*180;P.loadVideoById({videoId:it.id,startSeconds:segStart})}else if(it.m==='fon2'){P.loadPlaylist([it.id]);setTimeout(()=>{try{P.setLoop(true)}catch(e){}},1500);setVol(60)}else P.loadVideoById(it.id);
   vid.classList.toggle('on',it.m==='ekran');run=it.m!=='ekran';
   document.body.classList.toggle('kar',it.m==='kar');
   if(it.m==='kar'){kup=-1;showKup(0)}
 }
 function stop(now){
   saveFon();
-  const end=()=>{ending=false;try{P&&P.stopVideo()}catch(e){}setVol(100);vid.classList.remove('on');document.body.classList.remove('kar');run=true;cur=-1;mark()};
+  const end=()=>{ending=false;try{P&&P.stopVideo()}catch(e){}setVol(100);vid.classList.remove('on');document.body.classList.remove('kar');run=true;cur=-1;mark();warmI=-1;warmOk=false;warmLater(1500)};
   if(now||cur<0||!P)end();else fadeTo(0,1800,end);
 }
 function doLocal(c){if(c.t==='play')play(c.i);else if(c.t==='stop')stop();else if(c.t==='dn')fadeTo(vol-20,500);else if(c.t==='up')fadeTo(vol+20,500);
