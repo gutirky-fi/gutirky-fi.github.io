@@ -217,7 +217,7 @@ const mmss=t=>{t=Math.max(0,Math.round(t||0));return Math.floor(t/60)+':'+String
 const tmEl=$('#tm');
 setInterval(()=>{if(MODE==='pult')return;if(cur<0||!P||!ready){tmEl.textContent='Нічого не грає';return}
   let t=0,d=0;try{t=P.getCurrentTime();d=P.getDuration()}catch(e){}
-  {const it=P_LIST[cur];if(it&&it.limit&&cur>=0&&!ending&&t>=it.limit-2){ending=true;fadeTo(0,1800,()=>stop(true))}}
+  {const it=P_LIST[cur];if(it&&it.limit&&cur>=0&&!ending&&Date.now()-playAt>3000&&t>=segStart&&t-segStart>=it.limit-2){ending=true;fadeTo(0,1800,()=>stop(true))}}
   if(d>0&&cur>=0&&!P_LIST[cur].m.startsWith('fon')&&!ending&&d-t<8&&P.getPlayerState()===1){ending=true;vid.classList.remove('on');run=true;fadeTo(0,Math.max(800,(d-t)*1000-300),()=>stop(true))}
   if(!unlocked&&document.activeElement&&document.activeElement.tagName==='IFRAME'){document.activeElement.blur();document.body.focus()}
   tmEl.textContent=d>0?`${mmss(t)} / ${mmss(d)} · залишилось ${mmss(d-t)}`:'Завантажую…'},500);
@@ -233,18 +233,18 @@ try{localStorage.removeItem('ekran-mykolai-fon')}catch(e){}
 function saveFon(){if(cur<0||!P||P_LIST[cur].m!=='fon')return;try{const i=P.getPlaylistIndex(),t=P.getCurrentTime();if(i>=0){FON={i,t}}}catch(e){}}
 function fonStart(){let n=0;try{n=P.getPlaylist().length}catch(e){}const nx=(FON.t||0)>30?(FON.i||0)+1:(FON.i||0);return n>0?nx%n:nx}
 setInterval(saveFon,3000);
-let gN=0,ending=false,unlocked=false,lockT=null;
+let gN=0,segStart=0,playAt=0,ending=false,unlocked=false,lockT=null;
 function ifr(){try{return P.getIframe()}catch(e){return null}}
 function lock(){unlocked=false;clearTimeout(lockT);vid.inert=true;vid.classList.remove('click');const f=ifr();if(f){f.setAttribute('inert','');f.blur()}document.body.focus();$('#b-kl').classList.remove('act');msg.innerHTML=MSG0}
 function unlock(){if(!P)return;unlocked=true;vid.inert=false;vid.classList.add('click');const f=ifr();if(f)f.removeAttribute('inert');$('#b-kl').classList.add('act');
   let n=15;msg.textContent='Можна клікнути по відео (наприклад, «Пропустити рекламу»). Керування клавішами повернеться через '+n+' с.';
   clearTimeout(lockT);const tick=()=>{n--;if(n<=0)return lock();msg.textContent='Можна клікнути по відео. Клавіші повернуться через '+n+' с.';lockT=setTimeout(tick,1000)};lockT=setTimeout(tick,1000);wake()}
 function play(i){
-  saveFon();ending=false;
+  saveFon();ending=false;playAt=Date.now();
   const it=P_LIST[i];cur=i;mark();msg.innerHTML=MSG0;
   if(!ready){want=i;msg.textContent='Завантажую…';return}
   clearInterval(fadeT);setVol(100);
-  if(it.list){P.loadPlaylist({list:it.list,listType:'playlist',index:(FON.t||0)>30?(FON.i||0)+1:(FON.i||0),startSeconds:0});setTimeout(()=>{try{P.setLoop(true);P.setShuffle(false)}catch(e){}},1500);setVol(60)}else if(it.key==='d'){P.loadVideoById({videoId:it.id,startSeconds:600})}else if(it.key==='g'){P.loadVideoById({videoId:it.id,startSeconds:(gN++%8)*180})}else if(it.m==='fon2'){P.loadPlaylist([it.id]);setTimeout(()=>{try{P.setLoop(true)}catch(e){}},1500);setVol(60)}else P.loadVideoById(it.id);
+  if(it.list){P.loadPlaylist({list:it.list,listType:'playlist',index:(FON.t||0)>30?(FON.i||0)+1:(FON.i||0),startSeconds:0});setTimeout(()=>{try{P.setLoop(true);P.setShuffle(false)}catch(e){}},1500);setVol(60)}else if(it.key==='d'){segStart=600;P.loadVideoById({videoId:it.id,startSeconds:600})}else if(it.key==='g'){segStart=(gN++%8)*180;P.loadVideoById({videoId:it.id,startSeconds:segStart})}else if(it.m==='fon2'){P.loadPlaylist([it.id]);setTimeout(()=>{try{P.setLoop(true)}catch(e){}},1500);setVol(60)}else P.loadVideoById(it.id);
   vid.classList.toggle('on',it.m==='ekran');run=it.m!=='ekran';
   document.body.classList.toggle('kar',it.m==='kar');
   if(it.m==='kar'){kup=-1;showKup(0)}
