@@ -216,9 +216,10 @@ function curUrl(){if(cur<0||!P)return '';let u='',t=0;try{u=P.getVideoUrl();t=Ma
   let r='https://www.youtube.com/watch?v='+id+(t>0?'&t='+t+'s':'');const it=P_LIST[cur];if(it&&it.list)r+='&list='+it.list;return r}
 function openYT(url){url=url||curUrl();if(!url){msg.textContent='Зараз нічого не грає.';wake();return}
   try{P&&P.pauseVideo()}catch(e){}window.open(url,'_blank');msg.textContent='Відкрито на YouTube, а тут поставлено на паузу (пробіл — продовжити).';wake()}
-let FON={i:0,t:0};try{const j=JSON.parse(localStorage.getItem('ekran-mykolai-fon')||'null');if(j&&typeof j.i==='number')FON=j}catch(e){}
+let FON={i:0,t:0};   /* місце в плейлисті пам'ятаємо лише, поки сторінка відкрита; оновили — з першої пісні */
+try{localStorage.removeItem('ekran-mykolai-fon')}catch(e){}
 /* після перерви — завжди з початку пісні: якщо поточну вже чути понад 30 с — з наступної, інакше цю ж спочатку */
-function saveFon(){if(cur<0||!P||P_LIST[cur].m!=='fon')return;try{const i=P.getPlaylistIndex(),t=P.getCurrentTime();if(i>=0){FON={i,t};localStorage.setItem('ekran-mykolai-fon',JSON.stringify(FON))}}catch(e){}}
+function saveFon(){if(cur<0||!P||P_LIST[cur].m!=='fon')return;try{const i=P.getPlaylistIndex(),t=P.getCurrentTime();if(i>=0){FON={i,t}}}catch(e){}}
 function fonStart(){let n=0;try{n=P.getPlaylist().length}catch(e){}const nx=(FON.t||0)>30?(FON.i||0)+1:(FON.i||0);return n>0?nx%n:nx}
 setInterval(saveFon,3000);
 let ending=false,unlocked=false,lockT=null;
