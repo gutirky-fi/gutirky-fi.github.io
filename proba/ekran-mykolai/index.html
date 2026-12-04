@@ -88,7 +88,7 @@ body.m-ekran .pan{display:none!important}
   <button type="button" id="b-pult"><b>П</b>Пульт в окремому вікні</button>
   <button type="button" id="b-okno"><b>⧉</b>Відкрити вікно екрана</button>
   <button type="button" id="b-kl"><b>K</b>Клік по відео (пропустити рекламу)</button>
-  <p class="msg" id="msg">Спершу клацніть мишкою по сторінці. Пробіл — пауза. Панель ховається, коли не рухати мишкою.</p>
+  <p class="msg" id="msg"><b>H</b> — сховати/показати цю панель. Спершу клацніть мишкою по сторінці. Пробіл — пауза. Панель ховається, коли не рухати мишкою.</p>
 </div>
 
 <script>
@@ -139,8 +139,12 @@ const draw=()=>{if(run){x.clearRect(0,0,W,H);
 draw();
 
 /* панель ховається */
-let t;const wake=()=>{if(MODE==='ekran'){pan.classList.add('off');return}if(MODE==='pult'){pan.classList.remove('off');return}pan.classList.remove('off');document.body.classList.remove('idle');clearTimeout(t);t=setTimeout(()=>{pan.classList.add('off');document.body.classList.add('idle')},3500)};
-addEventListener('mousemove',wake);wake();
+/* панель відкривається лише клавішею H (Р); рух мишки показує тільки курсор */
+let t,panOn=false;
+const setPan=v=>{panOn=v;if(MODE==='ekran')v=false;if(MODE==='pult')v=true;pan.classList.toggle('off',!v)};
+const wake=()=>{setPan(true)};          /* для важливих повідомлень (помилки, реклама) */
+const curs=()=>{document.body.classList.remove('idle');clearTimeout(t);t=setTimeout(()=>document.body.classList.add('idle'),2500)};
+addEventListener('mousemove',curs);curs();setPan(false);
 
 /* гучність і плавні переходи */
 let vol=100,fadeT=null,P=null,ready=false,want=null,cur=-1;
@@ -244,6 +248,7 @@ addEventListener('keydown',e=>{
   else if(k==='ArrowUp'){e.preventDefault();act({t:'up'})}
   else if(k==='f'||k==='F'||k==='а'||k==='А'){if(MODE!=='pult')fs()}
   else if(k==='k'||k==='K'||k==='л'||k==='Л'){act({t:'kl'})}
+  else if(k==='h'||k==='H'||k==='р'||k==='Р'){setPan(!panOn)}
   else if(k===' '){e.preventDefault();act({t:'pause'})}
 });
 }
