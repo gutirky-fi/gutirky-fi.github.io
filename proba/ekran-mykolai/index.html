@@ -65,7 +65,14 @@ body.m-odne .pan .vol{font-size:12px}
 .pan .stop{border-color:#f0a58a;color:#ffd2c2}
 body.m-odne .pan .tm{grid-column:1/-1}
 body.m-odne .pan .stop{justify-content:flex-start}
-body.m-odne .pan .vol{grid-column:1/-1}
+body.m-odne .pan .vol{grid-column:auto}
+.pan .volbar{flex-basis:100%;grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center}
+.pan .volbar .vol{min-width:4.2em;text-align:center;font:600 16px/1 Oswald,sans-serif;color:var(--zoloto)}
+body.m-tel .lbl-vol,body.m-tel .lbl-in,body.m-tel #b-kl,body.m-tel #b-yt{display:none!important}
+body.m-tel .pan.pan{padding-bottom:110px}
+body.m-tel .pan .volbar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(6,12,22,.97);border-top:1px solid rgba(243,228,196,.3)}
+body.m-tel .pan .volbar button{min-height:58px;justify-content:center;font-size:17px}
+body.m-tel .pan .volbar .vol{font-size:20px}
 #qr{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:rgba(5,10,20,.7)}
 #qr.on{display:grid}
 .qr-box{display:flex;align-items:center;gap:40px;background:#1b1d21;color:#e8f3ec;border:1px solid rgba(232,243,236,.15);border-radius:22px;padding:34px 44px 34px 34px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
@@ -124,17 +131,15 @@ body.m-ekran .pan{display:none!important}
   <button type="button" data-p="7"><b>8</b><span>Колядки на фортепіано<br><i>спокійно</i></span></button>
   <button type="button" data-p="8"><b>9</b><span>Для майстерок<br><i>без слів</i></span></button>
   <button type="button" id="b-nx2"><b>→</b><span>Наступна дитяча пісня<br><i>лише після 7</i></span></button>
-  <p class="lbl">Гучність</p>
-  <button type="button" id="b-dn"><b>↓</b>Тихіше</button>
-  <button type="button" id="b-up"><b>↑</b>Голосніше</button>
-  <span class="vol" id="vol">Гучність 100%</span>
-  <p class="lbl">Інше</p>
+  <p class="lbl lbl-vol">Гучність</p>
+  <div class="volbar"><button type="button" id="b-dn"><b>↓</b>Тихіше</button><span class="vol" id="vol">100%</span><button type="button" id="b-up"><b>↑</b>Голосніше</button></div>
+  <p class="lbl lbl-in">Інше</p>
   <button type="button" id="b-fs"><b>F</b>На весь екран</button>
   <button type="button" id="b-kl"><b>K</b>Клік по відео (реклама)</button>
   <button type="button" id="b-yt"><b>Y</b>Відкрити на YouTube</button>
   <button type="button" id="b-tel"><b>T</b>Пульт на телефоні (QR)</button>
-  <button type="button" id="b-pult"><b>П</b>Пульт в окремому вікні</button>
-  <button type="button" id="b-okno"><b>⧉</b>Відкрити вікно екрана</button>
+  <button type="button" id="b-pult" hidden></button>
+  <button type="button" id="b-okno" hidden></button>
   <p class="msg" id="msg"><b>H</b> — показати панель на 4 секунди. Спершу клацніть мишкою по сторінці. Пробіл — пауза. Панель ховається, коли не рухати мишкою.</p>
 </div>
 
@@ -568,7 +573,9 @@ const BAKED=null;   /* сюди можна вписати записаний ч�
 let TIM=BAKED;try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(j)&&j.length===LINES.length+1)TIM=j}catch(e){}
 const $=s=>document.querySelector(s);
 const TEL=(location.hash.match(/^#tel-(\d{6})$/)||[])[1]||'';
-const MODE=TEL?'tel':location.hash==='#ekran'?'ekran':location.hash==='#pult'?'pult':'odne';
+/* окреме вікно пульта прибрано (з 04.12): лише ноутбук + телефон */
+if(!TEL&&location.hash){history.replaceState(null,'',location.pathname)}
+const MODE=TEL?'tel':'odne';
 const REMOTE=MODE==='pult'||MODE==='tel';
 const BC=('BroadcastChannel' in window)?new BroadcastChannel('ekran-mykolai'):null;
 document.body.classList.add('m-'+MODE);
@@ -601,7 +608,7 @@ addEventListener('mousemove',curs);curs();setPan(false);
 
 /* гучність і плавні переходи */
 let vol=100,fadeT=null,P=null,ready=false,want=null,cur=-1;
-const showVol=()=>{volEl.textContent='Гучність '+vol+'%'};
+const showVol=()=>{volEl.textContent=vol+'%'};
 function setVol(v){vol=Math.max(0,Math.min(100,v));showVol();try{P&&P.setVolume(vol)}catch(e){}}
 function fadeTo(target,ms,done){clearInterval(fadeT);const from=vol,steps=Math.max(1,Math.round(ms/60));let k=0;
   fadeT=setInterval(()=>{k++;setVol(Math.round(from+(target-from)*k/steps));if(k>=steps){clearInterval(fadeT);done&&done()}},60)}
@@ -690,7 +697,7 @@ if(MODE==='ekran'&&BC){BC.onmessage=e=>{if(e.data&&e.data.c)doLocal(e.data.c)};
   setInterval(()=>BC.postMessage({s:{cur,tm:tmEl.textContent,vol,msg:msg.innerHTML,kl:unlocked,url:curUrl()}}),400)}
 let seen=0;
 let lastUrl='';
-function applyS(s){seen=Date.now();lastUrl=s.url||'';cur=s.cur;mark();tmEl.textContent=s.tm;volEl.textContent='Гучність '+s.vol+'%';msg.innerHTML=s.msg;$('#b-kl').classList.toggle('act',s.kl);$('#zv').textContent=MODE==='tel'?'Телефон підключений до екрана ✓':'Вікно екрана підключене ✓';$('#zv').className='ok'}
+function applyS(s){seen=Date.now();lastUrl=s.url||'';cur=s.cur;mark();tmEl.textContent=s.tm;volEl.textContent=s.vol+'%';msg.innerHTML=s.msg;$('#b-kl').classList.toggle('act',s.kl);$('#zv').textContent=MODE==='tel'?'Телефон підключений до екрана ✓':'Вікно екрана підключене ✓';$('#zv').className='ok'}
 /* ---- пульт на телефоні: екран — «господар» з кодом, телефон підключається за QR ---- */
 let telCode='';
 if((MODE==='odne'||MODE==='ekran')&&window.GutirkaNet){
@@ -727,7 +734,7 @@ $('#b-kl').addEventListener('click',()=>act({t:'kl'}));
 $('#b-pult').addEventListener('click',()=>{window.open(location.pathname+'#pult','pult-mykolai','width=1100,height=700');location.replace(location.pathname+'#ekran');location.reload()});
 $('#b-okno').addEventListener('click',()=>window.open(location.pathname+'#ekran','ekran-mykolai'));
 if(REMOTE){$('#b-fs').style.display='none';$('#b-pult').style.display='none';$('#b-tel').style.display='none';document.title='Пульт — свято Миколая'}else{$('#b-okno').style.display='none'}
-if(MODE==='tel'){$('#b-okno').style.display='none';document.body.classList.add('m-pult')}
+if(MODE==='tel'){$('#b-okno').style.display='none';document.body.classList.add('m-pult','m-tel');msg.textContent=''}
 $('#b-tel').addEventListener('click',()=>showQR());
 function showQR(){if(!telCode)return;const u=location.origin+location.pathname+'#tel-'+telCode;$('#qr-img').innerHTML=qrSvg(u,300,{eye:'#e8f3ec'});$('#qr-code').textContent=telCode.slice(0,3)+' '+telCode.slice(3);$('#qr').classList.add('on');clearTimeout(window.qrT);window.qrT=setTimeout(()=>$('#qr').classList.remove('on'),45000)}
 $('#qr').addEventListener('click',()=>$('#qr').classList.remove('on'));
