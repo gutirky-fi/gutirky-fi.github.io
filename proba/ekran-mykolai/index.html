@@ -52,6 +52,15 @@ body.kar .kar-t{display:flex}
 .msg{flex-basis:100%;margin:2px 4px 0;font-size:14px;color:var(--tykho);text-align:center}
 .msg a{color:var(--zoloto)}
 .tm{font:600 15px/1.2 "Source Sans 3",sans-serif;color:var(--zoloto);align-self:center;padding:6px 10px;border-radius:10px;background:rgba(243,228,196,.1);font-variant-numeric:tabular-nums}
+/* маленька панель у правому нижньому куті (звичайний режим) */
+body.m-odne .pan{left:auto;right:14px;bottom:14px;transform:none;width:min(380px,46vw);display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:8px;background:rgba(6,12,22,.72);border-radius:12px}
+body.m-odne .pan button{min-height:34px;padding:4px 8px;font-size:13px;gap:6px}
+body.m-odne .pan button i,body.m-odne .pan button br{display:none}
+body.m-odne .pan button b{min-width:18px;height:18px;font-size:11px}
+body.m-odne .pan .sep{display:none}
+body.m-odne .pan .tm,body.m-odne .pan .msg{grid-column:1/-1;font-size:12px;text-align:left;margin:0}
+body.m-odne .pan .tm{font-size:14px;padding:4px 8px}
+body.m-odne .pan .vol{font-size:12px}
 .pult-h{display:none}
 body.m-pult .pult-h{display:block;position:relative;z-index:9;text-align:center;padding:5vh 4vw 0}
 .pult-h h1{margin:0 0 6px;font:600 34px/1.1 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--zoloto)}
