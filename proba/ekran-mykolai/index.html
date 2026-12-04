@@ -691,7 +691,7 @@ if((MODE==='odne'||MODE==='ekran')&&window.GutirkaNet){
   try{telCode=sessionStorage.getItem('mykolai-tel')||''}catch(e){}
   if(!/^\d{6}$/.test(telCode)){telCode=String(100000+Math.floor(Math.random()*900000));try{sessionStorage.setItem('mykolai-tel',telCode)}catch(e){}}
   const host=new GutirkaNet.RelayPeer('mykolai-'+telCode),conns=new Set();
-  host.on('connection',c=>{conns.add(c);c.on('data',d=>{if(d&&d.c)doLocal(d.c)});c.on('close',()=>conns.delete(c))});
+  host.on('connection',c=>{conns.add(c);const q=document.getElementById('qr');if(q)q.classList.remove('on');msg.textContent='Телефон підключився ✓';peek(3000);c.on('data',d=>{if(d&&d.c)doLocal(d.c)});c.on('close',()=>conns.delete(c))});
   setInterval(()=>{if(!conns.size)return;const st={s:{cur,tm:tmEl.textContent,vol,msg:msg.innerHTML,kl:unlocked,url:curUrl()}};conns.forEach(c=>{try{c.open&&c.send(st)}catch(e){}})},700);
 }
 if(MODE==='tel'&&window.GutirkaNet){
@@ -722,7 +722,7 @@ $('#b-okno').addEventListener('click',()=>window.open(location.pathname+'#ekran'
 if(REMOTE){$('#b-fs').style.display='none';$('#b-pult').style.display='none';$('#b-tel').style.display='none';document.title='Пульт — свято Миколая'}else{$('#b-okno').style.display='none'}
 if(MODE==='tel'){$('#b-okno').style.display='none';document.body.classList.add('m-pult')}
 $('#b-tel').addEventListener('click',()=>showQR());
-function showQR(){if(!telCode)return;const u=location.origin+location.pathname+'#tel-'+telCode;$('#qr-img').innerHTML=qrSvg(u,260);$('#qr-code').textContent=telCode;$('#qr').classList.add('on');clearTimeout(window.qrT);window.qrT=setTimeout(()=>$('#qr').classList.remove('on'),45000)}
+function showQR(){if(!telCode)return;const u=location.origin+location.pathname+'#tel-'+telCode;$('#qr-img').innerHTML=qrSvg(u,260,false);$('#qr-code').textContent=telCode;$('#qr').classList.add('on');clearTimeout(window.qrT);window.qrT=setTimeout(()=>$('#qr').classList.remove('on'),45000)}
 $('#qr').addEventListener('click',()=>$('#qr').classList.remove('on'));
 if(MODE!=='odne'){$('#b-pult').style.display='none'}
 addEventListener('keydown',e=>{
