@@ -86,9 +86,12 @@ body.m-ekran .pan{display:none!important}
   <button type="button" data-p="1"><b>2</b><span>«Ішов Миколай лужком бережком»<br><i>звук, заставка · №11</i></span></button>
   <button type="button" data-p="2"><b>3</b><span>Караоке «Ой хто, хто Миколая любить»<br><i>караоке на екрані · №23</i></span></button>
   <button type="button" data-p="3"><b>4</b><span>«Миколай бородатий»<br><i>звук, заставка · №26</i></span></button>
-  <button type="button" data-p="4"><b>5</b><span>«Jingle Bells»<br><i>звук, заставка · №34</i></span></button>
+  <button type="button" data-p="4"><b>5</b><span>«Jingle Bells»<br><i>звук, заставка · №35</i></span></button>
   <button type="button" data-p="6"><b>7</b><span>Колядки на саксофоні<br><i>зустріч гостей, по колу</i></span></button>
   <button type="button" data-p="7"><b>8</b><span>Колядки на фортепіано<br><i>спокійний фон, по колу</i></span></button>
+  <button type="button" data-p="8"><b>9</b><span>Музика для майстерок<br><i>інструментальна, по колу</i></span></button>
+  <button type="button" data-p="9"><b>G</b><span>Гра: музика 1 хв<br><i>сама стихне — це таймер</i></span></button>
+  <button type="button" data-p="10"><b>D</b><span>Танці<br><i>до 0</i></span></button>
   <button type="button" data-p="5"><b>6</b><span>Фонова музика<br><i>майстерки й кава, грає по колу</i></span></button>
   <span class="sep"></span>
   <button type="button" id="b-z"><b>0</b>Стоп і заставка</button>
@@ -115,7 +118,10 @@ const P_LIST=[
   {id:'7bx4S2YGS48',t:'«Jingle Bells»',m:'zvuk'},
   {list:'PLILhtm9dtczxYvecO5zD5dWQMwBEyolLt',t:'Фон: дитячі новорічні пісні',m:'fon'},
   {id:'uXhBJI__fVk',t:'Колядки на саксофоні (зустріч гостей)',m:'fon2'},
-  {id:'iy0Lx9-_yIU',t:'Колядки на фортепіано',m:'fon2'}
+  {id:'iy0Lx9-_yIU',t:'Колядки на фортепіано',m:'fon2'},
+  {id:'pF9ZUQ3fbQ4',t:'Різдвяна музика для майстерок',m:'fon2'},
+  {id:'XGzlLwHQJU0',t:'Гра: музика на 1 хвилину',m:'zvuk',limit:60,key:'g'},
+  {id:'XGzlLwHQJU0',t:'Танці',m:'zvuk',key:'d'}
 ];
 const KUPLETY=[
 `Ой, хто, хто Миколая любить,
@@ -211,6 +217,7 @@ const mmss=t=>{t=Math.max(0,Math.round(t||0));return Math.floor(t/60)+':'+String
 const tmEl=$('#tm');
 setInterval(()=>{if(MODE==='pult')return;if(cur<0||!P||!ready){tmEl.textContent='Нічого не грає';return}
   let t=0,d=0;try{t=P.getCurrentTime();d=P.getDuration()}catch(e){}
+  {const it=P_LIST[cur];if(it&&it.limit&&cur>=0&&!ending&&t>=it.limit-2){ending=true;fadeTo(0,1800,()=>stop(true))}}
   if(d>0&&cur>=0&&!P_LIST[cur].m.startsWith('fon')&&!ending&&d-t<8&&P.getPlayerState()===1){ending=true;vid.classList.remove('on');run=true;fadeTo(0,Math.max(800,(d-t)*1000-300),()=>stop(true))}
   if(!unlocked&&document.activeElement&&document.activeElement.tagName==='IFRAME'){document.activeElement.blur();document.body.focus()}
   tmEl.textContent=d>0?`${mmss(t)} / ${mmss(d)} · залишилось ${mmss(d-t)}`:'Завантажую…'},500);
@@ -226,7 +233,7 @@ try{localStorage.removeItem('ekran-mykolai-fon')}catch(e){}
 function saveFon(){if(cur<0||!P||P_LIST[cur].m!=='fon')return;try{const i=P.getPlaylistIndex(),t=P.getCurrentTime();if(i>=0){FON={i,t}}}catch(e){}}
 function fonStart(){let n=0;try{n=P.getPlaylist().length}catch(e){}const nx=(FON.t||0)>30?(FON.i||0)+1:(FON.i||0);return n>0?nx%n:nx}
 setInterval(saveFon,3000);
-let ending=false,unlocked=false,lockT=null;
+let gN=0,ending=false,unlocked=false,lockT=null;
 function ifr(){try{return P.getIframe()}catch(e){return null}}
 function lock(){unlocked=false;clearTimeout(lockT);vid.inert=true;vid.classList.remove('click');const f=ifr();if(f){f.setAttribute('inert','');f.blur()}document.body.focus();$('#b-kl').classList.remove('act');msg.innerHTML=MSG0}
 function unlock(){if(!P)return;unlocked=true;vid.inert=false;vid.classList.add('click');const f=ifr();if(f)f.removeAttribute('inert');$('#b-kl').classList.add('act');
@@ -237,7 +244,7 @@ function play(i){
   const it=P_LIST[i];cur=i;mark();msg.innerHTML=MSG0;
   if(!ready){want=i;msg.textContent='Завантажую…';return}
   clearInterval(fadeT);setVol(100);
-  if(it.list){P.loadPlaylist({list:it.list,listType:'playlist',index:(FON.t||0)>30?(FON.i||0)+1:(FON.i||0),startSeconds:0});setTimeout(()=>{try{P.setLoop(true);P.setShuffle(false)}catch(e){}},1500);setVol(60)}else if(it.m==='fon2'){P.loadPlaylist([it.id]);setTimeout(()=>{try{P.setLoop(true)}catch(e){}},1500);setVol(60)}else P.loadVideoById(it.id);
+  if(it.list){P.loadPlaylist({list:it.list,listType:'playlist',index:(FON.t||0)>30?(FON.i||0)+1:(FON.i||0),startSeconds:0});setTimeout(()=>{try{P.setLoop(true);P.setShuffle(false)}catch(e){}},1500);setVol(60)}else if(it.key==='d'){P.loadVideoById({videoId:it.id,startSeconds:600})}else if(it.key==='g'){P.loadVideoById({videoId:it.id,startSeconds:(gN++%8)*180})}else if(it.m==='fon2'){P.loadPlaylist([it.id]);setTimeout(()=>{try{P.setLoop(true)}catch(e){}},1500);setVol(60)}else P.loadVideoById(it.id);
   vid.classList.toggle('on',it.m==='ekran');run=it.m!=='ekran';
   document.body.classList.toggle('kar',it.m==='kar');
   if(it.m==='kar'){kup=-1;showKup(0)}
@@ -286,6 +293,8 @@ addEventListener('keydown',e=>{
   else if(k==='f'||k==='F'||k==='а'||k==='А'){if(MODE!=='pult')fs()}
   else if(k==='k'||k==='K'||k==='л'||k==='Л'){act({t:'kl'})}
   else if(k==='h'||k==='H'||k==='р'||k==='Р'){peek(4000)}
+  else if(k==='g'||k==='G'||k==='п'||k==='П'){act({t:'play',i:9})}
+  else if(k==='d'||k==='D'||k==='в'||k==='В'){act({t:'play',i:10})}
   else if(k==='y'||k==='Y'||k==='н'||k==='Н'){ytCmd()}
   else if(k==='ArrowRight'){act({t:'nx'})}
   else if(k==='ArrowLeft'){act({t:'pv'})}
