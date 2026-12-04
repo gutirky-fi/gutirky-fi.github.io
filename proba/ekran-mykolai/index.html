@@ -131,7 +131,8 @@ body.m-ekran .pan{display:none!important}
   <button type="button" data-p="5"><b>6</b><span>«Jingle Bells» — фінал<br><i>звук · №35</i></span></button>
   <p class="lbl">Ігри й танці</p>
   <button type="button" data-p="9"><b>G</b><span>Гра: музика 1 хв<br><i>сама стихне · №28</i></span></button>
-  <button type="button" data-p="10"><b>D</b><span>Танець на екрані<br><i>повторюють рухи · №28</i></span></button>
+  <button type="button" data-p="10"><b>D</b><span>Танець 1 на екрані<br><i>«Last Christmas» · №28</i></span></button>
+  <button type="button" data-p="11"><b>S</b><span>Танець 2 на екрані<br><i>«Jingle Bells» · за бажанням</i></span></button>
   <p class="lbl">Фон після програми</p>
   <button type="button" data-p="6"><b>7</b><span>Дитячі пісні<br><i>майстерки й кава</i></span></button>
   <button type="button" data-p="7"><b>8</b><span>Колядки на фортепіано<br><i>спокійно</i></span></button>
@@ -557,7 +558,8 @@ const P_LIST=[
   {id:'iy0Lx9-_yIU',t:'Колядки на фортепіано',m:'fon2'},
   {id:'pF9ZUQ3fbQ4',t:'Різдвяна музика для майстерок',m:'fon2'},
   {id:'XGzlLwHQJU0',t:'Гра: музика на 1 хвилину',m:'zvuk',limit:60,key:'g'},
-  {id:'qdzKOR2e9yw',t:'Танець «Last Christmas»',m:'ekran'}
+  {id:'qdzKOR2e9yw',t:'Танець «Last Christmas»',m:'ekran'},
+  {id:'Lj0q3Zn-Ml4',t:'Танець «Jingle Bells»',m:'ekran'}
 ];
 const KUPLETY=[
 `Ой, хто, хто Миколая любить,
@@ -769,6 +771,7 @@ addEventListener('keydown',e=>{
   else if((k==='t'||k==='T'||k==='е'||k==='Е')&&!REMOTE){showQR()}
   else if(k==='g'||k==='G'||k==='п'||k==='П'){act({t:'play',i:9})}
   else if(k==='d'||k==='D'||k==='в'||k==='В'){act({t:'play',i:10})}
+  else if(k==='s'||k==='S'||k==='і'||k==='І'||k==='ы'||k==='Ы'){act({t:'play',i:11})}
   else if(k==='y'||k==='Y'||k==='н'||k==='Н'){ytCmd()}
   else if(k==='ArrowRight'){act({t:'nx'})}
   else if(k==='ArrowLeft'){act({t:'pv'})}
