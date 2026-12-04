@@ -94,6 +94,8 @@ body.m-ekran .pan{display:none!important}
   <button type="button" id="b-up"><b>↑</b>Голосніше</button>
   <span class="vol" id="vol">Гучність 100%</span>
   <span class="tm" id="tm">Нічого не грає</span>
+  <button type="button" id="b-yt"><b>Y</b>Відкрити на YouTube</button>
+  <button type="button" id="b-nx2"><b>→</b>Наступна пісня (фон)</button>
   <button type="button" id="b-fs"><b>F</b>На весь екран</button>
   <button type="button" id="b-pult"><b>П</b>Пульт в окремому вікні</button>
   <button type="button" id="b-okno"><b>⧉</b>Відкрити вікно екрана</button>
@@ -209,6 +211,11 @@ setInterval(()=>{if(MODE==='pult')return;if(cur<0||!P||!ready){tmEl.textContent=
   if(!unlocked&&document.activeElement&&document.activeElement.tagName==='IFRAME'){document.activeElement.blur();document.body.focus()}
   tmEl.textContent=d>0?`${mmss(t)} / ${mmss(d)} · залишилось ${mmss(d-t)}`:'Завантажую…'},500);
 function mark(){document.querySelectorAll('.pan [data-p]').forEach(b=>b.classList.toggle('act',+b.dataset.p===cur))}
+function curUrl(){if(cur<0||!P)return '';let u='',t=0;try{u=P.getVideoUrl();t=Math.floor(P.getCurrentTime())}catch(e){}
+  if(!u)return '';const id=(u.match(/[?&]v=([\w-]+)/)||[])[1];if(!id)return u;
+  let r='https://www.youtube.com/watch?v='+id+(t>0?'&t='+t+'s':'');const it=P_LIST[cur];if(it&&it.list)r+='&list='+it.list;return r}
+function openYT(url){url=url||curUrl();if(!url){msg.textContent='Зараз нічого не грає.';wake();return}
+  try{P&&P.pauseVideo()}catch(e){}window.open(url,'_blank');msg.textContent='Відкрито на YouTube, а тут поставлено на паузу (пробіл — продовжити).';wake()}
 let ending=false,unlocked=false,lockT=null;
 function ifr(){try{return P.getIframe()}catch(e){return null}}
 function lock(){unlocked=false;clearTimeout(lockT);vid.inert=true;vid.classList.remove('click');const f=ifr();if(f){f.setAttribute('inert','');f.blur()}document.body.focus();$('#b-kl').classList.remove('act');msg.innerHTML=MSG0}
@@ -230,12 +237,14 @@ function stop(now){
   if(now||cur<0||!P)end();else fadeTo(0,1800,end);
 }
 function doLocal(c){if(c.t==='play')play(c.i);else if(c.t==='stop')stop();else if(c.t==='dn')fadeTo(vol-20,500);else if(c.t==='up')fadeTo(vol+20,500);
-  else if(c.t==='kl')unlocked?lock():unlock();else if(c.t==='pause'&&P&&cur>=0){const st=P.getPlayerState();st===1?P.pauseVideo():P.playVideo()}}
+  else if(c.t==='kl')unlocked?lock():unlock();else if(c.t==='yt')openYT(c.url);
+  else if(c.t==='nx'&&P){try{P.nextVideo()}catch(e){}}else if(c.t==='pv'&&P){try{P.previousVideo()}catch(e){}}else if(c.t==='pause'&&P&&cur>=0){const st=P.getPlayerState();st===1?P.pauseVideo():P.playVideo()}}
 function act(c){if(MODE==='pult'){BC&&BC.postMessage({c});return}doLocal(c)}
 if(MODE==='ekran'&&BC){BC.onmessage=e=>{if(e.data&&e.data.c)doLocal(e.data.c)};
-  setInterval(()=>BC.postMessage({s:{cur,tm:tmEl.textContent,vol,msg:msg.innerHTML,kl:unlocked}}),400)}
+  setInterval(()=>BC.postMessage({s:{cur,tm:tmEl.textContent,vol,msg:msg.innerHTML,kl:unlocked,url:curUrl()}}),400)}
 let seen=0;
-if(MODE==='pult'&&BC){BC.onmessage=e=>{const s=e.data&&e.data.s;if(!s)return;seen=Date.now();cur=s.cur;mark();tmEl.textContent=s.tm;volEl.textContent='Гучність '+s.vol+'%';msg.innerHTML=s.msg;$('#b-kl').classList.toggle('act',s.kl);$('#zv').textContent='Вікно екрана підключене ✓';$('#zv').className='ok'};
+let lastUrl='';
+if(MODE==='pult'&&BC){BC.onmessage=e=>{const s=e.data&&e.data.s;if(!s)return;seen=Date.now();lastUrl=s.url||'';cur=s.cur;mark();tmEl.textContent=s.tm;volEl.textContent='Гучність '+s.vol+'%';msg.innerHTML=s.msg;$('#b-kl').classList.toggle('act',s.kl);$('#zv').textContent='Вікно екрана підключене ✓';$('#zv').className='ok'};
   setInterval(()=>{if(Date.now()-seen>2000){$('#zv').textContent='Вікно екрана не відкрите — натисніть «Відкрити вікно екрана»';$('#zv').className=''}},1000)}
 document.querySelectorAll('.pan [data-p]').forEach(b=>b.addEventListener('click',()=>{act({t:'play',i:+b.dataset.p});b.blur()}));
 /* після кліку кнопка не тримає фокус — пробіл і цифри йдуть сторінці */
@@ -248,6 +257,9 @@ $('#b-up').addEventListener('click',()=>act({t:'up'}));
 
 const fs=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){msg.textContent='Натисніть F11, щоб розгорнути на весь екран.'}};
 $('#b-fs').addEventListener('click',fs);
+const ytCmd=()=>{if(MODE==='pult'){if(lastUrl){window.open(lastUrl,'_blank');BC&&BC.postMessage({c:{t:'pause'}})}else msg.textContent='Зараз нічого не грає.'}else act({t:'yt'})};
+$('#b-yt').addEventListener('click',ytCmd);
+$('#b-nx2').addEventListener('click',()=>act({t:'nx'}));
 $('#b-kl').addEventListener('click',()=>act({t:'kl'}));
 $('#b-pult').addEventListener('click',()=>{window.open(location.pathname+'#pult','pult-mykolai','width=1100,height=700');location.replace(location.pathname+'#ekran');location.reload()});
 $('#b-okno').addEventListener('click',()=>window.open(location.pathname+'#ekran','ekran-mykolai'));
@@ -263,6 +275,9 @@ addEventListener('keydown',e=>{
   else if(k==='f'||k==='F'||k==='а'||k==='А'){if(MODE!=='pult')fs()}
   else if(k==='k'||k==='K'||k==='л'||k==='Л'){act({t:'kl'})}
   else if(k==='h'||k==='H'||k==='р'||k==='Р'){peek(4000)}
+  else if(k==='y'||k==='Y'||k==='н'||k==='Н'){ytCmd()}
+  else if(k==='ArrowRight'){act({t:'nx'})}
+  else if(k==='ArrowLeft'){act({t:'pv'})}
   else if(k===' '){e.preventDefault();act({t:'pause'})}
 });
 }
