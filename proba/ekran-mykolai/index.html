@@ -49,6 +49,7 @@ body.kar .kar-t{display:flex}
 .pan .sep{flex-basis:100%;height:0}
 .msg{flex-basis:100%;margin:2px 4px 0;font-size:14px;color:var(--tykho);text-align:center}
 .msg a{color:var(--zoloto)}
+.tm{font:600 15px/1.2 "Source Sans 3",sans-serif;color:var(--zoloto);align-self:center;padding:6px 10px;border-radius:10px;background:rgba(243,228,196,.1);font-variant-numeric:tabular-nums}
 .vol{font:600 14px/1 "Source Sans 3",sans-serif;color:var(--tykho);align-self:center;padding:0 6px}
 </style>
 </head>
@@ -70,6 +71,7 @@ body.kar .kar-t{display:flex}
   <button type="button" id="b-dn"><b>↓</b>Тихіше</button>
   <button type="button" id="b-up"><b>↑</b>Голосніше</button>
   <span class="vol" id="vol">Гучність 100%</span>
+  <span class="tm" id="tm">Нічого не грає</span>
   <button type="button" id="b-fs"><b>F</b>На весь екран</button>
   <p class="msg" id="msg">Спершу клацніть мишкою по сторінці. Пробіл — пауза. Панель ховається, коли не рухати мишкою.</p>
 </div>
@@ -163,6 +165,11 @@ window.onYouTubeIframeAPIReady=()=>{
         msg.innerHTML=`«${v?v.t:''}» не вмикається тут (код ${e.data}). Відкрийте на YouTube: <a href="https://www.youtube.com/watch?v=${v?v.id:''}" target="_blank" rel="noopener">youtube.com/watch?v=${v?v.id:''}</a>`;wake()}
     }});
 };
+const mmss=t=>{t=Math.max(0,Math.round(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const tmEl=$('#tm');
+setInterval(()=>{if(cur<0||!P||!ready){tmEl.textContent='Нічого не грає';return}
+  let t=0,d=0;try{t=P.getCurrentTime();d=P.getDuration()}catch(e){}
+  tmEl.textContent=d>0?`${mmss(t)} / ${mmss(d)} · залишилось ${mmss(d-t)}`:'Завантажую…'},500);
 function mark(){document.querySelectorAll('.pan [data-p]').forEach(b=>b.classList.toggle('act',+b.dataset.p===cur))}
 function play(i){
   const it=P_LIST[i];cur=i;mark();msg.innerHTML=MSG0;
