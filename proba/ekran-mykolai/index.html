@@ -68,12 +68,15 @@ body.m-odne .pan .stop{justify-content:flex-start}
 body.m-odne .pan .vol{grid-column:1/-1}
 #qr{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:rgba(5,10,20,.7)}
 #qr.on{display:grid}
-.qr-box{background:#1b1d21;color:#e8f3ec;border:1px solid rgba(232,243,236,.15);border-radius:20px;padding:26px 34px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)}
-.qr-box h2{margin:0 0 16px;font:500 30px/1 Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase}
-.qr-box svg{display:block;margin:0 auto;width:300px;height:300px}
-.qr-box .qr-c{margin:16px 0 0;display:flex;align-items:baseline;justify-content:center;gap:12px}
-.qr-box .qr-c span{font:400 16px/1 "Source Sans 3",sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.65}
-.qr-box .qr-c b{font:500 34px/1 Oswald,sans-serif;letter-spacing:.18em}
+.qr-box{display:flex;align-items:center;gap:40px;background:#1b1d21;color:#e8f3ec;border:1px solid rgba(232,243,236,.15);border-radius:22px;padding:34px 44px 34px 34px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.qr-box #qr-img{line-height:0;border-radius:18px;box-shadow:0 0 0 1px rgba(243,234,215,.4),0 0 28px -6px rgba(243,234,215,.45)}
+.qr-box svg{display:block;width:300px;height:300px}
+.qr-t{width:320px;text-align:left}
+.qr-t h2{margin:0 0 10px;font:600 40px/1.05 Oswald,sans-serif;letter-spacing:.02em}
+.qr-t p{margin:0 0 26px;font:400 19px/1.4 "Source Sans 3",sans-serif;color:#b7bfc9}
+.qr-l{font:600 13px/1 "Source Sans 3",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8d96a1;margin:0 0 10px}
+.qr-l+.qr-l{margin-top:22px}
+#qr-code{display:block;font:600 56px/1 Oswald,sans-serif;letter-spacing:.08em;color:#f3d9a0}
 html:has(body.m-pult),body.m-pult{overflow:auto!important;height:auto!important}
 body.m-pult .pan{margin-bottom:24px}
 body.m-tel .pan .tm{flex-basis:100%}
@@ -98,7 +101,7 @@ body.m-ekran .pan{display:none!important}
 <canvas id="sn" aria-hidden="true"></canvas>
 <div class="art"><img src="zastavka-v3.webp" alt="Свято святого Миколая 2026"></div>
 <div class="kar-t" aria-live="polite"><h2>Співаймо разом</h2><div class="vr" id="vr"></div><div class="nm" id="nm"></div></div>
-<div id="qr" aria-live="polite"><div class="qr-box"><h2>Пульт звукаря</h2><div id="qr-img"></div><p class="qr-c"><b id="qr-code"></b></p></div></div>
+<div id="qr" aria-live="polite"><div class="qr-box"><div id="qr-img"></div><div class="qr-t"><h2>Пульт з телефона</h2><p>Скануйте QR&#8209;код камерою телефона.</p><div class="qr-l">код зʼєднання</div><b id="qr-code"></b></div></div></div>
 <div id="vid" inert><div id="pl"></div></div>
 
 <div class="pult-h"><h1>Пульт свята Миколая</h1><p id="zv">Вікно екрана не відкрите — натисніть «Відкрити вікно екрана»</p></div>
@@ -726,7 +729,7 @@ $('#b-okno').addEventListener('click',()=>window.open(location.pathname+'#ekran'
 if(REMOTE){$('#b-fs').style.display='none';$('#b-pult').style.display='none';$('#b-tel').style.display='none';document.title='Пульт — свято Миколая'}else{$('#b-okno').style.display='none'}
 if(MODE==='tel'){$('#b-okno').style.display='none';document.body.classList.add('m-pult')}
 $('#b-tel').addEventListener('click',()=>showQR());
-function showQR(){if(!telCode)return;const u=location.origin+location.pathname+'#tel-'+telCode;$('#qr-img').innerHTML=qrSvg(u,300,{eye:'#e8f3ec'});$('#qr-code').textContent=telCode;$('#qr').classList.add('on');clearTimeout(window.qrT);window.qrT=setTimeout(()=>$('#qr').classList.remove('on'),45000)}
+function showQR(){if(!telCode)return;const u=location.origin+location.pathname+'#tel-'+telCode;$('#qr-img').innerHTML=qrSvg(u,300,{eye:'#e8f3ec'});$('#qr-code').textContent=telCode.slice(0,3)+' '+telCode.slice(3);$('#qr').classList.add('on');clearTimeout(window.qrT);window.qrT=setTimeout(()=>$('#qr').classList.remove('on'),45000)}
 $('#qr').addEventListener('click',()=>$('#qr').classList.remove('on'));
 if(MODE!=='odne'){$('#b-pult').style.display='none'}
 addEventListener('keydown',e=>{
