@@ -24,7 +24,8 @@ body.kar .art{opacity:.07}
 /* відео: видиме лише в режимі «екран»; для «звуку» гравець прихований під заставкою */
 #vid{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .9s;z-index:1}
 #vid.on{opacity:1;z-index:3}
-#vid,#vid iframe{pointer-events:none!important}
+#vid:not(.click),#vid:not(.click) iframe{pointer-events:none!important}
+#vid.click{pointer-events:auto;z-index:8}
 #vid iframe,#pl{position:absolute;inset:0;width:100%;height:100%;border:0}
 /* караоке на заставці */
 .kar-t{position:fixed;inset:0;z-index:2;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:6vh 6vw;text-align:center}
@@ -74,6 +75,7 @@ body.kar .kar-t{display:flex}
   <span class="vol" id="vol">Гучність 100%</span>
   <span class="tm" id="tm">Нічого не грає</span>
   <button type="button" id="b-fs"><b>F</b>На весь екран</button>
+  <button type="button" id="b-kl"><b>K</b>Клік по відео (пропустити рекламу)</button>
   <p class="msg" id="msg">Спершу клацніть мишкою по сторінці. Пробіл — пауза. Панель ховається, коли не рухати мишкою.</p>
 </div>
 
@@ -171,10 +173,15 @@ const tmEl=$('#tm');
 setInterval(()=>{if(cur<0||!P||!ready){tmEl.textContent='Нічого не грає';return}
   let t=0,d=0;try{t=P.getCurrentTime();d=P.getDuration()}catch(e){}
   if(d>0&&cur>=0&&!ending&&d-t<8&&P.getPlayerState()===1){ending=true;vid.classList.remove('on');run=true;fadeTo(0,Math.max(800,(d-t)*1000-300),()=>stop(true))}
-  if(document.activeElement&&document.activeElement.tagName==='IFRAME'){document.activeElement.blur();document.body.focus()}
+  if(!unlocked&&document.activeElement&&document.activeElement.tagName==='IFRAME'){document.activeElement.blur();document.body.focus()}
   tmEl.textContent=d>0?`${mmss(t)} / ${mmss(d)} · залишилось ${mmss(d-t)}`:'Завантажую…'},500);
 function mark(){document.querySelectorAll('.pan [data-p]').forEach(b=>b.classList.toggle('act',+b.dataset.p===cur))}
-let ending=false;
+let ending=false,unlocked=false,lockT=null;
+function ifr(){try{return P.getIframe()}catch(e){return null}}
+function lock(){unlocked=false;clearTimeout(lockT);vid.inert=true;vid.classList.remove('click');const f=ifr();if(f){f.setAttribute('inert','');f.blur()}document.body.focus();$('#b-kl').classList.remove('act');msg.innerHTML=MSG0}
+function unlock(){if(!P)return;unlocked=true;vid.inert=false;vid.classList.add('click');const f=ifr();if(f)f.removeAttribute('inert');$('#b-kl').classList.add('act');
+  let n=15;msg.textContent='Можна клікнути по відео (наприклад, «Пропустити рекламу»). Керування клавішами повернеться через '+n+' с.';
+  clearTimeout(lockT);const tick=()=>{n--;if(n<=0)return lock();msg.textContent='Можна клікнути по відео. Клавіші повернуться через '+n+' с.';lockT=setTimeout(tick,1000)};lockT=setTimeout(tick,1000);wake()}
 function play(i){
   ending=false;
   const it=P_LIST[i];cur=i;mark();msg.innerHTML=MSG0;
@@ -200,6 +207,7 @@ $('#b-up').addEventListener('click',()=>fadeTo(vol+20,500));
 
 const fs=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){msg.textContent='Натисніть F11, щоб розгорнути на весь екран.'}};
 $('#b-fs').addEventListener('click',fs);
+$('#b-kl').addEventListener('click',()=>unlocked?lock():unlock());
 addEventListener('keydown',e=>{
   if(e.repeat)return;
   const k=e.key;
@@ -208,6 +216,7 @@ addEventListener('keydown',e=>{
   else if(k==='ArrowDown'){e.preventDefault();fadeTo(vol-20,500)}
   else if(k==='ArrowUp'){e.preventDefault();fadeTo(vol+20,500)}
   else if(k==='f'||k==='F'||k==='а'||k==='А'){fs()}
+  else if(k==='k'||k==='K'||k==='л'||k==='Л'){unlocked?lock():unlock()}
   else if(k===' '&&P&&cur>=0){e.preventDefault();const st=P.getPlayerState();st===1?P.pauseVideo():P.playVideo()}
 });
 }
