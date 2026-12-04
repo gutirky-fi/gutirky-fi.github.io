@@ -138,8 +138,8 @@ body.m-ekran .pan{display:none!important}
   <button type="button" id="b-kl"><b>K</b>Клік по відео (реклама)</button>
   <button type="button" id="b-yt"><b>Y</b>Відкрити на YouTube</button>
   <button type="button" id="b-tel"><b>T</b>Пульт на телефоні (QR)</button>
-  <button type="button" id="b-pult" hidden></button>
-  <button type="button" id="b-okno" hidden></button>
+  <button type="button" id="b-pult"><b>⧉</b>Пульт в окремому вікні</button>
+  <button type="button" id="b-okno"><b>⧉</b>Відкрити вікно екрана</button>
   <p class="msg" id="msg"><b>H</b> — показати панель на 4 секунди. Спершу клацніть мишкою по сторінці. Пробіл — пауза. Панель ховається, коли не рухати мишкою.</p>
 </div>
 
@@ -573,9 +573,9 @@ const BAKED=null;   /* сюди можна вписати записаний ч�
 let TIM=BAKED;try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(j)&&j.length===LINES.length+1)TIM=j}catch(e){}
 const $=s=>document.querySelector(s);
 const TEL=(location.hash.match(/^#tel-(\d{6})$/)||[])[1]||'';
-/* окреме вікно пульта прибрано (з 04.12): лише ноутбук + телефон */
-if(!TEL&&location.hash){history.replaceState(null,'',location.pathname)}
-const MODE=TEL?'tel':'odne';
+/* окреме вікно пульта (#pult): головне вікно лишається звичайним і просто слухає пульт — закрили пульт, нічого не ламається */
+if(!TEL&&location.hash&&location.hash!=='#pult'){history.replaceState(null,'',location.pathname)}
+const MODE=TEL?'tel':location.hash==='#pult'?'pult':'odne';
 const REMOTE=MODE==='pult'||MODE==='tel';
 const BC=('BroadcastChannel' in window)?new BroadcastChannel('ekran-mykolai'):null;
 document.body.classList.add('m-'+MODE);
@@ -693,7 +693,7 @@ function doLocal(c){if(c.t==='play')play(c.i);else if(c.t==='stop')stop();else i
   else if((c.t==='nx'||c.t==='pv')&&P){if(cur!==6){msg.textContent='«Наступна пісня» — лише для дитячих пісень (кнопка 7).';peek(3000)}else{try{c.t==='nx'?P.nextVideo():P.previousVideo()}catch(e){}}}else if(c.t==='pause'&&P&&cur>=0){const st=P.getPlayerState();st===1?P.pauseVideo():P.playVideo()}}
 let telConn=null;
 function act(c){if(MODE==='pult'){BC&&BC.postMessage({c});return}if(MODE==='tel'){if(telConn&&telConn.open)telConn.send({c});else{msg.textContent='Немає звʼязку з екраном…';}return}doLocal(c)}
-if(MODE==='ekran'&&BC){BC.onmessage=e=>{if(e.data&&e.data.c)doLocal(e.data.c)};
+if(MODE==='odne'&&BC){BC.onmessage=e=>{if(e.data&&e.data.c)doLocal(e.data.c)};
   setInterval(()=>BC.postMessage({s:{cur,tm:tmEl.textContent,vol,msg:msg.innerHTML,kl:unlocked,url:curUrl()}}),400)}
 let seen=0;
 let lastUrl='';
@@ -731,8 +731,8 @@ $('#b-yt').addEventListener('click',ytCmd);
 $('#b-nx2').addEventListener('click',()=>act({t:'nx'}));
 $('#b-pz').addEventListener('click',()=>act({t:'pause'}));
 $('#b-kl').addEventListener('click',()=>act({t:'kl'}));
-$('#b-pult').addEventListener('click',()=>{window.open(location.pathname+'#pult','pult-mykolai','width=1100,height=700');location.replace(location.pathname+'#ekran');location.reload()});
-$('#b-okno').addEventListener('click',()=>window.open(location.pathname+'#ekran','ekran-mykolai'));
+$('#b-pult').addEventListener('click',()=>{window.open(location.pathname+'#pult','pult-mykolai','width=1100,height=760')});
+$('#b-okno').addEventListener('click',()=>window.open(location.pathname,'ekran-mykolai'));
 if(REMOTE){$('#b-fs').style.display='none';$('#b-pult').style.display='none';$('#b-tel').style.display='none';document.title='Пульт — свято Миколая'}else{$('#b-okno').style.display='none'}
 if(MODE==='tel'){$('#b-okno').style.display='none';document.body.classList.add('m-pult','m-tel');msg.textContent=''}
 $('#b-tel').addEventListener('click',()=>showQR());
