@@ -97,7 +97,7 @@ body.m-ekran .pan{display:none!important}
   <button type="button" id="b-pult"><b>П</b>Пульт в окремому вікні</button>
   <button type="button" id="b-okno"><b>⧉</b>Відкрити вікно екрана</button>
   <button type="button" id="b-kl"><b>K</b>Клік по відео (пропустити рекламу)</button>
-  <p class="msg" id="msg"><b>H</b> — сховати/показати цю панель. Спершу клацніть мишкою по сторінці. Пробіл — пауза. Панель ховається, коли не рухати мишкою.</p>
+  <p class="msg" id="msg"><b>H</b> — показати панель на 4 секунди. Спершу клацніть мишкою по сторінці. Пробіл — пауза. Панель ховається, коли не рухати мишкою.</p>
 </div>
 
 <script>
@@ -151,7 +151,10 @@ draw();
 /* панель відкривається лише клавішею H (Р); рух мишки показує тільки курсор */
 let t,panOn=false;
 const setPan=v=>{panOn=v;if(MODE==='ekran')v=false;if(MODE==='pult')v=true;pan.classList.toggle('off',!v)};
-const wake=()=>{setPan(true)};          /* для важливих повідомлень (помилки, реклама) */
+let ht=null;
+const hideLater=ms=>{clearTimeout(ht);ht=setTimeout(()=>{pan.matches(':hover')?hideLater(1500):setPan(false)},ms)};
+const peek=(ms=4000)=>{setPan(true);hideLater(ms)};   /* показати на кілька секунд і сховати саме */
+const wake=()=>peek(8000);          /* важливі повідомлення тримаємо довше */          /* для важливих повідомлень (помилки, реклама) */
 const curs=()=>{document.body.classList.remove('idle');clearTimeout(t);t=setTimeout(()=>document.body.classList.add('idle'),2500)};
 addEventListener('mousemove',curs);curs();setPan(false);
 
@@ -257,7 +260,7 @@ addEventListener('keydown',e=>{
   else if(k==='ArrowUp'){e.preventDefault();act({t:'up'})}
   else if(k==='f'||k==='F'||k==='а'||k==='А'){if(MODE!=='pult')fs()}
   else if(k==='k'||k==='K'||k==='л'||k==='Л'){act({t:'kl'})}
-  else if(k==='h'||k==='H'||k==='р'||k==='Р'){setPan(!panOn)}
+  else if(k==='h'||k==='H'||k==='р'||k==='Р'){peek(4000)}
   else if(k===' '){e.preventDefault();act({t:'pause'})}
 });
 }
