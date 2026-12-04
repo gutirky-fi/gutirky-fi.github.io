@@ -44,9 +44,13 @@ body.kar .kar-t{display:flex}
 .pan button{font:600 15px/1.15 "Source Sans 3",system-ui,sans-serif;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid rgba(243,228,196,.45);background:transparent;color:var(--zoloto);cursor:pointer;display:flex;align-items:center;gap:8px;text-align:left}
 .pan button b{flex:none;font:500 13px/1 Oswald,sans-serif;display:grid;place-items:center;min-width:22px;height:22px;padding:0 4px;border-radius:6px;background:var(--zoloto);color:var(--nich)}
 .pan button i{font-style:normal;font-size:12px;color:var(--tykho);font-weight:400}
-.pan button:hover,.pan button.act{background:var(--zoloto);color:var(--nich)}
-.pan button:hover b,.pan button.act b{background:var(--nich);color:var(--zoloto)}
-.pan button:hover i,.pan button.act i{color:#40506a}
+.pan button.act{background:var(--zoloto);color:var(--nich)}
+.pan button.act b{background:var(--nich);color:var(--zoloto)}
+.pan button.act i{color:#40506a}
+@media (hover:hover){.pan button:not(.act):hover{border-color:var(--zoloto);background:rgba(243,228,196,.08)}}
+.pan button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .08s}
+.pan button:active{transform:scale(.96)}
+.pan button:focus:not(:focus-visible){outline:none}
 .pan button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .pan .sep{flex-basis:100%;height:0}
 .msg{flex-basis:100%;margin:2px 4px 0;font-size:14px;color:var(--tykho);text-align:center}
@@ -655,6 +659,8 @@ setInterval(()=>{if(REMOTE)return;if(cur<0||!P||!ready){tmEl.textContent='Ніч
   if(d>0&&cur>=0&&!P_LIST[cur].m.startsWith('fon')&&!ending&&d-t<8&&P.getPlayerState()===1){ending=true;vid.classList.remove('on');run=true;fadeTo(0,Math.max(800,(d-t)*1000-300),()=>stop(true))}
   if(!unlocked&&document.activeElement&&document.activeElement.tagName==='IFRAME'){document.activeElement.blur();document.body.focus()}
   tmEl.textContent=d>0?`${mmss(t)} / ${mmss(d)} · залишилось ${mmss(d-t)}`:'Завантажую…'},500);
+function isPz(){try{return cur>=0&&!!P&&P.getPlayerState()===2}catch(e){return false}}
+setInterval(()=>{if(!REMOTE)$('#b-pz').classList.toggle('act',isPz())},400);
 function mark(){document.querySelectorAll('.pan [data-p]').forEach(b=>b.classList.toggle('act',+b.dataset.p===cur));const n=document.getElementById('b-nx2');if(n)n.classList.toggle('dim',cur!==6)}
 function curUrl(){if(cur<0||!P)return '';let u='',t=0;try{u=P.getVideoUrl();t=Math.floor(P.getCurrentTime())}catch(e){}
   if(!u)return '';const id=(u.match(/[?&]v=([\w-]+)/)||[])[1];if(!id)return u;
@@ -703,10 +709,10 @@ function doLocal(c){if(c.t==='play')play(c.i);else if(c.t==='stop')stop();else i
 let telConn=null;
 function act(c){if(MODE==='pult'){BC&&BC.postMessage({c});return}if(MODE==='tel'){if(telConn&&telConn.open)telConn.send({c});else{msg.textContent='Немає звʼязку з екраном…';}return}doLocal(c)}
 if(MODE==='odne'&&BC){BC.onmessage=e=>{if(e.data&&e.data.c)doLocal(e.data.c)};
-  setInterval(()=>BC.postMessage({s:{cur,tm:tmEl.textContent,vol,msg:msg.innerHTML,kl:unlocked,url:curUrl()}}),400)}
+  setInterval(()=>BC.postMessage({s:{cur,tm:tmEl.textContent,vol,msg:msg.innerHTML,kl:unlocked,url:curUrl(),pz:isPz()}}),400)}
 let seen=0;
 let lastUrl='';
-function applyS(s){seen=Date.now();lastUrl=s.url||'';cur=s.cur;mark();tmEl.textContent=s.tm;volEl.textContent=s.vol+'%';msg.innerHTML=s.msg;$('#b-kl').classList.toggle('act',s.kl);$('#zv').textContent=MODE==='tel'?'Телефон підключений до екрана ✓':'Вікно екрана підключене ✓';$('#zv').className='ok'}
+function applyS(s){seen=Date.now();$('#b-pz').classList.toggle('act',!!s.pz);lastUrl=s.url||'';cur=s.cur;mark();tmEl.textContent=s.tm;volEl.textContent=s.vol+'%';msg.innerHTML=s.msg;$('#b-kl').classList.toggle('act',s.kl);$('#zv').textContent=MODE==='tel'?'Телефон підключений до екрана ✓':'Вікно екрана підключене ✓';$('#zv').className='ok'}
 /* ---- пульт на телефоні: екран — «господар» з кодом, телефон підключається за QR ---- */
 let telCode='';
 if((MODE==='odne'||MODE==='ekran')&&window.GutirkaNet){
@@ -714,7 +720,7 @@ if((MODE==='odne'||MODE==='ekran')&&window.GutirkaNet){
   if(!/^\d{6}$/.test(telCode)){telCode=String(100000+Math.floor(Math.random()*900000));try{sessionStorage.setItem('mykolai-tel',telCode)}catch(e){}}
   const host=new GutirkaNet.RelayPeer('mykolai-'+telCode),conns=new Set();
   host.on('connection',c=>{conns.add(c);const q=document.getElementById('qr');if(q)q.classList.remove('on');msg.textContent='Телефон підключився ✓';peek(3000);c.on('data',d=>{if(d&&d.c)doLocal(d.c)});c.on('close',()=>conns.delete(c))});
-  setInterval(()=>{if(!conns.size)return;const st={s:{cur,tm:tmEl.textContent,vol,msg:msg.innerHTML,kl:unlocked,url:curUrl()}};conns.forEach(c=>{try{c.open&&c.send(st)}catch(e){}})},700);
+  setInterval(()=>{if(!conns.size)return;const st={s:{cur,tm:tmEl.textContent,vol,msg:msg.innerHTML,kl:unlocked,url:curUrl(),pz:isPz()}};conns.forEach(c=>{try{c.open&&c.send(st)}catch(e){}})},700);
 }
 if(MODE==='tel'&&window.GutirkaNet){
   const me=new GutirkaNet.RelayPeer();
@@ -726,7 +732,7 @@ if(MODE==='pult'&&BC){BC.onmessage=e=>{const s=e.data&&e.data.s;if(!s)return;app
   setInterval(()=>{if(Date.now()-seen>2000){$('#zv').textContent='Вікно екрана не відкрите — натисніть «Відкрити вікно екрана»';$('#zv').className=''}},1000)}
 document.querySelectorAll('.pan [data-p]').forEach(b=>b.addEventListener('click',()=>{act({t:'play',i:+b.dataset.p});b.blur()}));
 /* після кліку кнопка не тримає фокус — пробіл і цифри йдуть сторінці */
-document.querySelectorAll('.pan button').forEach(b=>b.addEventListener('mouseup',()=>setTimeout(()=>b.blur(),0)));
+document.querySelectorAll('.pan button').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>b.blur(),0)));
 /* якщо фокус утік у вікно YouTube — повертаємо його сторінці */
 addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement&&document.activeElement.tagName==='IFRAME'){document.activeElement.blur();window.focus()}},0));
 $('#b-z').addEventListener('click',()=>act({t:'stop'}));
