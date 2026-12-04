@@ -52,6 +52,15 @@ body.kar .kar-t{display:flex}
 .msg{flex-basis:100%;margin:2px 4px 0;font-size:14px;color:var(--tykho);text-align:center}
 .msg a{color:var(--zoloto)}
 .tm{font:600 15px/1.2 "Source Sans 3",sans-serif;color:var(--zoloto);align-self:center;padding:6px 10px;border-radius:10px;background:rgba(243,228,196,.1);font-variant-numeric:tabular-nums}
+.pult-h{display:none}
+body.m-pult .pult-h{display:block;position:relative;z-index:9;text-align:center;padding:5vh 4vw 0}
+.pult-h h1{margin:0 0 6px;font:600 34px/1.1 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--zoloto)}
+.pult-h p{margin:0;font-size:16px;color:#f0a58a}.pult-h p.ok{color:#9fe0b4}
+body.m-pult .pan{position:relative;left:auto;bottom:auto;transform:none;margin:3vh auto 0}
+body.m-pult .pan button{min-height:58px;font-size:17px}
+body.m-pult .art,body.m-pult #sn{opacity:.12}
+body.m-pult{cursor:default!important}
+body.m-ekran .pan{display:none!important}
 .vol{font:600 14px/1 "Source Sans 3",sans-serif;color:var(--tykho);align-self:center;padding:0 6px}
 </style>
 </head>
@@ -62,6 +71,7 @@ body.kar .kar-t{display:flex}
 <div class="kar-t" aria-live="polite"><h2>Співаймо разом</h2><div class="vr" id="vr"></div><div class="nm" id="nm"></div></div>
 <div id="vid" inert><div id="pl"></div></div>
 
+<div class="pult-h"><h1>Пульт свята Миколая</h1><p id="zv">Вікно екрана не відкрите — натисніть «Відкрити вікно екрана»</p></div>
 <div class="pan" id="pan">
   <button type="button" data-p="0"><b>1</b><span>Кліп «Миколай приходить уві сні»<br><i>відео, поки гості збираються · №1</i></span></button>
   <button type="button" data-p="1"><b>2</b><span>«Ішов Миколай лужком бережком»<br><i>звук, заставка · №11</i></span></button>
@@ -75,6 +85,8 @@ body.kar .kar-t{display:flex}
   <span class="vol" id="vol">Гучність 100%</span>
   <span class="tm" id="tm">Нічого не грає</span>
   <button type="button" id="b-fs"><b>F</b>На весь екран</button>
+  <button type="button" id="b-pult"><b>П</b>Пульт в окремому вікні</button>
+  <button type="button" id="b-okno"><b>⧉</b>Відкрити вікно екрана</button>
   <button type="button" id="b-kl"><b>K</b>Клік по відео (пропустити рекламу)</button>
   <p class="msg" id="msg">Спершу клацніть мишкою по сторінці. Пробіл — пауза. Панель ховається, коли не рухати мишкою.</p>
 </div>
@@ -107,6 +119,9 @@ const KEY='ekran-mykolai-kar-'+'zUS_8YxcJMI';
 const BAKED=null;   /* сюди можна вписати записаний час рядків */
 let TIM=BAKED;try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(j)&&j.length===LINES.length+1)TIM=j}catch(e){}
 const $=s=>document.querySelector(s);
+const MODE=location.hash==='#ekran'?'ekran':location.hash==='#pult'?'pult':'odne';
+const BC=('BroadcastChannel' in window)?new BroadcastChannel('ekran-mykolai'):null;
+document.body.classList.add('m-'+MODE);
 const pan=$('#pan'),msg=$('#msg'),vid=$('#vid'),vr=$('#vr'),nm=$('#nm'),volEl=$('#vol');
 const MSG0=msg.innerHTML;
 
@@ -124,7 +139,7 @@ const draw=()=>{if(run){x.clearRect(0,0,W,H);
 draw();
 
 /* панель ховається */
-let t;const wake=()=>{pan.classList.remove('off');document.body.classList.remove('idle');clearTimeout(t);t=setTimeout(()=>{pan.classList.add('off');document.body.classList.add('idle')},3500)};
+let t;const wake=()=>{if(MODE==='ekran'){pan.classList.add('off');return}if(MODE==='pult'){pan.classList.remove('off');return}pan.classList.remove('off');document.body.classList.remove('idle');clearTimeout(t);t=setTimeout(()=>{pan.classList.add('off');document.body.classList.add('idle')},3500)};
 addEventListener('mousemove',wake);wake();
 
 /* гучність і плавні переходи */
@@ -155,7 +170,7 @@ function recTap(){if(!P)return;REC.push(+P.getCurrentTime().toFixed(2));
     msg.innerHTML='Час записано ✓ Тепер караоке йде саме. Щоб він працював на будь-якому комп’ютері, надішліть Claude цей рядок: <b id="tim"></b>';$('#tim').textContent=JSON.stringify(TIM);wake()}}
 
 /* YouTube */
-const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';
+const s=document.createElement('script');if(MODE!=='pult')s.src='https://www.youtube.com/iframe_api';
 s.onerror=()=>{msg.textContent='YouTube не завантажився — перевірте інтернет.'};
 document.head.appendChild(s);
 window.onYouTubeIframeAPIReady=()=>{
@@ -170,7 +185,7 @@ window.onYouTubeIframeAPIReady=()=>{
 };
 const mmss=t=>{t=Math.max(0,Math.round(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const tmEl=$('#tm');
-setInterval(()=>{if(cur<0||!P||!ready){tmEl.textContent='Нічого не грає';return}
+setInterval(()=>{if(MODE==='pult')return;if(cur<0||!P||!ready){tmEl.textContent='Нічого не грає';return}
   let t=0,d=0;try{t=P.getCurrentTime();d=P.getDuration()}catch(e){}
   if(d>0&&cur>=0&&!ending&&d-t<8&&P.getPlayerState()===1){ending=true;vid.classList.remove('on');run=true;fadeTo(0,Math.max(800,(d-t)*1000-300),()=>stop(true))}
   if(!unlocked&&document.activeElement&&document.activeElement.tagName==='IFRAME'){document.activeElement.blur();document.body.focus()}
@@ -196,28 +211,40 @@ function stop(now){
   const end=()=>{ending=false;try{P&&P.stopVideo()}catch(e){}setVol(100);vid.classList.remove('on');document.body.classList.remove('kar');run=true;cur=-1;mark()};
   if(now||cur<0||!P)end();else fadeTo(0,1800,end);
 }
-document.querySelectorAll('.pan [data-p]').forEach(b=>b.addEventListener('click',()=>{play(+b.dataset.p);b.blur()}));
+function doLocal(c){if(c.t==='play')play(c.i);else if(c.t==='stop')stop();else if(c.t==='dn')fadeTo(vol-20,500);else if(c.t==='up')fadeTo(vol+20,500);
+  else if(c.t==='kl')unlocked?lock():unlock();else if(c.t==='pause'&&P&&cur>=0){const st=P.getPlayerState();st===1?P.pauseVideo():P.playVideo()}}
+function act(c){if(MODE==='pult'){BC&&BC.postMessage({c});return}doLocal(c)}
+if(MODE==='ekran'&&BC){BC.onmessage=e=>{if(e.data&&e.data.c)doLocal(e.data.c)};
+  setInterval(()=>BC.postMessage({s:{cur,tm:tmEl.textContent,vol,msg:msg.innerHTML,kl:unlocked}}),400)}
+let seen=0;
+if(MODE==='pult'&&BC){BC.onmessage=e=>{const s=e.data&&e.data.s;if(!s)return;seen=Date.now();cur=s.cur;mark();tmEl.textContent=s.tm;volEl.textContent='Гучність '+s.vol+'%';msg.innerHTML=s.msg;$('#b-kl').classList.toggle('act',s.kl);$('#zv').textContent='Вікно екрана підключене ✓';$('#zv').className='ok'};
+  setInterval(()=>{if(Date.now()-seen>2000){$('#zv').textContent='Вікно екрана не відкрите — натисніть «Відкрити вікно екрана»';$('#zv').className=''}},1000)}
+document.querySelectorAll('.pan [data-p]').forEach(b=>b.addEventListener('click',()=>{act({t:'play',i:+b.dataset.p});b.blur()}));
 /* після кліку кнопка не тримає фокус — пробіл і цифри йдуть сторінці */
 document.querySelectorAll('.pan button').forEach(b=>b.addEventListener('mouseup',()=>setTimeout(()=>b.blur(),0)));
 /* якщо фокус утік у вікно YouTube — повертаємо його сторінці */
 addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement&&document.activeElement.tagName==='IFRAME'){document.activeElement.blur();window.focus()}},0));
-$('#b-z').addEventListener('click',()=>stop());
-$('#b-dn').addEventListener('click',()=>fadeTo(vol-20,500));
-$('#b-up').addEventListener('click',()=>fadeTo(vol+20,500));
+$('#b-z').addEventListener('click',()=>act({t:'stop'}));
+$('#b-dn').addEventListener('click',()=>act({t:'dn'}));
+$('#b-up').addEventListener('click',()=>act({t:'up'}));
 
 const fs=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){msg.textContent='Натисніть F11, щоб розгорнути на весь екран.'}};
 $('#b-fs').addEventListener('click',fs);
-$('#b-kl').addEventListener('click',()=>unlocked?lock():unlock());
+$('#b-kl').addEventListener('click',()=>act({t:'kl'}));
+$('#b-pult').addEventListener('click',()=>{window.open(location.pathname+'#pult','pult-mykolai','width=1100,height=700');location.replace(location.pathname+'#ekran');location.reload()});
+$('#b-okno').addEventListener('click',()=>window.open(location.pathname+'#ekran','ekran-mykolai'));
+if(MODE==='pult'){$('#b-fs').style.display='none';$('#b-pult').style.display='none';document.title='Пульт — свято Миколая'}else{$('#b-okno').style.display='none'}
+if(MODE!=='odne'){$('#b-pult').style.display='none'}
 addEventListener('keydown',e=>{
   if(e.repeat)return;
   const k=e.key;
-  if(k>='1'&&k<='5'&&k.length===1){play(+k-1)}
-  else if(k==='0'||k==='Escape'){stop()}
-  else if(k==='ArrowDown'){e.preventDefault();fadeTo(vol-20,500)}
-  else if(k==='ArrowUp'){e.preventDefault();fadeTo(vol+20,500)}
-  else if(k==='f'||k==='F'||k==='а'||k==='А'){fs()}
-  else if(k==='k'||k==='K'||k==='л'||k==='Л'){unlocked?lock():unlock()}
-  else if(k===' '&&P&&cur>=0){e.preventDefault();const st=P.getPlayerState();st===1?P.pauseVideo():P.playVideo()}
+  if(k>='1'&&k<='5'&&k.length===1){act({t:'play',i:+k-1})}
+  else if(k==='0'||k==='Escape'){act({t:'stop'})}
+  else if(k==='ArrowDown'){e.preventDefault();act({t:'dn'})}
+  else if(k==='ArrowUp'){e.preventDefault();act({t:'up'})}
+  else if(k==='f'||k==='F'||k==='а'||k==='А'){if(MODE!=='pult')fs()}
+  else if(k==='k'||k==='K'||k==='л'||k==='Л'){act({t:'kl'})}
+  else if(k===' '){e.preventDefault();act({t:'pause'})}
 });
 }
 </script>
