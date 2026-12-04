@@ -87,6 +87,7 @@ body.m-ekran .pan{display:none!important}
   <button type="button" data-p="2"><b>3</b><span>Караоке «Ой хто, хто Миколая любить»<br><i>караоке на екрані · №23</i></span></button>
   <button type="button" data-p="3"><b>4</b><span>«Миколай бородатий»<br><i>звук, заставка · №26</i></span></button>
   <button type="button" data-p="4"><b>5</b><span>«Jingle Bells»<br><i>звук, заставка · №34</i></span></button>
+  <button type="button" data-p="5"><b>6</b><span>Фонова музика<br><i>майстерки й кава, грає по колу</i></span></button>
   <span class="sep"></span>
   <button type="button" id="b-z"><b>0</b>Стоп і заставка</button>
   <button type="button" id="b-dn"><b>↓</b>Тихіше</button>
@@ -107,7 +108,8 @@ const P_LIST=[
   {id:'a-S7fbGs6Hw',t:'«Ішов Миколай лужком бережком»',m:'zvuk'},
   {id:'zUS_8YxcJMI',t:'Караоке «Ой хто, хто Миколая любить»',m:'ekran'},
   {id:'Bu3wXdEX0-c',t:'«Миколай бородатий»',m:'zvuk'},
-  {id:'7bx4S2YGS48',t:'«Jingle Bells»',m:'zvuk'}
+  {id:'7bx4S2YGS48',t:'«Jingle Bells»',m:'zvuk'},
+  {list:'PLILhtm9dtczxYvecO5zD5dWQMwBEyolLt',t:'Фон: дитячі новорічні пісні',m:'fon'}
 ];
 const KUPLETY=[
 `Ой, хто, хто Миколая любить,
@@ -194,16 +196,16 @@ window.onYouTubeIframeAPIReady=()=>{
     playerVars:{rel:0,modestbranding:1,iv_load_policy:3,playsinline:1,fs:0,disablekb:1,controls:0},
     events:{
       onReady:()=>{ready=true;try{const f=P.getIframe();f.setAttribute('tabindex','-1');f.setAttribute('inert','')}catch(e){}if(want!==null){const w=want;want=null;play(w)}},
-      onStateChange:e=>{if(e.data===YT.PlayerState.ENDED)stop(true)},
+      onStateChange:e=>{if(e.data===YT.PlayerState.ENDED&&!(cur>=0&&P_LIST[cur].m==='fon'))stop(true)},
       onError:e=>{const v=P_LIST[cur];stop(true);
-        msg.innerHTML=`«${v?v.t:''}» не вмикається тут (код ${e.data}). Відкрийте на YouTube: <a href="https://www.youtube.com/watch?v=${v?v.id:''}" target="_blank" rel="noopener">youtube.com/watch?v=${v?v.id:''}</a>`;wake()}
+        const u=v&&v.list?`https://www.youtube.com/playlist?list=${v.list}`:`https://www.youtube.com/watch?v=${v?v.id:''}`;msg.innerHTML=`«${v?v.t:''}» не вмикається тут (код ${e.data}). Відкрийте на YouTube: <a href="${u}" target="_blank" rel="noopener">${u.replace('https://www.','')}</a>`;wake()}
     }});
 };
 const mmss=t=>{t=Math.max(0,Math.round(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const tmEl=$('#tm');
 setInterval(()=>{if(MODE==='pult')return;if(cur<0||!P||!ready){tmEl.textContent='Нічого не грає';return}
   let t=0,d=0;try{t=P.getCurrentTime();d=P.getDuration()}catch(e){}
-  if(d>0&&cur>=0&&!ending&&d-t<8&&P.getPlayerState()===1){ending=true;vid.classList.remove('on');run=true;fadeTo(0,Math.max(800,(d-t)*1000-300),()=>stop(true))}
+  if(d>0&&cur>=0&&P_LIST[cur].m!=='fon'&&!ending&&d-t<8&&P.getPlayerState()===1){ending=true;vid.classList.remove('on');run=true;fadeTo(0,Math.max(800,(d-t)*1000-300),()=>stop(true))}
   if(!unlocked&&document.activeElement&&document.activeElement.tagName==='IFRAME'){document.activeElement.blur();document.body.focus()}
   tmEl.textContent=d>0?`${mmss(t)} / ${mmss(d)} · залишилось ${mmss(d-t)}`:'Завантажую…'},500);
 function mark(){document.querySelectorAll('.pan [data-p]').forEach(b=>b.classList.toggle('act',+b.dataset.p===cur))}
@@ -218,7 +220,7 @@ function play(i){
   const it=P_LIST[i];cur=i;mark();msg.innerHTML=MSG0;
   if(!ready){want=i;msg.textContent='Завантажую…';return}
   clearInterval(fadeT);setVol(100);
-  P.loadVideoById(it.id);
+  if(it.list){P.loadPlaylist({list:it.list,listType:'playlist',index:0});setTimeout(()=>{try{P.setLoop(true);P.setShuffle(false)}catch(e){}},1500);setVol(60)}else P.loadVideoById(it.id);
   vid.classList.toggle('on',it.m==='ekran');run=it.m!=='ekran';
   document.body.classList.toggle('kar',it.m==='kar');
   if(it.m==='kar'){kup=-1;showKup(0)}
@@ -254,7 +256,7 @@ if(MODE!=='odne'){$('#b-pult').style.display='none'}
 addEventListener('keydown',e=>{
   if(e.repeat)return;
   const k=e.key;
-  if(k>='1'&&k<='5'&&k.length===1){act({t:'play',i:+k-1})}
+  if(k>='1'&&k<='6'&&k.length===1){act({t:'play',i:+k-1})}
   else if(k==='0'||k==='Escape'){act({t:'stop'})}
   else if(k==='ArrowDown'){e.preventDefault();act({t:'dn'})}
   else if(k==='ArrowUp'){e.preventDefault();act({t:'up'})}
