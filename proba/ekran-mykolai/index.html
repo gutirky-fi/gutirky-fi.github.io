@@ -715,6 +715,7 @@ const mmss=t=>{t=Math.max(0,Math.round(t||0));return Math.floor(t/60)+':'+String
 const tmEl=$('#tm');
 setInterval(()=>{if(REMOTE)return;if(cur<0||!P||!ready){tmEl.textContent='Нічого не грає';return}
   let t=0,d=0;try{t=P.getCurrentTime();d=P.getDuration()}catch(e){}
+  try{if(P.isMuted&&P.isMuted()&&P.getPlayerState()===1){P.unMute();P.setVolume(vol)}}catch(e){} /* сторож: якщо YouTube сам приглушив плеєр — вмикаємо звук */
   {const it=P_LIST[cur];if(it&&it.key==='g'&&d>0){GDUR=d;if(!ending&&segStart>0&&segStart>d-65){segStart=0;try{P.seekTo(0,true);P.playVideo()}catch(e){}playAt=Date.now()}}}
   {const it=P_LIST[cur];if(it&&it.limit&&cur>=0&&!ending&&Date.now()-playAt>3000&&t>=segStart&&t-segStart>=it.limit-2){ending=true;fadeTo(0,1800,()=>stop(true))}}
   let lead=8;{const it=P_LIST[cur];if(it&&it.endAt&&it.endAt<d){if(it.lead){d=it.endAt+it.lead;lead=it.lead}else d=it.endAt}else if(it&&it.lead)lead=it.lead}
