@@ -915,7 +915,7 @@ setInterval(()=>{if($('#as-dlg').classList.contains('on'))adSync()},1000);
 $('#ad-go').addEventListener('click',()=>{const v=$('#ad-time').value||'12:00';$('#as-t').value=v;try{localStorage.setItem('mykolai-as-t',v)}catch(e){}const wasOn=!!AS;act({t:'auto',v});if(!wasOn)adClose();else setTimeout(adSync,200)});
 $('#ad-close').addEventListener('click',adClose);
 $('#as-dlg').addEventListener('click',e=>{if(e.target.id==='as-dlg')adClose()});
-$('#ad-time').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('#ad-go').click();if(e.key==='Escape')adClose()});
+$('#ad-time').addEventListener('keydown',e=>{e.stopPropagation();if(['a','A','ф','Ф'].includes(e.key)){e.preventDefault();adClose();return}if(e.key==='Enter')$('#ad-go').click();if(e.key==='Escape')adClose()});
 $('#b-auto').addEventListener('click',()=>{const v=$('#as-t').value||'12:00';try{localStorage.setItem('mykolai-as-t',v)}catch(e){}act({t:'auto',v})});
 $('#as-t').addEventListener('keydown',e=>e.stopPropagation());
 $('#b-tm4').addEventListener('click',()=>act({t:'tmr',n:4}));
