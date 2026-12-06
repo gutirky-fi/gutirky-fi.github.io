@@ -608,7 +608,7 @@ const P_LIST=[
   {id:'a-S7fbGs6Hw',t:'«Ішов Миколай лужком бережком»',m:'zvuk'},
   {id:'zUS_8YxcJMI',t:'Караоке «Ой хто, хто Миколая любить»',m:'ekran',endAt:165,lead:1.5},
   {id:'iy0Lx9-_yIU',t:'Фортепіано під роздачу подарунків (тихо)',m:'fon2',vol:25},
-  {id:'7bx4S2YGS48',t:'«Jingle Bells»',m:'zvuk'},
+  {id:'7bx4S2YGS48',t:'«Jingle Bells»',m:'zvuk',fin:8000},
   {id:'uXhBJI__fVk',t:'Колядки на саксофоні (фон)',m:'fon2'},
   {id:'iy0Lx9-_yIU',t:'Колядки на фортепіано',m:'fon2'},
   {id:'pF9ZUQ3fbQ4',t:'Різдвяна музика для майстерок',m:'fon2'},
@@ -706,7 +706,7 @@ window.onYouTubeIframeAPIReady=()=>{
     playerVars:{rel:0,modestbranding:1,iv_load_policy:3,playsinline:1,fs:0,disablekb:1,controls:0},
     events:{
       onReady:()=>{ready=true;mkP2();try{const f=P.getIframe();f.setAttribute('tabindex','-1');f.setAttribute('inert','')}catch(e){}if(want!==null){const w=want;want=null;play(w)}else warmLater(300)},
-      onStateChange:e=>{if(e.target&&P&&e.target!==P){if(e.target===XF.q)XF.st=e.data;return}if(e.data===YT.PlayerState.PLAYING&&seekOnStart!==null){const so=seekOnStart;seekOnStart=null;try{P.seekTo(so,true)}catch(x){}}if(e.data===YT.PlayerState.PLAYING&&pendingIn!==null&&cur>=0){const tv=pendingIn;pendingIn=null;fadeTo(tv,1800)}if(cur<0&&warmI>=0){if(e.data===YT.PlayerState.PLAYING){try{P.pauseVideo()}catch(x){}warmOk=true}return}if(e.data===YT.PlayerState.ENDED&&cur>=0&&P_LIST[cur].m==='fon2'){try{P.seekTo(0,true);P.playVideo()}catch(x){}return}if(e.data===YT.PlayerState.ENDED&&!(cur>=0&&P_LIST[cur].m.startsWith('fon')))stop(true)},
+      onStateChange:e=>{if(e.target&&P&&e.target!==P){if(e.target===XF.q)XF.st=e.data;return}if(e.data===YT.PlayerState.PLAYING&&seekOnStart!==null){const so=seekOnStart;seekOnStart=null;try{P.seekTo(so,true)}catch(x){}}if(e.data===YT.PlayerState.PLAYING&&pendingIn!==null&&cur>=0){const tv=pendingIn;pendingIn=null;fadeTo(tv,(P_LIST[cur]&&P_LIST[cur].fin)||1800)}if(cur<0&&warmI>=0){if(e.data===YT.PlayerState.PLAYING){try{P.pauseVideo()}catch(x){}warmOk=true}return}if(e.data===YT.PlayerState.ENDED&&cur>=0&&P_LIST[cur].m==='fon2'){try{P.seekTo(0,true);P.playVideo()}catch(x){}return}if(e.data===YT.PlayerState.ENDED&&!(cur>=0&&P_LIST[cur].m.startsWith('fon')))stop(true)},
       onError:e=>{if(e.target&&P&&e.target!==P){if(e.target===XF.q)XF.st=-9;return}const v=P_LIST[cur];stop(true);
         const u=v&&v.list?`https://www.youtube.com/playlist?list=${v.list}`:`https://www.youtube.com/watch?v=${v?v.id:''}`;msg.innerHTML=`«${v?v.t:''}» не вмикається тут (код ${e.data}). Відкрийте на YouTube: <a href="${u}" target="_blank" rel="noopener">${u.replace('https://www.','')}</a>`;wake()}
     }});
@@ -773,7 +773,7 @@ function xfade(i){
     if(XF.st===1){clearInterval(wait);go()}
     else if(XF.st===-9||Date.now()-t0>9000){clearInterval(wait);XF.busy=false;XF.q=null;try{q.stopVideo()}catch(e){}cur=-1;playNow(i,true)}},100);
   function go(){
-    const target=tgt(it),from=vol,ms=2500,st=Date.now();clearInterval(fadeT);
+    const target=tgt(it),from=vol,ms=it.fin||2500,st=Date.now();clearInterval(fadeT);
     P=q;playAt=Date.now();XF.q=null;
     if(seekOnStart!==null){try{q.seekTo(seekOnStart,true)}catch(e){}seekOnStart=null}
     vid.classList.toggle('on',it.m==='ekran');run=it.m!=='ekran';document.body.classList.remove('kar');
@@ -811,7 +811,7 @@ setInterval(()=>{if(REMOTE||!ready||!PBready||!P0||cur<0||XF.busy||PRE||Date.now
 function fromPre(i){const it=P_LIST[i],q=PRE.q,old=P;PRE=null;XF.q=null;clearTimeout(warmT);warmI=-1;warmOk=false;
   try{old.stopVideo()}catch(e){}P=q;cur=i;lastI=i;mark();msg.innerHTML=MSG0;ending=false;playAt=Date.now();zTop();
   vid.classList.toggle('on',it.m==='ekran');run=it.m!=='ekran';document.body.classList.remove('kar');
-  const target=tgt(it);try{q.unMute();q.seekTo(0,true);q.playVideo()}catch(e){}setVol(target)}
+  const target=tgt(it);try{q.unMute();q.seekTo(0,true);q.playVideo()}catch(e){}if(it.fin){setVol(0);fadeTo(target,it.fin)}else setVol(target)}
 let P0=null;
 function play(i){
   if(!P0)P0=P;
@@ -834,7 +834,7 @@ function playNow(i,smooth){zTop();
   vid.classList.toggle('on',it.m==='ekran');run=it.m!=='ekran';
   document.body.classList.toggle('kar',it.m==='kar');
   if(it.m==='kar'){kup=-1;showKup(0)}
-  if(smooth){pendingIn=tgt(it);setVol(0)}else{pendingIn=null;if(!it.list&&tgt(it)!==100)setVol(tgt(it))}
+  if(smooth||it.fin){pendingIn=tgt(it);setVol(0)}else{pendingIn=null;if(!it.list&&tgt(it)!==100)setVol(tgt(it))}
 }
 function stop(now){
   saveFon();
