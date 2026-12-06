@@ -104,6 +104,20 @@ body.m-tel .pult-h h1{font-size:26px}
 #bell-ov.on{opacity:1}
 #tmr-badge{position:fixed;left:22px;bottom:18px;z-index:6;font:600 26px/1 Oswald,sans-serif;color:rgba(246,239,227,.85);background:rgba(8,16,34,.55);padding:8px 14px;border-radius:10px;display:none;letter-spacing:.02em}
 #tmr-badge.on{display:block}
+#as-dlg{position:fixed;inset:0;z-index:22;display:none;place-items:center;background:rgba(5,10,20,.72)}
+#as-dlg.on{display:grid}
+#as-dlg .ad-box{background:#0f1a2e;color:#f6efe3;border:1px solid rgba(243,228,196,.35);border-radius:20px;padding:30px 36px;min-width:520px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#as-dlg h2{margin:0 0 8px;font:600 34px/1.1 Oswald,sans-serif;text-transform:uppercase}
+#as-dlg .ad-h{margin:0 0 20px;font:400 17px/1.4 "Source Sans 3",sans-serif;opacity:.8}
+#as-dlg .ad-t{display:flex;align-items:center;justify-content:center;gap:14px;font:600 22px/1 "Source Sans 3",sans-serif}
+#as-dlg .ad-t input{font:600 40px/1 Oswald,sans-serif;background:rgba(255,255,255,.08);color:#f6efe3;border:1px solid rgba(243,228,196,.45);border-radius:12px;padding:8px 14px;color-scheme:dark}
+#as-dlg .ad-btns{display:flex;gap:12px;justify-content:center;margin-top:22px}
+#as-dlg .ad-btns button{font:600 20px/1 "Source Sans 3",sans-serif;padding:14px 22px;border-radius:12px;border:1px solid rgba(243,228,196,.4);background:rgba(255,255,255,.06);color:#f6efe3;cursor:pointer}
+#as-dlg #ad-go{background:#f3d9a0;color:#0f1a2e;border-color:#f3d9a0}
+#as-dlg #ad-go.stop{background:#c8284a;color:#fff;border-color:#c8284a}
+#as-dlg .ad-st{margin:18px 0 0;font:600 17px/1.3 "Source Sans 3",sans-serif;color:#f3d9a0;min-height:22px}
+#as-dlg .ad-k{margin:10px 0 0;font:400 13px/1 "Source Sans 3",sans-serif;opacity:.6}
+body.m-tel #as-dlg,body.m-pult #as-dlg{display:none!important}
 #start-cd{position:fixed;left:50%;bottom:2.2vh;transform:translateX(-50%);z-index:2;white-space:nowrap;font:500 1.9vw/1 Oswald,sans-serif;color:rgba(246,239,227,.9);letter-spacing:.06em;background:rgba(8,16,34,.6);padding:.55vw 1.4vw;border-radius:99px;display:none}
 #start-cd.on{display:block}
 body.m-tel #start-cd,body.m-pult #start-cd{display:none!important}
@@ -135,6 +149,13 @@ body.m-ekran .pan{display:none!important}
 <div class="art"><img src="zastavka-v3.webp" alt="Свято святого Миколая 2026"></div>
 <div class="kar-t" aria-live="polite"><h2>Співаймо разом</h2><div class="vr" id="vr"></div><div class="nm" id="nm"></div></div>
 <div id="bell-ov" aria-live="polite"><div><div class="bo-ic">🔔</div><div class="bo-t" id="bo-t">Час переходити!</div><div class="bo-s" id="bo-s">до наступної майстерні</div></div></div>
+<div id="as-dlg"><div class="ad-box">
+<h2>Автопілот перед початком</h2>
+<p class="ad-h">Дитячі пісні → кліп (12:45) → кліп закінчується рівно до початку.</p>
+<label class="ad-t">Початок о <input type="time" id="ad-time" value="12:00"></label>
+<div class="ad-btns"><button type="button" id="ad-go">▶ Запустити</button><button type="button" id="ad-close">Закрити</button></div>
+<p class="ad-st" id="ad-st"></p>
+<p class="ad-k">Клавіша <b>A</b> — відкрити / закрити це вікно</p></div></div>
 <div id="tmr-badge"></div>
 <div id="start-cd"></div>
 <audio id="snd15" src="dzvin-15.mp3" preload="auto"></audio><audio id="snd20" src="dzvin-20.mp3" preload="auto"></audio>
@@ -147,7 +168,7 @@ body.m-ekran .pan{display:none!important}
   <button type="button" id="b-z" class="stop"><b>0</b>Стоп і заставка</button>
   <button type="button" id="b-pz"><b>␣</b>Пауза / далі</button>
   <p class="lbl">Перед початком — автопілот</p>
-  <button type="button" id="b-auto"><b>▶</b><span>Автостарт: дитячі пісні → кліп → початок<br><i>кліп сам вмикається за 13 хв до початку</i></span></button>
+  <button type="button" id="b-auto"><b>▶</b><span>Автостарт: дитячі пісні → кліп → початок<br><i>клавіша A — велике вікно автопілота</i></span></button>
   <label class="as-time">Початок о <input type="time" id="as-t" value="12:00"></label>
   <p class="tmr-line" id="as-line"></p>
   <p class="lbl">Програма — по порядку</p>
@@ -887,6 +908,14 @@ $('#b-pz').addEventListener('click',()=>act({t:'pause'}));
 $('#b-bell').addEventListener('click',()=>act({t:'bell'}));
 $('#b-warn').addEventListener('click',()=>act({t:'bell',k:'warn'}));
 $('#b-tm3').addEventListener('click',()=>act({t:'tmr',n:3}));
+function adOpen(){const d=$('#as-dlg');$('#ad-time').value=$('#as-t').value||'12:00';d.classList.add('on');adSync();setTimeout(()=>{try{$('#ad-time').focus()}catch(e){}},50)}
+function adClose(){$('#as-dlg').classList.remove('on');try{document.body.focus()}catch(e){}}
+function adSync(){const on=!!AS;const g=$('#ad-go');g.textContent=on?'■ Зупинити':'▶ Запустити';g.classList.toggle('stop',on);$('#ad-st').textContent=asText()||'Не запущено'}
+setInterval(()=>{if($('#as-dlg').classList.contains('on'))adSync()},1000);
+$('#ad-go').addEventListener('click',()=>{const v=$('#ad-time').value||'12:00';$('#as-t').value=v;try{localStorage.setItem('mykolai-as-t',v)}catch(e){}act({t:'auto',v});setTimeout(adSync,200)});
+$('#ad-close').addEventListener('click',adClose);
+$('#as-dlg').addEventListener('click',e=>{if(e.target.id==='as-dlg')adClose()});
+$('#ad-time').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('#ad-go').click();if(e.key==='Escape')adClose()});
 $('#b-auto').addEventListener('click',()=>{const v=$('#as-t').value||'12:00';try{localStorage.setItem('mykolai-as-t',v)}catch(e){}act({t:'auto',v})});
 $('#as-t').addEventListener('keydown',e=>e.stopPropagation());
 $('#b-tm4').addEventListener('click',()=>act({t:'tmr',n:4}));
@@ -911,6 +940,7 @@ addEventListener('keydown',e=>{
   else if(k==='v'||k==='V'||k==='м'||k==='М'){act({t:'bell',k:'warn'})}
   else if(k==='k'||k==='K'||k==='л'||k==='Л'){act({t:'kl'})}
   else if(k==='h'||k==='H'||k==='р'||k==='Р'){peek(4000)}
+  else if((k==='a'||k==='A'||k==='ф'||k==='Ф')&&!REMOTE){$('#as-dlg').classList.contains('on')?adClose():adOpen()}
   else if((k==='t'||k==='T'||k==='е'||k==='Е')&&!REMOTE){showQR()}
   else if(k==='g'||k==='G'||k==='п'||k==='П'){act({t:'play',i:9})}
   else if(k==='d'||k==='D'||k==='в'||k==='В'){act({t:'play',i:10})}
