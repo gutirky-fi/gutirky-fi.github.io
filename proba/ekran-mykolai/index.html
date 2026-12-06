@@ -104,6 +104,11 @@ body.m-tel .pult-h h1{font-size:26px}
 #bell-ov.on{opacity:1}
 #tmr-badge{position:fixed;left:22px;bottom:18px;z-index:6;font:600 26px/1 Oswald,sans-serif;color:rgba(246,239,227,.85);background:rgba(8,16,34,.55);padding:8px 14px;border-radius:10px;display:none;letter-spacing:.02em}
 #tmr-badge.on{display:block}
+#start-cd{position:fixed;left:50%;bottom:2.2vh;transform:translateX(-50%);z-index:2;white-space:nowrap;font:500 1.9vw/1 Oswald,sans-serif;color:rgba(246,239,227,.9);letter-spacing:.06em;background:rgba(8,16,34,.6);padding:.55vw 1.4vw;border-radius:99px;display:none}
+#start-cd.on{display:block}
+body.m-tel #start-cd,body.m-pult #start-cd{display:none!important}
+.pan .as-time{display:flex;align-items:center;gap:8px;font:600 14px/1 "Source Sans 3",sans-serif;color:var(--tykho);padding:4px 8px}
+.pan .as-time input{font:600 16px/1 "Source Sans 3",sans-serif;background:rgba(255,255,255,.08);color:#f6efe3;border:1px solid rgba(243,228,196,.35);border-radius:8px;padding:6px 8px;color-scheme:dark}
 body.m-tel #tmr-badge,body.m-pult #tmr-badge{display:none!important}
 .pan .tmr-line{flex-basis:100%;grid-column:1/-1;margin:2px 0 0;font:600 15px/1.3 "Source Sans 3",sans-serif;color:var(--zoloto);min-height:0}
 .pan .tmr-line:empty{display:none}
@@ -131,6 +136,7 @@ body.m-ekran .pan{display:none!important}
 <div class="kar-t" aria-live="polite"><h2>Співаймо разом</h2><div class="vr" id="vr"></div><div class="nm" id="nm"></div></div>
 <div id="bell-ov" aria-live="polite"><div><div class="bo-ic">🔔</div><div class="bo-t" id="bo-t">Час переходити!</div><div class="bo-s" id="bo-s">до наступної майстерні</div></div></div>
 <div id="tmr-badge"></div>
+<div id="start-cd"></div>
 <audio id="snd15" src="dzvin-15.mp3" preload="auto"></audio><audio id="snd20" src="dzvin-20.mp3" preload="auto"></audio>
 <div id="qr" aria-live="polite"><div class="qr-box"><div id="qr-img"></div><div class="qr-t"><h2>Пульт з телефона</h2><p>Скануйте QR&#8209;код камерою телефона.</p><div class="qr-l">код зʼєднання</div><b id="qr-code"></b></div></div></div>
 <div id="vid" inert><div id="pl"></div><div id="pl2"></div></div>
@@ -140,6 +146,10 @@ body.m-ekran .pan{display:none!important}
   <span class="tm" id="tm">Нічого не грає</span>
   <button type="button" id="b-z" class="stop"><b>0</b>Стоп і заставка</button>
   <button type="button" id="b-pz"><b>␣</b>Пауза / далі</button>
+  <p class="lbl">Перед початком — автопілот</p>
+  <button type="button" id="b-auto"><b>▶</b><span>Автостарт: саксофон → кліп → початок<br><i>кліп сам вмикається за 14 хв до початку</i></span></button>
+  <label class="as-time">Початок о <input type="time" id="as-t" value="12:00"></label>
+  <p class="tmr-line" id="as-line"></p>
   <p class="lbl">Програма — по порядку</p>
   <button type="button" data-p="0"><b>1</b><span>Саксофон — гості заходять<br><i>по колу</i></span></button>
   <button type="button" data-p="1"><b>2</b><span>Кліп-збірка (14 хв)<br><i>за 14 хв до початку</i></span></button>
@@ -675,7 +685,7 @@ window.onYouTubeIframeAPIReady=()=>{
     playerVars:{rel:0,modestbranding:1,iv_load_policy:3,playsinline:1,fs:0,disablekb:1,controls:0},
     events:{
       onReady:()=>{ready=true;mkP2();try{const f=P.getIframe();f.setAttribute('tabindex','-1');f.setAttribute('inert','')}catch(e){}if(want!==null){const w=want;want=null;play(w)}else warmLater(300)},
-      onStateChange:e=>{if(e.target&&P&&e.target!==P){if(e.target===XF.q)XF.st=e.data;return}if(e.data===YT.PlayerState.PLAYING&&pendingIn!==null&&cur>=0){const tv=pendingIn;pendingIn=null;fadeTo(tv,1800)}if(cur<0&&warmI>=0){if(e.data===YT.PlayerState.PLAYING){try{P.pauseVideo()}catch(x){}warmOk=true}return}if(e.data===YT.PlayerState.ENDED&&cur>=0&&P_LIST[cur].m==='fon2'){try{P.seekTo(0,true);P.playVideo()}catch(x){}return}if(e.data===YT.PlayerState.ENDED&&!(cur>=0&&P_LIST[cur].m.startsWith('fon')))stop(true)},
+      onStateChange:e=>{if(e.target&&P&&e.target!==P){if(e.target===XF.q)XF.st=e.data;return}if(e.data===YT.PlayerState.PLAYING&&seekOnStart!==null){const so=seekOnStart;seekOnStart=null;try{P.seekTo(so,true)}catch(x){}}if(e.data===YT.PlayerState.PLAYING&&pendingIn!==null&&cur>=0){const tv=pendingIn;pendingIn=null;fadeTo(tv,1800)}if(cur<0&&warmI>=0){if(e.data===YT.PlayerState.PLAYING){try{P.pauseVideo()}catch(x){}warmOk=true}return}if(e.data===YT.PlayerState.ENDED&&cur>=0&&P_LIST[cur].m==='fon2'){try{P.seekTo(0,true);P.playVideo()}catch(x){}return}if(e.data===YT.PlayerState.ENDED&&!(cur>=0&&P_LIST[cur].m.startsWith('fon')))stop(true)},
       onError:e=>{if(e.target&&P&&e.target!==P){if(e.target===XF.q)XF.st=-9;return}const v=P_LIST[cur];stop(true);
         const u=v&&v.list?`https://www.youtube.com/playlist?list=${v.list}`:`https://www.youtube.com/watch?v=${v?v.id:''}`;msg.innerHTML=`«${v?v.t:''}» не вмикається тут (код ${e.data}). Відкрийте на YouTube: <a href="${u}" target="_blank" rel="noopener">${u.replace('https://www.','')}</a>`;wake()}
     }});
@@ -740,6 +750,27 @@ function xfade(i){
       if(k>=1){clearInterval(iv);try{old.stopVideo()}catch(e){}XF.busy=false;setVol(target)}},60);
   }
 }
+/* автопілот перед початком: саксофон, за CLIP с до початку — кліп (з потрібного місця), кліп закінчується рівно до початку */
+const CLIP=842;let seekOnStart=null;
+let AS=null;try{AS=JSON.parse(sessionStorage.getItem('mykolai-as')||'null')}catch(e){}
+const saveAS=()=>{try{sessionStorage.setItem('mykolai-as',JSON.stringify(AS))}catch(e){}};
+try{const v=localStorage.getItem('mykolai-as-t');if(v)document.getElementById('as-t').value=v}catch(e){}
+function asTarget(hhmm){const [h,m]=(hhmm||'12:00').split(':').map(Number),d=new Date();d.setHours(h,m,0,0);return d.getTime()}
+function asText(){if(!AS)return'';const rem=(AS.t-Date.now())/1000,hm=new Date(AS.t).toTimeString().slice(0,5);
+  if(rem<=0)return`Початок о ${hm} — час!`;const m=Math.floor(rem/60),s2=Math.floor(rem%60);
+  return AS.clip?`Кліп грає · початок о ${hm} (через ${m}:${String(s2).padStart(2,'0')})`:`Саксофон · кліп через ${Math.max(0,Math.ceil((rem-CLIP)/60))} хв · початок о ${hm}`}
+function asStart(hhmm){const t=asTarget(hhmm);if(t-Date.now()<30000){msg.textContent='Час початку вже минув — перевірте годину.';peek(3000);return}
+  AS={t,clip:0};saveAS();if(t-Date.now()>CLIP*1000+5000){if(cur!==0)play(0)}asTick()}
+function asStop(){AS=null;saveAS();asTick()}
+function asTick(){
+  if(AS&&!REMOTE){const rem=(AS.t-Date.now())/1000;
+    if(!AS.clip&&rem<=CLIP+3){AS.clip=1;saveAS();const off=Math.max(0,Math.round(CLIP-rem));seekOnStart=off>5?off:null;play(1)}
+    if(rem<-20){AS=null;saveAS()}}
+  const tx=REMOTE?(window.remoteAs||''):asText(),on=REMOTE?!!window.remoteAs:!!AS;
+  const l=document.getElementById('as-line');if(l)l.textContent=tx;
+  const b=document.getElementById('b-auto');if(b){b.classList.toggle('act',on);b.querySelector('b').textContent=on?'■':'▶'}
+  const cd=document.getElementById('start-cd');if(cd){const show=!REMOTE&&AS&&!AS.clip&&cur===0;if(show){const mins=Math.max(1,Math.ceil((AS.t-Date.now())/60000));cd.textContent=`Початок о ${new Date(AS.t).toTimeString().slice(0,5)} · ще ${mins} хв`}cd.classList.toggle('on',!!show)}}
+setInterval(asTick,1000);
 let P0=null;
 function play(i){
   if(!P0)P0=P;
@@ -800,16 +831,16 @@ function tmTick(){
   ['b-tm3','b-tm4'].forEach(id=>{const b=document.getElementById(id);if(!b)return;const n=id==='b-tm3'?3:4,mine=run&&(REMOTE?window.remoteTmN===n:TM&&TM.n===n);
     b.classList.toggle('act',mine);b.querySelector('b').textContent=mine?'■':'▶'})}
 setInterval(tmTick,1000);
-function doLocal(c){if(c.t==='bell'){ring(c.k);return}if(c.t==='tmr'){(TM&&TM.n===c.n)?tmStop():tmStart(c.n);return}if(c.t==='play')play(c.i);else if(c.t==='stop')stop();else if(c.t==='dn')fadeTo(vol-20,500);else if(c.t==='up')fadeTo(vol+20,500);
+function doLocal(c){if(c.t==='auto'){if(AS)asStop();else asStart(c.v);return}if(c.t==='bell'){ring(c.k);return}if(c.t==='tmr'){(TM&&TM.n===c.n)?tmStop():tmStart(c.n);return}if(c.t==='play')play(c.i);else if(c.t==='stop')stop();else if(c.t==='dn')fadeTo(vol-20,500);else if(c.t==='up')fadeTo(vol+20,500);
   else if(c.t==='kl')unlocked?lock():unlock();else if(c.t==='yt')openYT(c.url);
   else if((c.t==='nx'||c.t==='pv')&&P){if(cur!==6){msg.textContent='«Наступна пісня» — лише для дитячих пісень (кнопка 7).';peek(3000)}else{try{c.t==='nx'?P.nextVideo():P.previousVideo()}catch(e){}}}else if(c.t==='pause'&&P&&cur>=0){const st=P.getPlayerState();st===1?P.pauseVideo():P.playVideo()}}
 let telConn=null;
 function act(c){if(MODE==='pult'){BC&&BC.postMessage({c});return}if(MODE==='tel'){if(telConn&&telConn.open)telConn.send({c});else{msg.textContent='Немає звʼязку з екраном…';}return}doLocal(c)}
 if(MODE==='odne'&&BC){BC.onmessage=e=>{if(e.data&&e.data.c)doLocal(e.data.c)};
-  setInterval(()=>BC.postMessage({s:{cur,tm:tmEl.textContent,vol,msg:msg.innerHTML,kl:unlocked,url:curUrl(),pz:isPz(),tmx:tmText(),tmn:TM?TM.n:0}}),400)}
+  setInterval(()=>BC.postMessage({s:{cur,tm:tmEl.textContent,vol,msg:msg.innerHTML,kl:unlocked,url:curUrl(),pz:isPz(),tmx:tmText(),tmn:TM?TM.n:0,asx:asText()}}),400)}
 let seen=0;
 let lastUrl='';
-function applyS(s){seen=Date.now();window.remoteTm=s.tmx||'';window.remoteTmN=s.tmn||0;tmTick();$('#b-pz').classList.toggle('act',!!s.pz);lastUrl=s.url||'';cur=s.cur;mark();tmEl.textContent=s.tm;volEl.textContent=s.vol+'%';msg.innerHTML=s.msg;$('#b-kl').classList.toggle('act',s.kl);$('#zv').textContent=MODE==='tel'?'Телефон підключений до екрана ✓':'Вікно екрана підключене ✓';$('#zv').className='ok'}
+function applyS(s){seen=Date.now();window.remoteAs=s.asx||'';asTick();window.remoteTm=s.tmx||'';window.remoteTmN=s.tmn||0;tmTick();$('#b-pz').classList.toggle('act',!!s.pz);lastUrl=s.url||'';cur=s.cur;mark();tmEl.textContent=s.tm;volEl.textContent=s.vol+'%';msg.innerHTML=s.msg;$('#b-kl').classList.toggle('act',s.kl);$('#zv').textContent=MODE==='tel'?'Телефон підключений до екрана ✓':'Вікно екрана підключене ✓';$('#zv').className='ok'}
 /* ---- пульт на телефоні: екран — «господар» з кодом, телефон підключається за QR ---- */
 let telCode='';
 if((MODE==='odne'||MODE==='ekran')&&window.GutirkaNet){
@@ -817,7 +848,7 @@ if((MODE==='odne'||MODE==='ekran')&&window.GutirkaNet){
   if(!/^\d{6}$/.test(telCode)){telCode=String(100000+Math.floor(Math.random()*900000));try{sessionStorage.setItem('mykolai-tel',telCode)}catch(e){}}
   const host=new GutirkaNet.RelayPeer('mykolai-'+telCode),conns=new Set();
   host.on('connection',c=>{conns.add(c);const q=document.getElementById('qr');if(q)q.classList.remove('on');msg.textContent='Телефон підключився ✓';peek(3000);c.on('data',d=>{if(d&&d.c)doLocal(d.c)});c.on('close',()=>conns.delete(c))});
-  setInterval(()=>{if(!conns.size)return;const st={s:{cur,tm:tmEl.textContent,vol,msg:msg.innerHTML,kl:unlocked,url:curUrl(),pz:isPz(),tmx:tmText(),tmn:TM?TM.n:0}};conns.forEach(c=>{try{c.open&&c.send(st)}catch(e){}})},700);
+  setInterval(()=>{if(!conns.size)return;const st={s:{cur,tm:tmEl.textContent,vol,msg:msg.innerHTML,kl:unlocked,url:curUrl(),pz:isPz(),tmx:tmText(),tmn:TM?TM.n:0,asx:asText()}};conns.forEach(c=>{try{c.open&&c.send(st)}catch(e){}})},700);
 }
 if(MODE==='tel'&&window.GutirkaNet){
   const me=new GutirkaNet.RelayPeer();
@@ -845,6 +876,8 @@ $('#b-pz').addEventListener('click',()=>act({t:'pause'}));
 $('#b-bell').addEventListener('click',()=>act({t:'bell'}));
 $('#b-warn').addEventListener('click',()=>act({t:'bell',k:'warn'}));
 $('#b-tm3').addEventListener('click',()=>act({t:'tmr',n:3}));
+$('#b-auto').addEventListener('click',()=>{const v=$('#as-t').value||'12:00';try{localStorage.setItem('mykolai-as-t',v)}catch(e){}act({t:'auto',v})});
+$('#as-t').addEventListener('keydown',e=>e.stopPropagation());
 $('#b-tm4').addEventListener('click',()=>act({t:'tmr',n:4}));
 $('#b-kl').addEventListener('click',()=>act({t:'kl'}));
 $('#b-pult').addEventListener('click',()=>{window.open(location.pathname+'#pult','pult-mykolai','width=1100,height=760')});
