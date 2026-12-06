@@ -156,7 +156,8 @@ body.m-ekran .pan{display:none!important}
   <p class="lbl">Майстерні — дзвоник</p>
   <button type="button" id="b-tm3"><b>▶</b><span>Автотаймер: 3 майстерні<br><i>15 хв — попередження, 20 хв — перехід</i></span></button>
   <button type="button" id="b-tm4"><b>▶</b><span>Автотаймер: 4 точки<br><i>з фотозоною</i></span></button>
-  <button type="button" id="b-bell" class="bell"><b>B</b><span>Дзвоник вручну<br><i>«Час переходити!»</i></span></button>
+  <button type="button" id="b-warn" class="bell"><b>V</b><span>«Ще 5 хвилин» вручну<br><i>звук 15 хв</i></span></button>
+  <button type="button" id="b-bell" class="bell"><b>B</b><span>«Час переходити!» вручну<br><i>звук 20 хв</i></span></button>
   <p class="tmr-line" id="tmr-line"></p>
   <p class="lbl lbl-vol">Гучність</p>
   <div class="volbar"><button type="button" id="b-dn"><b>↓</b>Тихіше</button><span class="vol" id="vol">100%</span><button type="button" id="b-up"><b>↑</b>Голосніше</button></div>
@@ -760,7 +761,7 @@ function tmTick(){
   ['b-tm3','b-tm4'].forEach(id=>{const b=document.getElementById(id);if(!b)return;const n=id==='b-tm3'?3:4,mine=run&&(REMOTE?window.remoteTmN===n:TM&&TM.n===n);
     b.classList.toggle('act',mine);b.querySelector('b').textContent=mine?'■':'▶'})}
 setInterval(tmTick,1000);
-function doLocal(c){if(c.t==='bell'){ring();return}if(c.t==='tmr'){(TM&&TM.n===c.n)?tmStop():tmStart(c.n);return}if(c.t==='play')play(c.i);else if(c.t==='stop')stop();else if(c.t==='dn')fadeTo(vol-20,500);else if(c.t==='up')fadeTo(vol+20,500);
+function doLocal(c){if(c.t==='bell'){ring(c.k);return}if(c.t==='tmr'){(TM&&TM.n===c.n)?tmStop():tmStart(c.n);return}if(c.t==='play')play(c.i);else if(c.t==='stop')stop();else if(c.t==='dn')fadeTo(vol-20,500);else if(c.t==='up')fadeTo(vol+20,500);
   else if(c.t==='kl')unlocked?lock():unlock();else if(c.t==='yt')openYT(c.url);
   else if((c.t==='nx'||c.t==='pv')&&P){if(cur!==6){msg.textContent='«Наступна пісня» — лише для дитячих пісень (кнопка 7).';peek(3000)}else{try{c.t==='nx'?P.nextVideo():P.previousVideo()}catch(e){}}}else if(c.t==='pause'&&P&&cur>=0){const st=P.getPlayerState();st===1?P.pauseVideo():P.playVideo()}}
 let telConn=null;
@@ -803,6 +804,7 @@ $('#b-yt').addEventListener('click',ytCmd);
 $('#b-nx2').addEventListener('click',()=>act({t:'nx'}));
 $('#b-pz').addEventListener('click',()=>act({t:'pause'}));
 $('#b-bell').addEventListener('click',()=>act({t:'bell'}));
+$('#b-warn').addEventListener('click',()=>act({t:'bell',k:'warn'}));
 $('#b-tm3').addEventListener('click',()=>act({t:'tmr',n:3}));
 $('#b-tm4').addEventListener('click',()=>act({t:'tmr',n:4}));
 $('#b-kl').addEventListener('click',()=>act({t:'kl'}));
@@ -823,6 +825,7 @@ addEventListener('keydown',e=>{
   else if(k==='ArrowUp'){e.preventDefault();act({t:'up'})}
   else if(k==='f'||k==='F'||k==='а'||k==='А'){if(MODE!=='pult')fs()}
   else if(k==='b'||k==='B'||k==='и'||k==='И'){act({t:'bell'})}
+  else if(k==='v'||k==='V'||k==='м'||k==='М'){act({t:'bell',k:'warn'})}
   else if(k==='k'||k==='K'||k==='л'||k==='Л'){act({t:'kl'})}
   else if(k==='h'||k==='H'||k==='р'||k==='Р'){peek(4000)}
   else if((k==='t'||k==='T'||k==='е'||k==='Е')&&!REMOTE){showQR()}
