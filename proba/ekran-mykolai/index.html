@@ -782,7 +782,7 @@ function xfade(i){
 }
 /* автопілот перед початком: саксофон, за CLIP с до початку — кліп (з потрібного місця), кліп закінчується рівно до початку */
 const CLIP=765;let seekOnStart=null;
-let AS=null;try{AS=JSON.parse(sessionStorage.getItem('mykolai-as')||'null')}catch(e){}
+let AS=null;try{sessionStorage.removeItem('mykolai-as')}catch(e){} /* після оновлення сторінки автопілот вимкнений — запускайте знову */
 const saveAS=()=>{try{sessionStorage.setItem('mykolai-as',JSON.stringify(AS))}catch(e){}};
 try{const v=localStorage.getItem('mykolai-as-t');if(v)document.getElementById('as-t').value=v}catch(e){}
 function asTarget(hhmm){const [h,m]=(hhmm||'12:00').split(':').map(Number),d=new Date();d.setHours(h,m,0,0);return d.getTime()}
