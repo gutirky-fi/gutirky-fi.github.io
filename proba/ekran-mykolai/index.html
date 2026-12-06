@@ -147,11 +147,11 @@ body.m-ekran .pan{display:none!important}
   <button type="button" id="b-z" class="stop"><b>0</b>Стоп і заставка</button>
   <button type="button" id="b-pz"><b>␣</b>Пауза / далі</button>
   <p class="lbl">Перед початком — автопілот</p>
-  <button type="button" id="b-auto"><b>▶</b><span>Автостарт: саксофон → кліп → початок<br><i>кліп сам вмикається за 14 хв до початку</i></span></button>
+  <button type="button" id="b-auto"><b>▶</b><span>Автостарт: дитячі пісні → кліп → початок<br><i>кліп сам вмикається за 14 хв до початку</i></span></button>
   <label class="as-time">Початок о <input type="time" id="as-t" value="12:00"></label>
   <p class="tmr-line" id="as-line"></p>
   <p class="lbl">Програма — по порядку</p>
-  <button type="button" data-p="0"><b>1</b><span>Саксофон — гості заходять<br><i>по колу</i></span></button>
+  <button type="button" data-p="0"><b>1</b><span>Дитячі пісні — гості заходять<br><i>по колу</i></span></button>
   <button type="button" data-p="1"><b>2</b><span>Кліп-збірка (14 хв)<br><i>за 14 хв до початку</i></span></button>
   <button type="button" data-p="2"><b>3</b><span>«Ішов Миколай» — вхід<br><i>звук</i></span></button>
   <button type="button" data-p="3"><b>4</b><span>Караоке «Ой хто, хто…»<br><i>на екрані</i></span></button>
@@ -162,10 +162,10 @@ body.m-ekran .pan{display:none!important}
   <button type="button" data-p="10"><b>D</b><span>Танець 1 на екрані<br><i>«Jingle Bells» українською</i></span></button>
   <button type="button" data-p="11"><b>S</b><span>Танець 2 на екрані<br><i>«Last Christmas» · за бажанням</i></span></button>
   <p class="lbl">Фон після програми</p>
-  <button type="button" data-p="6"><b>7</b><span>Дитячі пісні<br><i>майстерки й кава</i></span></button>
+  <button type="button" data-p="6"><b>7</b><span>Саксофон<br><i>майстерки й кава</i></span></button>
   <button type="button" data-p="7"><b>8</b><span>Колядки на фортепіано<br><i>спокійно</i></span></button>
   <button type="button" data-p="8"><b>9</b><span>Для майстерок<br><i>без слів</i></span></button>
-  <button type="button" id="b-nx2"><b>→</b><span>Наступна дитяча пісня<br><i>лише після 7</i></span></button>
+  <button type="button" id="b-nx2"><b>→</b><span>Наступна дитяча пісня<br><i>лише після 1</i></span></button>
   <p class="lbl">Майстерні — дзвоник</p>
   <button type="button" id="b-tm3"><b>▶</b><span>Автотаймер: 3 майстерні<br><i>15 хв — попередження, 20 хв — перехід</i></span></button>
   <button type="button" id="b-tm4"><b>▶</b><span>Автотаймер: 4 точки<br><i>з фотозоною</i></span></button>
@@ -582,13 +582,13 @@ body.m-ekran .pan{display:none!important}
 <script>
 {
 const P_LIST=[
-  {id:'uXhBJI__fVk',t:'Колядки на саксофоні (зустріч гостей)',m:'fon2'},
+  {list:'PLILhtm9dtczxYvecO5zD5dWQMwBEyolLt',t:'Дитячі новорічні пісні (зустріч гостей)',m:'fon'},
   {id:'smcAvvHAlzU',t:'Кліп-збірка «Миколай приходить уві сні»',m:'ekran'},
   {id:'a-S7fbGs6Hw',t:'«Ішов Миколай лужком бережком»',m:'zvuk'},
   {id:'zUS_8YxcJMI',t:'Караоке «Ой хто, хто Миколая любить»',m:'ekran'},
   {id:'Bu3wXdEX0-c',t:'«Миколай бородатий»',m:'zvuk'},
   {id:'7bx4S2YGS48',t:'«Jingle Bells»',m:'zvuk'},
-  {list:'PLILhtm9dtczxYvecO5zD5dWQMwBEyolLt',t:'Фон: дитячі новорічні пісні',m:'fon'},
+  {id:'uXhBJI__fVk',t:'Колядки на саксофоні (фон)',m:'fon2'},
   {id:'iy0Lx9-_yIU',t:'Колядки на фортепіано',m:'fon2'},
   {id:'pF9ZUQ3fbQ4',t:'Різдвяна музика для майстерок',m:'fon2'},
   {id:'XGzlLwHQJU0',t:'Гра: музика на 1 хвилину',m:'zvuk',limit:60,key:'g'},
@@ -700,7 +700,7 @@ setInterval(()=>{if(REMOTE)return;if(cur<0||!P||!ready){tmEl.textContent='Ніч
   tmEl.textContent=d>0?`${mmss(t)} / ${mmss(d)} · залишилось ${mmss(d-t)}`:'Завантажую…'},500);
 function isPz(){try{return cur>=0&&!!P&&P.getPlayerState()===2}catch(e){return false}}
 setInterval(()=>{if(!REMOTE)$('#b-pz').classList.toggle('act',isPz())},400);
-function mark(){document.querySelectorAll('.pan [data-p]').forEach(b=>b.classList.toggle('act',+b.dataset.p===cur));const n=document.getElementById('b-nx2');if(n)n.classList.toggle('dim',cur!==6)}
+function mark(){document.querySelectorAll('.pan [data-p]').forEach(b=>b.classList.toggle('act',+b.dataset.p===cur));const n=document.getElementById('b-nx2');if(n)n.classList.toggle('dim',cur!==0)}
 function curUrl(){if(cur<0||!P)return '';let u='',t=0;try{u=P.getVideoUrl();t=Math.floor(P.getCurrentTime())}catch(e){}
   if(!u)return '';const id=(u.match(/[?&]v=([\w-]+)/)||[])[1];if(!id)return u;
   let r='https://www.youtube.com/watch?v='+id+(t>0?'&t='+t+'s':'');const it=P_LIST[cur];if(it&&it.list)r+='&list='+it.list;return r}
@@ -758,7 +758,7 @@ try{const v=localStorage.getItem('mykolai-as-t');if(v)document.getElementById('a
 function asTarget(hhmm){const [h,m]=(hhmm||'12:00').split(':').map(Number),d=new Date();d.setHours(h,m,0,0);return d.getTime()}
 function asText(){if(!AS)return'';const rem=(AS.t-Date.now())/1000,hm=new Date(AS.t).toTimeString().slice(0,5);
   if(rem<=0)return`Початок о ${hm} — час!`;const m=Math.floor(rem/60),s2=Math.floor(rem%60);
-  return AS.clip?`Кліп грає · початок о ${hm} (через ${m}:${String(s2).padStart(2,'0')})`:`Саксофон · кліп через ${Math.max(0,Math.ceil((rem-CLIP)/60))} хв · початок о ${hm}`}
+  return AS.clip?`Кліп грає · початок о ${hm} (через ${m}:${String(s2).padStart(2,'0')})`:`Дитячі пісні · кліп через ${Math.max(0,Math.ceil((rem-CLIP)/60))} хв · початок о ${hm}`}
 function asStart(hhmm){const t=asTarget(hhmm);if(t-Date.now()<30000){msg.textContent='Час початку вже минув — перевірте годину.';peek(3000);return}
   AS={t,clip:0};saveAS();if(t-Date.now()>CLIP*1000+5000){if(cur!==0)play(0)}asTick()}
 function asStop(){AS=null;saveAS();asTick()}
@@ -833,7 +833,7 @@ function tmTick(){
 setInterval(tmTick,1000);
 function doLocal(c){if(c.t==='auto'){if(AS)asStop();else asStart(c.v);return}if(c.t==='bell'){ring(c.k);return}if(c.t==='tmr'){(TM&&TM.n===c.n)?tmStop():tmStart(c.n);return}if(c.t==='play')play(c.i);else if(c.t==='stop')stop();else if(c.t==='dn')fadeTo(vol-20,500);else if(c.t==='up')fadeTo(vol+20,500);
   else if(c.t==='kl')unlocked?lock():unlock();else if(c.t==='yt')openYT(c.url);
-  else if((c.t==='nx'||c.t==='pv')&&P){if(cur!==6){msg.textContent='«Наступна пісня» — лише для дитячих пісень (кнопка 7).';peek(3000)}else{try{c.t==='nx'?P.nextVideo():P.previousVideo()}catch(e){}}}else if(c.t==='pause'&&P&&cur>=0){const st=P.getPlayerState();st===1?P.pauseVideo():P.playVideo()}}
+  else if((c.t==='nx'||c.t==='pv')&&P){if(cur!==0){msg.textContent='«Наступна пісня» — лише для дитячих пісень (кнопка 1).';peek(3000)}else{try{c.t==='nx'?P.nextVideo():P.previousVideo()}catch(e){}}}else if(c.t==='pause'&&P&&cur>=0){const st=P.getPlayerState();st===1?P.pauseVideo():P.playVideo()}}
 let telConn=null;
 function act(c){if(MODE==='pult'){BC&&BC.postMessage({c});return}if(MODE==='tel'){if(telConn&&telConn.open)telConn.send({c});else{msg.textContent='Немає звʼязку з екраном…';}return}doLocal(c)}
 if(MODE==='odne'&&BC){BC.onmessage=e=>{if(e.data&&e.data.c)doLocal(e.data.c)};
