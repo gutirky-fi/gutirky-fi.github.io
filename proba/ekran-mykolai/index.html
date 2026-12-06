@@ -715,7 +715,8 @@ const mmss=t=>{t=Math.max(0,Math.round(t||0));return Math.floor(t/60)+':'+String
 const tmEl=$('#tm');
 setInterval(()=>{if(REMOTE)return;if(cur<0||!P||!ready){tmEl.textContent='Нічого не грає';return}
   let t=0,d=0;try{t=P.getCurrentTime();d=P.getDuration()}catch(e){}
-  try{if(P.isMuted&&P.isMuted()&&P.getPlayerState()===1){P.unMute();P.setVolume(vol)}}catch(e){} /* сторож: якщо YouTube сам приглушив плеєр — вмикаємо звук */
+  try{if(P.isMuted&&P.isMuted()&&P.getPlayerState()===1){P.unMute();P.setVolume(vol)}}catch(e){}
+  if(pendingIn!==null&&!ending){let st=-1;try{st=P.getPlayerState()}catch(e){}if((st===1&&Date.now()-playAt>1500)||Date.now()-playAt>6000){const tv=pendingIn;pendingIn=null;fadeTo(tv,1500)}} /* сторож: гучність не лишається на 0, якщо YouTube не надіслав подію «грає» */ /* сторож: якщо YouTube сам приглушив плеєр — вмикаємо звук */
   {const it=P_LIST[cur];if(it&&it.key==='g'&&d>0){GDUR=d;if(!ending&&segStart>0&&segStart>d-65){segStart=0;try{P.seekTo(0,true);P.playVideo()}catch(e){}playAt=Date.now()}}}
   {const it=P_LIST[cur];if(it&&it.limit&&cur>=0&&!ending&&Date.now()-playAt>3000&&t>=segStart&&t-segStart>=it.limit-2){ending=true;fadeTo(0,1800,()=>stop(true))}}
   let lead=8;{const it=P_LIST[cur];if(it&&it.endAt&&it.endAt<d){if(it.lead){d=it.endAt+it.lead;lead=it.lead}else d=it.endAt}else if(it&&it.lead)lead=it.lead}
@@ -758,11 +759,12 @@ function mkP2(){if(PB||REMOTE)return;try{PB=new YT.Player('pl2',{width:'100%',he
   events:{onReady:()=>{PBready=true;try{const f=PB.getIframe();f.setAttribute('tabindex','-1');f.setAttribute('inert','');f.style.zIndex=1}catch(e){}},
           onStateChange:e=>{if(e.target===XF.q)XF.st=e.data},onError:e=>{if(e.target===XF.q)XF.st=-9}}})}catch(e){}}
 const tgt=it=>(it&&it.vol!=null)?it.vol:(it&&(it.m==='fon'||it.m==='fon2'))?60:100; /* гучність, з якою вмикається пункт */
+const qPlay=q=>{try{return q.getPlayerState()===1}catch(e){return false}}; /* стан питаємо й напряму — подія від YouTube може загубитися */
 const isAudio=it=>it&&it.m!=='kar'&&!it.key;
 let PRE=null; /* заздалегідь завантажене відео в запасному плеєрі: {i,q,ok} */
 function preload(i){const q=(P===PB)?P0:PB;if(!q||!PBready||PRE)return;const it=P_LIST[i];if(!it||it.list)return;PRE={i,q,ok:false};XF.q=q;XF.st=-1;
   try{q.setVolume(0);q.unMute();q.loadVideoById({videoId:it.id,startSeconds:it.from||0})}catch(e){PRE=null;return}
-  const t0=Date.now(),iv=setInterval(()=>{if(!PRE){clearInterval(iv);return}if(XF.st===1){try{q.pauseVideo()}catch(e){}PRE.ok=true;clearInterval(iv)}else if(XF.st===-9||Date.now()-t0>20000){clearInterval(iv);PRE=null;XF.q=null}},100)}
+  const t0=Date.now(),iv=setInterval(()=>{if(!PRE){clearInterval(iv);return}if(XF.st===1||qPlay(q)){try{q.pauseVideo()}catch(e){}PRE.ok=true;clearInterval(iv)}else if(XF.st===-9||Date.now()-t0>20000){clearInterval(iv);PRE=null;XF.q=null}},100)}
 function xfade(i){
   const it=P_LIST[i],old=P,q=(P===PB)?P0:PB;if(!q){playNow(i,true);return}
   const usePre=PRE&&PRE.i===i&&PRE.q===q&&PRE.ok;
@@ -771,7 +773,7 @@ function xfade(i){
   else try{PRE=null;q.setVolume(0);q.unMute();if(it.list)q.loadPlaylist({list:it.list,listType:'playlist',index:(FON.t||0)>30?(FON.i||0)+1:(FON.i||0),startSeconds:0});else q.loadVideoById({videoId:it.id,startSeconds:it.from||0})}catch(e){XF.busy=false;playNow(i,true);return}
   cur=i;lastI=i;mark();msg.innerHTML=MSG0;ending=false;
   const t0=Date.now(),wait=setInterval(()=>{
-    if(XF.st===1){clearInterval(wait);go()}
+    if(XF.st===1||(Date.now()-t0>400&&qPlay(q))){clearInterval(wait);go()}
     else if(XF.st===-9||Date.now()-t0>9000){clearInterval(wait);XF.busy=false;XF.q=null;try{q.stopVideo()}catch(e){}cur=-1;playNow(i,true)}},100);
   function go(){
     const target=tgt(it),from=vol,ms=it.fin||2500,st=Date.now();clearInterval(fadeT);
