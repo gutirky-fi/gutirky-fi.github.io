@@ -912,7 +912,7 @@ function adOpen(){const d=$('#as-dlg');$('#ad-time').value=$('#as-t').value||'12
 function adClose(){$('#as-dlg').classList.remove('on');try{document.body.focus()}catch(e){}}
 function adSync(){const on=!!AS;const g=$('#ad-go');g.textContent=on?'■ Зупинити':'▶ Запустити';g.classList.toggle('stop',on);$('#ad-st').textContent=asText()||'Не запущено'}
 setInterval(()=>{if($('#as-dlg').classList.contains('on'))adSync()},1000);
-$('#ad-go').addEventListener('click',()=>{const v=$('#ad-time').value||'12:00';$('#as-t').value=v;try{localStorage.setItem('mykolai-as-t',v)}catch(e){}act({t:'auto',v});setTimeout(adSync,200)});
+$('#ad-go').addEventListener('click',()=>{const v=$('#ad-time').value||'12:00';$('#as-t').value=v;try{localStorage.setItem('mykolai-as-t',v)}catch(e){}const wasOn=!!AS;act({t:'auto',v});setTimeout(adSync,200);if(!wasOn)setTimeout(()=>{if(AS)adClose()},1800)});
 $('#ad-close').addEventListener('click',adClose);
 $('#as-dlg').addEventListener('click',e=>{if(e.target.id==='as-dlg')adClose()});
 $('#ad-time').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('#ad-go').click();if(e.key==='Escape')adClose()});
