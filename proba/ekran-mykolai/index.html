@@ -744,7 +744,7 @@ function xfade(i){
   function go(){
     const target=(it.m==='fon'||it.m==='fon2')?60:100,from=vol,ms=2500,st=Date.now();clearInterval(fadeT);
     P=q;playAt=Date.now();XF.q=null;
-    try{q.getIframe().style.zIndex=2;old.getIframe().style.zIndex=1}catch(e){}
+    zTop();
     if(it.list)setTimeout(()=>{try{q.setLoop(true);q.setShuffle(false)}catch(e){}},1500);
     const iv=setInterval(()=>{const k=Math.min(1,(Date.now()-st)/ms);try{old.setVolume(Math.round(from*(1-k)));q.setVolume(Math.round(target*k))}catch(e){}
       if(k>=1){clearInterval(iv);try{old.stopVideo()}catch(e){}XF.busy=false;setVol(target)}},60);
@@ -780,7 +780,8 @@ function play(i){
   if(playing&&i!==cur){fadeTo(0,1000,()=>playNow(i,true));return}
   playNow(i,cur>=0);
 }
-function playNow(i,smooth){
+function zTop(){try{const a=P.getIframe();a.style.zIndex=2;[P0,PB].forEach(x=>{if(x&&x!==P){const f=x.getIframe();f.style.zIndex=1}})}catch(e){}}
+function playNow(i,smooth){zTop();
   saveFon();ending=false;playAt=Date.now();
   const it=P_LIST[i];cur=i;lastI=i;mark();msg.innerHTML=MSG0;
   if(!ready){want=i;msg.textContent='Завантажую…';return}
