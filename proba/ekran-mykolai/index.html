@@ -716,6 +716,7 @@ const tmEl=$('#tm');
 setInterval(()=>{if(REMOTE)return;if(cur<0||!P||!ready){tmEl.textContent='Нічого не грає';return}
   let t=0,d=0;try{t=P.getCurrentTime();d=P.getDuration()}catch(e){}
   try{if(P.isMuted&&P.isMuted()&&P.getPlayerState()===1){P.unMute();P.setVolume(vol)}}catch(e){}
+  {const it=P_LIST[cur];if(it&&it.list&&!ending){let st=1;try{st=P.getPlayerState()}catch(e){}if(st===0||st===5||st===-1){LSTALL=(LSTALL||0)+1;if(LSTALL>=3){LSTALL=0;try{P.setLoop(true);if(st===0)P.nextVideo();P.playVideo()}catch(e){}}}else LSTALL=0}} /* сторож: плейлист не зупиняється після пісні */
   if(pendingIn!==null&&!ending){let st=-1;try{st=P.getPlayerState()}catch(e){}if((st===1&&Date.now()-playAt>1500)||Date.now()-playAt>6000){const tv=pendingIn;pendingIn=null;fadeTo(tv,1500)}} /* сторож: гучність не лишається на 0, якщо YouTube не надіслав подію «грає» */ /* сторож: якщо YouTube сам приглушив плеєр — вмикаємо звук */
   {const it=P_LIST[cur];if(it&&it.key==='g'&&d>0){GDUR=d;if(!ending&&segStart>0&&segStart>d-65){segStart=0;try{P.seekTo(0,true);P.playVideo()}catch(e){}playAt=Date.now()}}}
   {const it=P_LIST[cur];if(it&&it.limit&&cur>=0&&!ending&&Date.now()-playAt>3000&&t>=segStart&&t-segStart>=it.limit-2){ending=true;fadeTo(0,1800,()=>stop(true))}}
@@ -742,7 +743,7 @@ let gN=0,segStart=0,playAt=0,ending=false,unlocked=false,lockT=null;
    і стає на паузу на першій секунді — тоді клавіша вмикає її одразу. Не вдалося — вмикається як звичайно. */
 const NEXT={0:1,1:2,2:3,3:4,4:9,9:10,10:5,11:5,5:6};
 let lastI=-1,warmI=-1,warmOk=false,warmT=null;
-let GDUR=0; /* довжина відео гри, коли вже відома */
+let GDUR=0,LSTALL=0; /* довжина відео гри, коли вже відома */
 const startOf=it=>it.from?it.from:it.key==='d'?600:it.key==='g'?((gN%8)*180)%(GDUR>130?Math.floor(GDUR-65):100000):0;
 function warmLater(ms){clearTimeout(warmT);warmT=setTimeout(()=>{if(cur>=0||!P||!ready)return;if(PRE&&PRE.ok&&PRE.i===(lastI<0?0:(lastI===9&&gN<2)?9:NEXT[lastI]))return;const i=lastI<0?0:(lastI===9&&gN<2)?9:NEXT[lastI];if(i==null)return;const it=P_LIST[i];if(!it||it.list)return;
   try{warmI=i;warmOk=false;P.mute();P.loadVideoById({videoId:it.id,startSeconds:startOf(it)})}catch(e){warmI=-1}},ms)}
