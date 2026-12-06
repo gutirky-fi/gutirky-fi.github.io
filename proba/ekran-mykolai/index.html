@@ -128,6 +128,7 @@ body.m-ekran .pan{display:none!important}
 <div class="kar-t" aria-live="polite"><h2>Співаймо разом</h2><div class="vr" id="vr"></div><div class="nm" id="nm"></div></div>
 <div id="bell-ov" aria-live="polite"><div><div class="bo-ic">🔔</div><div class="bo-t" id="bo-t">Час переходити!</div><div class="bo-s" id="bo-s">до наступної майстерні</div></div></div>
 <div id="tmr-badge"></div>
+<audio id="snd15" src="dzvin-15.mp3" preload="auto"></audio><audio id="snd20" src="dzvin-20.mp3" preload="auto"></audio>
 <div id="qr" aria-live="polite"><div class="qr-box"><div id="qr-img"></div><div class="qr-t"><h2>Пульт з телефона</h2><p>Скануйте QR&#8209;код камерою телефона.</p><div class="qr-l">код зʼєднання</div><b id="qr-code"></b></div></div></div>
 <div id="vid" inert><div id="pl"></div></div>
 
@@ -730,11 +731,14 @@ function stop(now){
 let AC=null;
 function bellTone(t0,f){const o=AC.createGain();o.connect(AC.destination);o.gain.setValueAtTime(0.0001,t0);o.gain.exponentialRampToValueAtTime(0.5,t0+0.01);o.gain.exponentialRampToValueAtTime(0.0001,t0+2.2);
   [[1,1],[2.76,.45],[5.4,.25],[8.93,.12]].forEach(([m,a])=>{const os=AC.createOscillator(),g=AC.createGain();os.type='sine';os.frequency.value=f*m;g.gain.value=a;os.connect(g);g.connect(o);os.start(t0);os.stop(t0+2.3)})}
+function synthBell(kind){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();const t=AC.currentTime+0.05;(kind==='warn'?[0]:[0,.45,.9]).forEach((d,k)=>bellTone(t+d,k===1?1046.5:880))}catch(e){}}
 function ring(kind){kind=kind||'go';const TX={go:['Час переходити!','до наступної майстерні'],warn:['Ще 5 хвилин','закінчуйте роботу'],end:['Майстерні завершено!','дякуємо всім!']}[kind];document.getElementById('bo-t').textContent=TX[0];document.getElementById('bo-s').textContent=TX[1];
-  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();const t=AC.currentTime+0.05;(kind==='warn'?[0]:[0,.45,.9]).forEach((d,k)=>bellTone(t+d,k===1?1046.5:880))}catch(e){}
-  const pv=vol;if(cur>=0&&P){setVol(Math.min(vol,25));setTimeout(()=>fadeTo(pv,800),4200)}
+  const snd=document.getElementById(kind==='warn'?'snd15':'snd20');let ok=false;
+  try{snd.currentTime=0;snd.volume=1;const pr=snd.play();ok=true;pr&&pr.catch(()=>synthBell(kind))}catch(e){}
+  if(!ok)synthBell(kind);
+  const pv=vol;if(cur>=0&&P){setVol(Math.min(vol,20));setTimeout(()=>fadeTo(pv,800),kind==='warn'?3800:5600)}
   const ov=document.getElementById('bell-ov');ov.classList.add('on');clearTimeout(window.bellT);window.bellT=setTimeout(()=>ov.classList.remove('on'),6000)}
-document.addEventListener('pointerdown',()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}},{once:true});
+document.addEventListener('pointerdown',()=>{['snd15','snd20'].forEach(id=>{const a=document.getElementById(id);try{a.muted=true;a.play().then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false})}catch(e){}});try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}},{once:true});
 /* автотаймер майстерень: 15 хв — один дзвіночок «Ще 5 хвилин», 20 хв — дзвоник «Час переходити!», 1 хв на перехід, далі наступна; після останньої — «Майстерні завершено!» */
 const SPD=+(new URLSearchParams(location.search).get('spd')||1);
 const W1=15*60/SPD,W2=20*60/SPD,MV=60/SPD;
