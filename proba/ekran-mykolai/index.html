@@ -737,8 +737,8 @@ function ring(kind){kind=kind||'go';const TX={go:['Час переходити!'
   const snd=document.getElementById(kind==='warn'?'snd15':'snd20');let ok=false;
   try{snd.currentTime=0;snd.volume=1;const pr=snd.play();ok=true;pr&&pr.catch(()=>synthBell(kind))}catch(e){}
   if(!ok)synthBell(kind);
-  const pv=vol;if(cur>=0&&P){setVol(Math.min(vol,8));setTimeout(()=>fadeTo(pv,800),kind==='warn'?3800:5600)}
-  const ov=document.getElementById('bell-ov');ov.classList.add('on');clearTimeout(window.bellT);window.bellT=setTimeout(()=>ov.classList.remove('on'),6000)}
+  const pv=vol;if(cur>=0&&P){setVol(Math.min(vol,8));setTimeout(()=>fadeTo(pv,800),kind==='warn'?3800:8200)}
+  const ov=document.getElementById('bell-ov');ov.classList.add('on');clearTimeout(window.bellT);window.bellT=setTimeout(()=>ov.classList.remove('on'),kind==='warn'?5000:8500)}
 document.addEventListener('pointerdown',()=>{['snd15','snd20'].forEach(id=>{const a=document.getElementById(id);try{a.muted=true;a.play().then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false})}catch(e){}});try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}},{once:true});
 /* автотаймер майстерень: 15 хв — один дзвіночок «Ще 5 хвилин», 20 хв — дзвоник «Час переходити!», 1 хв на перехід, далі наступна; після останньої — «Майстерні завершено!» */
 const SPD=+(new URLSearchParams(location.search).get('spd')||1);
