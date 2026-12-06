@@ -608,7 +608,7 @@ const P_LIST=[
   {id:'a-S7fbGs6Hw',t:'«Ішов Миколай лужком бережком»',m:'zvuk'},
   {id:'zUS_8YxcJMI',t:'Караоке «Ой хто, хто Миколая любить»',m:'ekran',endAt:165,lead:1.5},
   {id:'iy0Lx9-_yIU',t:'Фортепіано під роздачу подарунків (тихо)',m:'fon2',vol:25},
-  {id:'7bx4S2YGS48',t:'«Jingle Bells»',m:'zvuk',fin:2000},
+  {id:'7bx4S2YGS48',t:'«Jingle Bells»',m:'zvuk'},
   {id:'uXhBJI__fVk',t:'Колядки на саксофоні (фон)',m:'fon2'},
   {id:'iy0Lx9-_yIU',t:'Колядки на фортепіано',m:'fon2'},
   {id:'pF9ZUQ3fbQ4',t:'Різдвяна музика для майстерок',m:'fon2'},
@@ -738,7 +738,7 @@ setInterval(saveFon,3000);
 let gN=0,segStart=0,playAt=0,ending=false,unlocked=false,lockT=null;
 /* «підготовка наперед»: поки нічого не грає, наступна за сценарієм пісня тихо (без звуку, невидимо) завантажується
    і стає на паузу на першій секунді — тоді клавіша вмикає її одразу. Не вдалося — вмикається як звичайно. */
-const NEXT={0:1,1:2,2:3,3:4,4:9,9:10,10:5};
+const NEXT={0:1,1:2,2:3,3:4,4:9,9:10,10:5,11:5,5:6};
 let lastI=-1,warmI=-1,warmOk=false,warmT=null;
 let GDUR=0; /* довжина відео гри, коли вже відома */
 const startOf=it=>it.key==='d'?600:it.key==='g'?((gN%8)*180)%(GDUR>130?Math.floor(GDUR-65):100000):0;
