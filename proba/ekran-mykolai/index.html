@@ -960,5 +960,13 @@ addEventListener('keydown',e=>{
 });
 }
 </script>
+<script>
+/* екран не гасне: Screen Wake Lock (Chrome/Edge), перезапит після повернення на вкладку */
+(function(){let wl=null,busy=false;
+async function keep(){if(busy||wl||!('wakeLock' in navigator)||document.visibilityState!=='visible')return;busy=true;try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}catch(e){}busy=false}
+keep();document.addEventListener('visibilitychange',keep);['click','keydown','touchstart'].forEach(t=>document.addEventListener(t,keep,{passive:true}));
+setInterval(keep,30000);})();
+</script>
+
 </body>
 </html>
