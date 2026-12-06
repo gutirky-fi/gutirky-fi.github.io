@@ -608,7 +608,7 @@ const P_LIST=[
   {id:'a-S7fbGs6Hw',t:'«Ішов Миколай лужком бережком»',m:'zvuk'},
   {id:'zUS_8YxcJMI',t:'Караоке «Ой хто, хто Миколая любить»',m:'ekran',endAt:165,lead:1.5},
   {id:'iy0Lx9-_yIU',t:'Фортепіано під роздачу подарунків (тихо)',m:'fon2',vol:25},
-  {id:'7bx4S2YGS48',t:'«Jingle Bells»',m:'zvuk',from:5},
+  {id:'7bx4S2YGS48',t:'«Jingle Bells»',m:'zvuk',from:5,now:1},
   {id:'uXhBJI__fVk',t:'Колядки на саксофоні (фон)',m:'fon2'},
   {id:'iy0Lx9-_yIU',t:'Колядки на фортепіано',m:'fon2'},
   {id:'pF9ZUQ3fbQ4',t:'Різдвяна музика для майстерок',m:'fon2'},
@@ -820,6 +820,7 @@ function play(i){
   if(!P0)P0=P;
   let playing=false;try{playing=ready&&P&&cur>=0&&P.getPlayerState()===1&&vol>0}catch(e){}
   if(XF.busy){return}
+  if(P_LIST[i]&&P_LIST[i].now){if(PRE&&PRE.i===i&&PRE.ok){fromPre(i)}else playNow(i,false);return} /* одразу на повну, без плавного переходу */
   if(!playing&&PRE&&PRE.i===i&&PRE.ok){fromPre(i);return}
   if(playing&&i!==cur&&isAudio(P_LIST[cur])&&isAudio(P_LIST[i])&&PB&&PBready){xfade(i);return}
   if(playing&&i!==cur){fadeTo(0,1000,()=>playNow(i,true));return}
