@@ -606,7 +606,7 @@ const P_LIST=[
   {list:'PLILhtm9dtczxYvecO5zD5dWQMwBEyolLt',t:'Дитячі новорічні пісні (зустріч гостей)',m:'fon'},
   {id:'smcAvvHAlzU',t:'Кліп-збірка «Миколай приходить уві сні»',m:'ekran',endAt:765},
   {id:'a-S7fbGs6Hw',t:'«Ішов Миколай лужком бережком»',m:'zvuk'},
-  {id:'zUS_8YxcJMI',t:'Караоке «Ой хто, хто Миколая любить»',m:'ekran'},
+  {id:'zUS_8YxcJMI',t:'Караоке «Ой хто, хто Миколая любить»',m:'ekran',endAt:165},
   {id:'Bu3wXdEX0-c',t:'«Миколай бородатий»',m:'zvuk'},
   {id:'7bx4S2YGS48',t:'«Jingle Bells»',m:'zvuk'},
   {id:'uXhBJI__fVk',t:'Колядки на саксофоні (фон)',m:'fon2'},
@@ -740,7 +740,7 @@ let gN=0,segStart=0,playAt=0,ending=false,unlocked=false,lockT=null;
 const NEXT={0:1,1:2,2:3,3:4,4:9,9:10,10:5};
 let lastI=-1,warmI=-1,warmOk=false,warmT=null;
 const startOf=it=>it.key==='d'?600:it.key==='g'?(gN%8)*180:0;
-function warmLater(ms){clearTimeout(warmT);warmT=setTimeout(()=>{if(cur>=0||!P||!ready)return;const i=lastI<0?0:(lastI===9&&gN<2)?9:NEXT[lastI];if(i==null)return;const it=P_LIST[i];if(!it||it.list)return;
+function warmLater(ms){clearTimeout(warmT);warmT=setTimeout(()=>{if(cur>=0||!P||!ready)return;if(PRE&&PRE.ok&&PRE.i===(lastI<0?0:(lastI===9&&gN<2)?9:NEXT[lastI]))return;const i=lastI<0?0:(lastI===9&&gN<2)?9:NEXT[lastI];if(i==null)return;const it=P_LIST[i];if(!it||it.list)return;
   try{warmI=i;warmOk=false;P.mute();P.loadVideoById({videoId:it.id,startSeconds:startOf(it)})}catch(e){warmI=-1}},ms)}
 function ifr(){try{return P.getIframe()}catch(e){return null}}
 function lock(){unlocked=false;clearTimeout(lockT);vid.inert=true;vid.classList.remove('click');const f=ifr();if(f){f.setAttribute('inert','');f.blur()}document.body.focus();$('#b-kl').classList.remove('act');msg.innerHTML=MSG0}
@@ -802,11 +802,19 @@ function asTick(){
   const b=document.getElementById('b-auto');if(b){b.classList.toggle('act',on);b.querySelector('b').textContent=on?'■':'▶'}
   const cd=document.getElementById('start-cd');if(cd){const show=!REMOTE&&AS&&!AS.clip&&cur===0;if(show){const mins=Math.max(1,Math.ceil((AS.t-Date.now())/60000));cd.textContent=`Початок о ${new Date(AS.t).toTimeString().slice(0,5)} · ще ${mins} хв`}cd.classList.toggle('on',!!show)}}
 setInterval(asTick,1000);
+/* поки щось грає — наступне за сценарієм тихо готується в запасному плеєрі (кнопка вмикає його миттєво, з плавним переходом) */
+setInterval(()=>{if(REMOTE||!ready||!PBready||!P0||cur<0||XF.busy||PRE||Date.now()-playAt<4000)return;
+  const n=(cur===9&&gN<2)?9:NEXT[cur];const it=P_LIST[n];if(n==null||!it||it.list||it.key||it.m==='kar')return;preload(n)},1000);
+function fromPre(i){const it=P_LIST[i],q=PRE.q,old=P;PRE=null;XF.q=null;clearTimeout(warmT);warmI=-1;warmOk=false;
+  try{old.stopVideo()}catch(e){}P=q;cur=i;lastI=i;mark();msg.innerHTML=MSG0;ending=false;playAt=Date.now();zTop();
+  vid.classList.toggle('on',it.m==='ekran');run=it.m!=='ekran';document.body.classList.remove('kar');
+  const target=(it.m==='fon'||it.m==='fon2')?60:100;try{q.unMute();q.seekTo(0,true);q.playVideo()}catch(e){}setVol(target)}
 let P0=null;
 function play(i){
   if(!P0)P0=P;
   let playing=false;try{playing=ready&&P&&cur>=0&&P.getPlayerState()===1&&vol>0}catch(e){}
   if(XF.busy){return}
+  if(!playing&&PRE&&PRE.i===i&&PRE.ok){fromPre(i);return}
   if(playing&&i!==cur&&isAudio(P_LIST[cur])&&isAudio(P_LIST[i])&&PB&&PBready){xfade(i);return}
   if(playing&&i!==cur){fadeTo(0,1000,()=>playNow(i,true));return}
   playNow(i,cur>=0);
