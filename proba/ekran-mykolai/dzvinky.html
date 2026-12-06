@@ -1,0 +1,27 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Дзвоники — вибір</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#0f1a2e;color:#f6efe3;padding:22px}h1{font-size:24px;margin:0 0 6px}p{margin:0 0 18px;opacity:.8}
+button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:0 0 12px;padding:16px;border-radius:14px;border:1px solid rgba(246,239,227,.3);background:rgba(255,255,255,.06);color:inherit;font-size:19px;font-weight:600}
+button b{display:grid;place-items:center;min-width:38px;height:38px;border-radius:9px;background:#f3d9a0;color:#0f1a2e;font-size:20px}button i{display:block;font-style:normal;font-weight:400;font-size:14px;opacity:.75;margin-top:3px}
+button:active{background:#f3d9a0;color:#0f1a2e}</style></head><body>
+<h1>Який дзвоник?</h1><p>Натисніть, щоб послухати. Напишіть номер, який сподобався.</p>
+<div id="L"></div>
+<script>
+let AC;const ac=()=>{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();return AC};
+function bell(t0,f,dur=2.2,vol=.5,parts=[[1,1],[2.76,.45],[5.4,.25],[8.93,.12]]){const A=AC,o=A.createGain();o.connect(A.destination);o.gain.setValueAtTime(0.0001,t0);o.gain.exponentialRampToValueAtTime(vol,t0+0.01);o.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+ parts.forEach(([m,a])=>{const s=A.createOscillator(),g=A.createGain();s.type='sine';s.frequency.value=f*m;g.gain.value=a;s.connect(g);g.connect(o);s.start(t0);s.stop(t0+dur+.1)})}
+const glock=[[1,1],[3.9,.3],[9.2,.08]];
+function jingle(t0,len){const A=AC;const buf=A.createBuffer(1,A.sampleRate*0.12,A.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(A.sampleRate*0.03));
+ for(let k=0;k<len;k++){const t=t0+k*0.11+(k%2?0.02:0),s=A.createBufferSource(),hp=A.createBiquadFilter(),g=A.createGain();s.buffer=buf;hp.type='highpass';hp.frequency.value=5500;g.gain.value=k%4===0?.9:.5;s.connect(hp);hp.connect(g);g.connect(A.destination);s.start(t)}
+ [6200,7400,8300].forEach((f,j)=>{for(let k=0;k<len;k+=2)bell(t0+k*0.11+j*0.01,f,.18,.05,[[1,1]])})}
+const N=n=>440*Math.pow(2,(n-69)/12);
+const V=[
+ ['Церковний','три удари — дзень-дзелень-дзень (зараз на сайті)',()=>{const t=AC.currentTime+.05;[0,.45,.9].forEach((d,k)=>bell(t+d,k===1?1046.5:880))}],
+ ['Бубонці','як сани Миколая',()=>{const t=AC.currentTime+.05;jingle(t,16)}],
+ ['Мелодія «Jingle Bells»','дзвіночками, 2 секунди',()=>{const t=AC.currentTime+.05;[[76,0],[76,.22],[76,.44],[76,.88],[76,1.1],[76,1.32],[76,1.76],[79,1.98],[72,2.2],[74,2.42],[76,2.64]].forEach(([n,d])=>bell(t+d,N(n),1.2,.45,glock))}],
+ ['Дінь-дон','м’який, як на вокзалі',()=>{const t=AC.currentTime+.05;[[79,0],[76,.55],[72,1.1]].forEach(([n,d])=>bell(t+d,N(n),1.8,.5,[[1,1],[2,.2],[3,.08]]))}],
+ ['Чарівні дзвіночки','вгору, як казка',()=>{const t=AC.currentTime+.05;[72,76,79,84,88,91,96].forEach((n,k)=>bell(t+k*.1,N(n),1.4,.35,glock))}],
+ ['Шкільний дзвоник','гучний, 2 секунди',()=>{const A=AC,t=A.currentTime+.05;for(let k=0;k<44;k++)bell(t+k*.045,1300,.09,.25,[[1,1],[2.4,.4]])}],
+];
+const L=document.getElementById('L');V.forEach(([n,s,f],k)=>{const b=document.createElement('button');b.innerHTML=`<b>${k+1}</b><span>${n}<i>${s}</i></span>`;b.onclick=()=>{ac();f()};L.appendChild(b)});
+</script></body></html>
