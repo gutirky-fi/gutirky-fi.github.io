@@ -732,11 +732,17 @@ let PB=null,PBready=false;const XF={q:null,st:-1,busy:false};
 function mkP2(){if(PB||REMOTE)return;try{PB=new YT.Player('pl2',{width:'100%',height:'100%',playerVars:{rel:0,modestbranding:1,iv_load_policy:3,playsinline:1,fs:0,disablekb:1,controls:0},
   events:{onReady:()=>{PBready=true;try{const f=PB.getIframe();f.setAttribute('tabindex','-1');f.setAttribute('inert','');f.style.zIndex=1}catch(e){}},
           onStateChange:e=>{if(e.target===XF.q)XF.st=e.data},onError:e=>{if(e.target===XF.q)XF.st=-9}}})}catch(e){}}
-const isAudio=it=>it&&it.m!=='ekran'&&it.m!=='kar'&&!it.key;
+const isAudio=it=>it&&it.m!=='kar'&&!it.key;
+let PRE=null; /* заздалегідь завантажене відео в запасному плеєрі: {i,q,ok} */
+function preload(i){const q=(P===PB)?P0:PB;if(!q||!PBready||PRE)return;const it=P_LIST[i];if(!it||it.list)return;PRE={i,q,ok:false};XF.q=q;XF.st=-1;
+  try{q.setVolume(0);q.unMute();q.loadVideoById({videoId:it.id,startSeconds:0})}catch(e){PRE=null;return}
+  const t0=Date.now(),iv=setInterval(()=>{if(!PRE){clearInterval(iv);return}if(XF.st===1){try{q.pauseVideo()}catch(e){}PRE.ok=true;clearInterval(iv)}else if(XF.st===-9||Date.now()-t0>20000){clearInterval(iv);PRE=null;XF.q=null}},100)}
 function xfade(i){
   const it=P_LIST[i],old=P,q=(P===PB)?P0:PB;if(!q){playNow(i,true);return}
+  const usePre=PRE&&PRE.i===i&&PRE.q===q&&PRE.ok;
   XF.q=q;XF.st=-1;XF.busy=true;saveFon();
-  try{q.setVolume(0);q.unMute();if(it.list)q.loadPlaylist({list:it.list,listType:'playlist',index:(FON.t||0)>30?(FON.i||0)+1:(FON.i||0),startSeconds:0});else q.loadVideoById({videoId:it.id,startSeconds:0})}catch(e){XF.busy=false;playNow(i,true);return}
+  if(usePre){PRE=null;try{q.setVolume(0);q.seekTo(seekOnStart||0,true);seekOnStart=null;q.playVideo()}catch(e){}}
+  else try{PRE=null;q.setVolume(0);q.unMute();if(it.list)q.loadPlaylist({list:it.list,listType:'playlist',index:(FON.t||0)>30?(FON.i||0)+1:(FON.i||0),startSeconds:0});else q.loadVideoById({videoId:it.id,startSeconds:0})}catch(e){XF.busy=false;playNow(i,true);return}
   cur=i;lastI=i;mark();msg.innerHTML=MSG0;ending=false;
   const t0=Date.now(),wait=setInterval(()=>{
     if(XF.st===1){clearInterval(wait);go()}
@@ -744,6 +750,8 @@ function xfade(i){
   function go(){
     const target=(it.m==='fon'||it.m==='fon2')?60:100,from=vol,ms=2500,st=Date.now();clearInterval(fadeT);
     P=q;playAt=Date.now();XF.q=null;
+    if(seekOnStart!==null){try{q.seekTo(seekOnStart,true)}catch(e){}seekOnStart=null}
+    vid.classList.toggle('on',it.m==='ekran');run=it.m!=='ekran';document.body.classList.remove('kar');
     zTop();
     if(it.list)setTimeout(()=>{try{q.setLoop(true);q.setShuffle(false)}catch(e){}},1500);
     const iv=setInterval(()=>{const k=Math.min(1,(Date.now()-st)/ms);try{old.setVolume(Math.round(from*(1-k)));q.setVolume(Math.round(target*k))}catch(e){}
@@ -764,6 +772,7 @@ function asStart(hhmm){const t=asTarget(hhmm);if(t-Date.now()<30000){msg.textCon
 function asStop(){AS=null;saveAS();asTick()}
 function asTick(){
   if(AS&&!REMOTE){const rem=(AS.t-Date.now())/1000;
+    if(!AS.clip&&!AS.pre&&rem<=CLIP+30&&rem>CLIP+5&&cur>=0){AS.pre=1;preload(1)}
     if(!AS.clip&&rem<=CLIP+3){AS.clip=1;saveAS();const off=Math.max(0,Math.round(CLIP-rem));seekOnStart=off>5?off:null;play(1)}
     if(rem<-20){AS=null;saveAS()}}
   const tx=REMOTE?(window.remoteAs||''):asText(),on=REMOTE?!!window.remoteAs:!!AS;
