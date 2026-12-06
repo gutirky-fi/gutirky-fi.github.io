@@ -26,7 +26,7 @@ body.kar .art{opacity:.07}
 #vid.on{opacity:1;z-index:3}
 #vid:not(.click),#vid:not(.click) iframe{pointer-events:none!important}
 #vid.click{pointer-events:auto;z-index:8}
-#vid iframe,#pl{position:absolute;inset:0;width:100%;height:100%;border:0}
+#vid iframe,#pl,#pl2{position:absolute;inset:0;width:100%;height:100%;border:0}
 /* караоке на заставці */
 .kar-t{position:fixed;inset:0;z-index:2;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:6vh 6vw;text-align:center}
 body.kar .kar-t{display:flex}
@@ -133,7 +133,7 @@ body.m-ekran .pan{display:none!important}
 <div id="tmr-badge"></div>
 <audio id="snd15" src="dzvin-15.mp3" preload="auto"></audio><audio id="snd20" src="dzvin-20.mp3" preload="auto"></audio>
 <div id="qr" aria-live="polite"><div class="qr-box"><div id="qr-img"></div><div class="qr-t"><h2>Пульт з телефона</h2><p>Скануйте QR&#8209;код камерою телефона.</p><div class="qr-l">код зʼєднання</div><b id="qr-code"></b></div></div></div>
-<div id="vid" inert><div id="pl"></div></div>
+<div id="vid" inert><div id="pl"></div><div id="pl2"></div></div>
 
 <div class="pult-h"><h1>Пульт свята Миколая</h1><p id="zv">Вікно екрана не відкрите — натисніть «Відкрити вікно екрана»</p></div>
 <div class="pan" id="pan">
@@ -670,12 +670,13 @@ const s=document.createElement('script');if(!REMOTE)s.src='https://www.youtube.c
 s.onerror=()=>{msg.textContent='YouTube не завантажився — перевірте інтернет.'};
 document.head.appendChild(s);
 window.onYouTubeIframeAPIReady=()=>{
+  window.__EV=null;
   P=new YT.Player('pl',{width:'100%',height:'100%',
     playerVars:{rel:0,modestbranding:1,iv_load_policy:3,playsinline:1,fs:0,disablekb:1,controls:0},
     events:{
-      onReady:()=>{ready=true;try{const f=P.getIframe();f.setAttribute('tabindex','-1');f.setAttribute('inert','')}catch(e){}if(want!==null){const w=want;want=null;play(w)}else warmLater(300)},
-      onStateChange:e=>{if(e.data===YT.PlayerState.PLAYING&&pendingIn!==null&&cur>=0){const tv=pendingIn;pendingIn=null;fadeTo(tv,1800)}if(cur<0&&warmI>=0){if(e.data===YT.PlayerState.PLAYING){try{P.pauseVideo()}catch(x){}warmOk=true}return}if(e.data===YT.PlayerState.ENDED&&cur>=0&&P_LIST[cur].m==='fon2'){try{P.seekTo(0,true);P.playVideo()}catch(x){}return}if(e.data===YT.PlayerState.ENDED&&!(cur>=0&&P_LIST[cur].m.startsWith('fon')))stop(true)},
-      onError:e=>{const v=P_LIST[cur];stop(true);
+      onReady:()=>{ready=true;mkP2();try{const f=P.getIframe();f.setAttribute('tabindex','-1');f.setAttribute('inert','')}catch(e){}if(want!==null){const w=want;want=null;play(w)}else warmLater(300)},
+      onStateChange:e=>{if(e.target&&P&&e.target!==P){if(e.target===XF.q)XF.st=e.data;return}if(e.data===YT.PlayerState.PLAYING&&pendingIn!==null&&cur>=0){const tv=pendingIn;pendingIn=null;fadeTo(tv,1800)}if(cur<0&&warmI>=0){if(e.data===YT.PlayerState.PLAYING){try{P.pauseVideo()}catch(x){}warmOk=true}return}if(e.data===YT.PlayerState.ENDED&&cur>=0&&P_LIST[cur].m==='fon2'){try{P.seekTo(0,true);P.playVideo()}catch(x){}return}if(e.data===YT.PlayerState.ENDED&&!(cur>=0&&P_LIST[cur].m.startsWith('fon')))stop(true)},
+      onError:e=>{if(e.target&&P&&e.target!==P){if(e.target===XF.q)XF.st=-9;return}const v=P_LIST[cur];stop(true);
         const u=v&&v.list?`https://www.youtube.com/playlist?list=${v.list}`:`https://www.youtube.com/watch?v=${v?v.id:''}`;msg.innerHTML=`«${v?v.t:''}» не вмикається тут (код ${e.data}). Відкрийте на YouTube: <a href="${u}" target="_blank" rel="noopener">${u.replace('https://www.','')}</a>`;wake()}
     }});
 };
@@ -716,8 +717,35 @@ function unlock(){if(!P)return;unlocked=true;vid.inert=false;vid.classList.add('
   clearTimeout(lockT);const tick=()=>{n--;if(n<=0)return lock();msg.textContent='Можна клікнути по відео. Клавіші повернуться через '+n+' с.';lockT=setTimeout(tick,1000)};lockT=setTimeout(tick,1000);wake()}
 /* плавне перемикання: якщо щось грає — 1 с затухання, нове вмикається з тиші й за 2 с виходить на свою гучність */
 let pendingIn=null;
+/* справжній кросфейд для звукових треків: нове вмикається в другому (прихованому) плеєрі, поки старе ще грає; потім 2,5 с одне тихшає, інше гучнішає */
+let PB=null,PBready=false;const XF={q:null,st:-1,busy:false};
+function mkP2(){if(PB||REMOTE)return;try{PB=new YT.Player('pl2',{width:'100%',height:'100%',playerVars:{rel:0,modestbranding:1,iv_load_policy:3,playsinline:1,fs:0,disablekb:1,controls:0},
+  events:{onReady:()=>{PBready=true;try{const f=PB.getIframe();f.setAttribute('tabindex','-1');f.setAttribute('inert','');f.style.zIndex=1}catch(e){}},
+          onStateChange:e=>{if(e.target===XF.q)XF.st=e.data},onError:e=>{if(e.target===XF.q)XF.st=-9}}})}catch(e){}}
+const isAudio=it=>it&&it.m!=='ekran'&&it.m!=='kar'&&!it.key;
+function xfade(i){
+  const it=P_LIST[i],old=P,q=(P===PB)?P0:PB;if(!q){playNow(i,true);return}
+  XF.q=q;XF.st=-1;XF.busy=true;saveFon();
+  try{q.setVolume(0);q.unMute();if(it.list)q.loadPlaylist({list:it.list,listType:'playlist',index:(FON.t||0)>30?(FON.i||0)+1:(FON.i||0),startSeconds:0});else q.loadVideoById({videoId:it.id,startSeconds:0})}catch(e){XF.busy=false;playNow(i,true);return}
+  cur=i;lastI=i;mark();msg.innerHTML=MSG0;ending=false;
+  const t0=Date.now(),wait=setInterval(()=>{
+    if(XF.st===1){clearInterval(wait);go()}
+    else if(XF.st===-9||Date.now()-t0>9000){clearInterval(wait);XF.busy=false;XF.q=null;try{q.stopVideo()}catch(e){}cur=-1;playNow(i,true)}},100);
+  function go(){
+    const target=(it.m==='fon'||it.m==='fon2')?60:100,from=vol,ms=2500,st=Date.now();clearInterval(fadeT);
+    P=q;playAt=Date.now();XF.q=null;
+    try{q.getIframe().style.zIndex=2;old.getIframe().style.zIndex=1}catch(e){}
+    if(it.list)setTimeout(()=>{try{q.setLoop(true);q.setShuffle(false)}catch(e){}},1500);
+    const iv=setInterval(()=>{const k=Math.min(1,(Date.now()-st)/ms);try{old.setVolume(Math.round(from*(1-k)));q.setVolume(Math.round(target*k))}catch(e){}
+      if(k>=1){clearInterval(iv);try{old.stopVideo()}catch(e){}XF.busy=false;setVol(target)}},60);
+  }
+}
+let P0=null;
 function play(i){
+  if(!P0)P0=P;
   let playing=false;try{playing=ready&&P&&cur>=0&&P.getPlayerState()===1&&vol>0}catch(e){}
+  if(XF.busy){return}
+  if(playing&&i!==cur&&isAudio(P_LIST[cur])&&isAudio(P_LIST[i])&&PB&&PBready){xfade(i);return}
   if(playing&&i!==cur){fadeTo(0,1000,()=>playNow(i,true));return}
   playNow(i,cur>=0);
 }
