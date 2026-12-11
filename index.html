@@ -221,7 +221,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lockbox input{width:100%;padding:14px 16px;border-radius:var(--s-r,12px);border:2px solid var(--a);background:var(--bg);color:var(--ink);font:600 28px var(--disp);letter-spacing:.3em;text-align:center}
 .lockbox input::placeholder{color:#555c66;letter-spacing:.3em}
 .lockbox .btn{width:100%;justify-content:center;margin-top:12px}
-.lockbox p.kodnota{margin:-6px 0 16px;padding:10px 14px;border-radius:12px;background:rgba(61,175,110,.10);border:1px solid rgba(61,175,110,.35);font-size:15px;line-height:1.45}.lockbox p.kodnota b{color:var(--ink)}
+.lockbox p.kodnota{margin:-6px 0 16px;padding:10px 14px;border-radius:var(--s-r,12px);background:rgba(61,175,110,.10);border:1px solid rgba(61,175,110,.35);font-size:15px;line-height:1.45}.lockbox p.kodnota b{color:var(--ink)}
 .lockbox small{display:block;margin-top:12px;color:var(--mut);font-size:14px}
 .lockbox .err{margin:10px 0 0;color:#ff8a7a;font-weight:700;font-size:15px}
 .vbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 6px}
@@ -935,7 +935,7 @@ const SKILL_LEVEL_IMG = {"30-littya-plastu-v-polshhi":"2026/03/30-littya-plastu-
 #vh .btn.scan svg{width:22px;height:22px}
 #vh .cam{position:relative;margin-top:12px;border-radius:var(--s-r,12px);overflow:hidden;background:#000;aspect-ratio:1}
 #vh .cam video{width:100%;height:100%;object-fit:cover;display:block}
-#vh .cam:after{content:"";position:absolute;inset:18%;border:3px solid var(--s-ihry,#ffc247);border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+#vh .cam:after{content:"";position:absolute;inset:18%;border:3px solid var(--s-ihry,#ffc247);border-radius:var(--s-r-plytka,18px);box-shadow:0 0 0 999px rgba(0,0,0,.35)}
 #vh .tip{margin:16px 0 0;padding:10px 12px;border-radius:var(--s-r,12px);background:var(--s-card2,#2a2f35);color:var(--s-mut,#a0a8b2);font:500 14px/1.4 var(--s-txt,system-ui)}
 #vh .tip b{color:var(--s-body,#cfd5dc)}
 @media (max-width:560px){#vh{align-items:flex-end;padding:0}#vh .pn{width:100%;border-radius:var(--s-r-karta,20px) var(--s-r-karta,20px) 0 0;padding-bottom:max(22px,env(safe-area-inset-bottom))}}
@@ -1146,7 +1146,8 @@ const PF = 'https://plast-finland.com/vmilosti/', IMGB = 'https://plast.global/w
 const MAT = { 'budova-litalnyh-aparativ-i': { lvl: 'І', d: 'Види літальних апаратів, частини літака, профіль крила, тангаж, крен і рискання, п’ять аеродинамічних схем.',
   vyv: 'yunakam/budova-la-1/#vyvchy', test: 'yunakam/budova-la-1/#test' },
   'keramika-i': { lvl: 'І', d: 'Історія виробів з глини, техніки формотворення, шість видів кераміки, музей і три вироби власноруч.',
-  vyv: 'yunakam/keramika-1/#vyvchy', test: 'yunakam/keramika-1/#test' } };
+  vyv: 'yunakam/keramika-1/#vyvchy', test: 'yunakam/keramika-1/#test' },
+  'vporyad-i': { lvl: 'І', d: 'Сходини з впоряду: план для впорядника і пам’ятка юнакам — відкриття, закриття, 20 наказів.', druk: 'vporiad/' } };
 /* справжній сайт: збирач передає window.SAIT_HIDE = { mat: [рівні], gut: [назви] } — чого там ще немає (нові гутірки — після перевірки) */
 const HIDE = window.SAIT_HIDE || { mat: [], gut: [] };
 HIDE.mat.forEach(k => { delete MAT[k]; });
@@ -1193,6 +1194,7 @@ function ySeg(s) {
   return `<p class="yseg"><span class="mseg" aria-hidden="true">${req.map(r => `<i class="${r[1] === 'task' ? 'pr' : ''}"></i>`).join('')}</span><span>${pr ? `${th} ${ptsWord(th)} вивчиш, ${pr} — зробиш власноруч` : `${th} ${ptsWord(th)} — усе вивчиш тут`}</span></p>`;
 }
 function yBtns(s) {
+  if (s.mat.druk && !s.mat.vyv) return `<a class="btn" href="${esc(s.mat.druk)}">Матеріали до друку</a>`;   /* лише папір (Впоряд) */
   const req = yReq(s), pr = req && req.some(r => r[1] === 'task');
   return `<a class="btn" href="${esc(s.mat.vyv)}">Вивчай сам</a><a class="btn ghost" href="${esc(s.mat.test)}">Перевір себе</a>${pr ? `<a class="btn ghost yun" href="${esc(s.mat.vyv.replace('#vyvchy', '#praktyka'))}">Зроби сам</a>` : ''}`;
 }
