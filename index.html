@@ -469,6 +469,7 @@ html.r-old .tabs a[data-r=vsi][aria-current=page]{background:linear-gradient(var
 .tiles.gm .tile b{display:flex;align-items:center;gap:10px}.tiles.gm .tile b svg{width:28px;height:28px;flex:none}
 /*/IG*/
 </style>
+<style>html.ld body{visibility:hidden}</style><script>document.documentElement.classList.add('ld');setTimeout(function(){document.documentElement.classList.remove('ld')},2000)</script>   <!-- «Оновити»: не блимати головною, поки сторінка стає на місце -->
 </head>
 <body>
 <style>
@@ -1247,7 +1248,7 @@ function skillHtml(s) {
     ${window.PG_LV ? PG_LV(s) : `<ul class="lv">${s.levels.map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(lvName(s, l))}<span>на порталі</span></a></li>`).join('')}</ul>`}`;
 }
 let OPEN_SK = '';
-function openSkill(id) { OPEN_SK = id; sheet(skillHtml(byId[id]), COL.yun); }
+function openSkill(id) { OPEN_SK = id; sheet(skillHtml(byId[id]), COL.yun); try { sessionStorage.setItem('gutirky:okno', 'y:' + id); } catch (e) { /* ok */ } }
 $('#sh-c').addEventListener('click', e => {
   const b = e.target.closest('.st3 button, [data-ok]'); if (!b || !OPEN_SK) return;
   if (b.dataset.ok != null) { OK = b.dataset.ok === '1'; store.set(K_OK, OK); if (OK) saveMine(); ASK = false; }
@@ -1574,7 +1575,8 @@ $('#vchips').addEventListener('click', e => {
   if (b.dataset.more) VMORE = b.dataset.more === '1'; else VSP = b.dataset.sp;
   renderVChips(); renderVGrid();
 });
-$('#vkgrid').addEventListener('click', e => { const b = e.target.closest('[data-vk]'); if (b) sheet(vSkillHtml(byId[b.dataset.vk]), COL.vyh); });
+const openVSkill = id => { sheet(vSkillHtml(byId[id]), COL.vyh); try { sessionStorage.setItem('gutirky:okno', 'v:' + id); } catch (e) { /* ok */ } };
+$('#vkgrid').addEventListener('click', e => { const b = e.target.closest('[data-vk]'); if (b) openVSkill(b.dataset.vk); });
 $('#lockbox').addEventListener('submit', async e => {
   e.preventDefault();
   const v = $('#code').value.replace(/\s/g, '');
@@ -1601,7 +1603,7 @@ function sheet(html, color) {
 }
 function closeSheet() {
   if ($('#sheet').hidden) return;
-  $('#sheet').hidden = true; document.body.style.overflow = ''; OPEN_SK = ''; ASK = false;
+  $('#sheet').hidden = true; document.body.style.overflow = ''; OPEN_SK = ''; ASK = false; try { sessionStorage.removeItem('gutirky:okno'); } catch (e) { /* ok */ }
   if (lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) { /* ok */ }
 }
 $('#sheet').addEventListener('click', e => { if (e.target.closest('[data-close]')) closeSheet(); });
@@ -1612,6 +1614,7 @@ const VIEWS = ['home', 'vsi', 'yun', 'vyh'];
 function route() {
   const h = location.hash.slice(1), v = VIEWS.includes(h) ? h : 'home';
   if (window.SAIT_OLD && ((h && v === 'home') || /[?&]c=\d/.test(location.search))) { location.replace(window.SAIT_OLD + location.search + location.hash); return; }   /* старі посилання бібліотеки */
+  let okno = null; if (FIRST) try { okno = sessionStorage.getItem('gutirky:okno'); } catch (e) { /* ok */ }
   closeSheet();
   VIEWS.forEach(x => { $('#v-' + x).hidden = x !== v; });
   document.documentElement.dataset.v = v;
@@ -1623,7 +1626,9 @@ function route() {
   $('#lk').innerHTML = isIn() ? OPEN : LOCK;
   if (FIRST) {   /* «Оновити» сторінку — лишитися там, де були (11.12) */
     FIRST = false; let y = 0; try { y = +sessionStorage.getItem('gutirky:sc:' + v) || 0; } catch (e) { /* ok */ }
-    requestAnimationFrame(() => requestAnimationFrame(() => scrollTo(0, y)));
+    scrollTo(0, y); requestAnimationFrame(() => { scrollTo(0, y); document.documentElement.classList.remove('ld'); });
+    const id = okno && okno.slice(2);   /* відкрите віконце вмілості — відкрити знову */
+    if (id && byId[id]) { if (okno[0] === 'y' && v === 'yun') openSkill(id); else if (okno[0] === 'v' && v === 'vyh' && isIn()) openVSkill(id); }
   } else scrollTo(0, 0);
   if (v === 'vyh' && isIn()) backToRow();
 }
