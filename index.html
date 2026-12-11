@@ -1147,7 +1147,7 @@ const MAT = { 'budova-litalnyh-aparativ-i': { lvl: 'І', d: 'Види літал
   vyv: 'yunakam/budova-la-1/#vyvchy', test: 'yunakam/budova-la-1/#test' },
   'keramika-i': { lvl: 'І', d: 'Історія виробів з глини, техніки формотворення, шість видів кераміки, музей і три вироби власноруч.',
   vyv: 'yunakam/keramika-1/#vyvchy', test: 'yunakam/keramika-1/#test' },
-  'vporyad-i': { lvl: 'І', d: 'Сходини з впоряду: план для впорядника і пам’ятка юнакам — відкриття, закриття, 20 наказів.', druk: 'vporiad/' } };
+  'vporyad-i': { lvl: 'І', d: 'Пам’ятка: відкриття й закриття сходин зі звітами, 20 наказів, гімни й молитви.', pam: 'vporiad/pamyatka-vporiad-yunaky.pdf' } };
 /* справжній сайт: збирач передає window.SAIT_HIDE = { mat: [рівні], gut: [назви] } — чого там ще немає (нові гутірки — після перевірки) */
 const HIDE = window.SAIT_HIDE || { mat: [], gut: [] };
 HIDE.mat.forEach(k => { delete MAT[k]; });
@@ -1194,7 +1194,7 @@ function ySeg(s) {
   return `<p class="yseg"><span class="mseg" aria-hidden="true">${req.map(r => `<i class="${r[1] === 'task' ? 'pr' : ''}"></i>`).join('')}</span><span>${pr ? `${th} ${ptsWord(th)} вивчиш, ${pr} — зробиш власноруч` : `${th} ${ptsWord(th)} — усе вивчиш тут`}</span></p>`;
 }
 function yBtns(s) {
-  if (s.mat.druk && !s.mat.vyv) return `<a class="btn" href="${esc(s.mat.druk)}">Матеріали до друку</a>`;   /* лише папір (Впоряд) */
+  if (s.mat.pam && !s.mat.vyv) return `<a class="btn" href="${esc(s.mat.pam)}" target="_blank" rel="noopener">Вивчай сам</a>`;   /* лише пам’ятка PDF (Впоряд) */
   const req = yReq(s), pr = req && req.some(r => r[1] === 'task');
   return `<a class="btn" href="${esc(s.mat.vyv)}">Вивчай сам</a><a class="btn ghost" href="${esc(s.mat.test)}">Перевір себе</a>${pr ? `<a class="btn ghost yun" href="${esc(s.mat.vyv.replace('#vyvchy', '#praktyka'))}">Зроби сам</a>` : ''}`;
 }
