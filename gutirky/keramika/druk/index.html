@@ -54,9 +54,9 @@ h2.sec{margin:30px 0 0;font:600 26px/1.1 var(--disp);letter-spacing:.02em;text-t
 <div class="ribbon">Чернетка. Сайт поки не відкритий для всіх і може бути перероблений.</div>
 <div class="in">
   <div class="top">
-    <a href="../../../biblioteka/#povna">← Гутірка (повна)</a>
-    <a href="../../../biblioteka/#vyshkil">← Гутірка (вишкіл)</a>
-    <a href="../../../">Головна</a>
+    <a id="nazad" href="../../../#vyh">← Назад</a>
+    <a href="../../../biblioteka/#povna">Повна гутірка</a>
+    <a href="../../../biblioteka/#vyshkil">Вишкіл</a>
   </div>
   <p class="ey">Кераміка України · вишкіл і повна гутірка</p>
   <h1>Матеріали до друку</h1>
@@ -138,5 +138,8 @@ h2.sec{margin:30px 0 0;font:600 26px/1.1 var(--disp);letter-spacing:.02em;text-t
     <ul><li>Аркуш учасника — по одному на кожного, можна з двох боків.</li><li>План і шпаргалку своєї версії (вишкіл або повна) і таблички — по одному примірнику.</li><li>Ще взяти: гіпсову форму й піалу, вазон, печатку, глазуровану піалу, склянку води, ручки.</li></ul>
   </div>
 </div>
+<script>/* «Назад» — туди, звідки прийшли (якщо з цього сайту); інакше — у «Виховники» */
+(function(){var a=document.getElementById('nazad');var r='';try{r=document.referrer?new URL(document.referrer).origin:''}catch(e){}
+if(r===location.origin&&history.length>1)a.addEventListener('click',function(e){e.preventDefault();history.back()});})();</script>
 </body>
 </html>
