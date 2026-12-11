@@ -1189,6 +1189,7 @@ function renderMat() {
 /* для юнака: скільки точок вивчити, а скільки зробити власноруч (практика) */
 function yReq(s) { return s.gv && s.gv.list[0] ? s.gv.list[0].req : null; }
 function ySeg(s) {
+  if (s.mat && s.mat.pam && !s.mat.vyv) return '';   /* лише пам’ятка (Впоряд) — без підрахунку точок */
   const req = yReq(s); if (!req) return '';
   const pr = req.filter(r => r[1] === 'task').length, th = req.length - pr;
   return `<p class="yseg"><span class="mseg" aria-hidden="true">${req.map(r => `<i class="${r[1] === 'task' ? 'pr' : ''}"></i>`).join('')}</span><span>${pr ? `${th} ${ptsWord(th)} вивчиш, ${pr} — зробиш власноруч` : `${th} ${ptsWord(th)} — усе вивчиш тут`}</span></p>`;
@@ -1301,7 +1302,12 @@ const GV = {
     ['Техніки формотворення', 'part', 'частково'],
     ['Види кераміки', 'none', ''],
     ['Відвідати виставку кераміки або музей', 'task', ''],
-    ['Виконати три вироби власноруч', 'task', '']] }]
+    ['Виконати три вироби власноруч', 'task', '']] }],
+  'vporyad-i': [{ t: 'Сходини з впоряду', n: 'план сходин, картка однострою, пам’ятка', c: '#c8284a', bez: true, v: [['Матеріали до друку', '', 'vporiad/'], ['Пам’ятка юнакам', '', 'vporiad/pamyatka-vporiad-yunaky.pdf?v=1112b']], req: [
+    ['Однострій: мати всі його частини, усі відзнаки пришиті правильно', 'task', 'картка «Однострій: де які відзнаки» — для огляду'],
+    ['Теорія: що таке впоряд, частини наказу, односкладові накази, короткий і довгий звіт', 'full', 'пам’ятка: теорія з відповідями; план — перевірка'],
+    ['Накази на місці: уміти виконати всі накази', 'full', 'пам’ятка — 21 наказ; план — ігри й перевірка на сходинах'],
+    ['Впоряд хорунжого з прапором України', 'none', 'у Пласті у Фінляндії прапора на держаку немає — уточнити в проводу']] }]
 };
 HIDE.gut.forEach(t => {
   const i = GUT.findIndex(g => g.t === t); if (i >= 0) GUT.splice(i, 1);
@@ -1551,12 +1557,12 @@ function vSkillHtml(s) {
   const specs = s.specs.map(x => x.charAt(0).toLowerCase() + x.slice(1)).join(', ');
   const box = g => {
     return `<div class="gbox" style="--g:${g.c}"><b>${esc(g.t)}${g.n ? `<small>${esc(g.n)}</small>` : ''}</b>
-      <p class="cv">${esc(covSum(g.req))}</p>
+      <p class="cv">${esc(g.bez ? covSum(g.req).replace(/гутірці/g, 'матеріалах').replace('гутірка підказує, як', 'матеріали підказують, як') : covSum(g.req))}</p>
       <div class="btns">${g.v.map(([l, , h], i) => `<a class="btn${i ? ' ghost' : ''}${/yunakam/.test(h) ? ' yun' : ''}" href="${esc(h)}">${esc(l)}</a>`).join('')}</div>
       <ul class="pts">${g.req.map(([t, st, nt]) => `<li class="${st}"><i aria-hidden="true">${ICO[st][0]}</i><span>${esc(t)}${st === 'task' ? '<em class="pr">практика</em>' : ''}<small>${esc(ICO[st][1])}${nt ? ' — ' + esc(nt) : ''}</small></span></li>`).join('')}</ul></div>`;
   };
   return `<div class="skh">${pic(s.img, s.n, 'lg')}<div><h3 id="sh-t">${esc(s.n)}</h3><p class="sub">${esc(specs)}</p></div></div>
-    ${s.gv ? `<h4>Гутірки до вмілості «${esc(s.gv.lvl)}»</h4>${s.gv.list.map(box).join('')}` : '<p class="tip">До цієї вмілості гутірки ще немає.</p>'}
+    ${s.gv ? `<h4>${s.gv.list.every(g => g.bez) ? 'Матеріали' : 'Гутірки'} до вмілості «${esc(s.gv.lvl)}»</h4>${s.gv.list.map(box).join('')}` : '<p class="tip">До цієї вмілості гутірки ще немає.</p>'}
     <h4>Рівні й вимоги</h4>
     ${window.PG_LV ? PG_LV(s) : `<ul class="lv">${s.levels.map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(lvName(s, l))}<span>на порталі</span></a></li>`).join('')}</ul>`}`;
 }
