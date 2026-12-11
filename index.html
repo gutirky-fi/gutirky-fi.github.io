@@ -1494,7 +1494,7 @@ $('#ig-box').addEventListener('click', e => {
   if (!a.dataset.druk) { const was = store.get(K_GRANO) || {}, d = new Date(); was[g.id] = d.getDate() + '.' + String(d.getMonth() + 1).padStart(2, '0'); store.set(K_GRANO, was); }
 });
 /*/IG*/
-let VT = 'g';   // відкрита вкладка: g — гутірки, k — каталог
+let VT = (() => { try { return sessionStorage.getItem('gutirky:vt') || 'g'; } catch (e) { return 'g'; } })();   // відкрита вкладка: g — гутірки, k — каталог (після «Оновити» — та сама)
 /* інструменти виховника (вкладка «Інструменти»): окремо від ігор, відкриваються одразу */
 const TOOLS = [
   ['../hto/', 'Жеребкування', 'хто наступний — рулетка; поділ на групи й пари на великому екрані', '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#2fd2c0" stroke-width="3"/><path d="M20 3a17 17 0 0 1 17 17H20z" fill="#ffc247"/><circle cx="20" cy="20" r="4" fill="#f2f4f6"/><path d="M20 20l-9 9" stroke="#f2f4f6" stroke-width="3" stroke-linecap="round"/></svg>'],
@@ -1502,7 +1502,7 @@ const TOOLS = [
 ];
 function renderTools() { $('#tools-box').innerHTML = TOOLS.map(([u, n, d, ic]) => `<a href="${u}">${ic}<span><b>${esc(n)}</b><small>${esc(d)}</small></span><i class="go" aria-hidden="true">→</i></a>`).join(''); }
 function showTab(t, focus) {
-  VT = t;
+  VT = t; try { sessionStorage.setItem('gutirky:vt', t); } catch (e) { /* ok */ }
   document.querySelectorAll('.vtabs [role=tab]').forEach(b => { const on = b.id.slice(2) === t; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; $('#' + b.getAttribute('aria-controls')).hidden = !on; });
   if (t === 'k') { renderVChips(); renderVGrid(); }
   if (t === 't') renderTools();
@@ -1621,9 +1621,14 @@ function route() {
   $$('.tabs a').forEach(a => { if (a.dataset.r === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (v === 'vsi') renderVsi(); else if (v === 'yun') renderYun(); else if (v === 'vyh') renderVyh();
   $('#lk').innerHTML = isIn() ? OPEN : LOCK;
-  scrollTo(0, 0);
+  if (FIRST) {   /* «Оновити» сторінку — лишитися там, де були (11.12) */
+    FIRST = false; let y = 0; try { y = +sessionStorage.getItem('gutirky:sc:' + v) || 0; } catch (e) { /* ok */ }
+    requestAnimationFrame(() => requestAnimationFrame(() => scrollTo(0, y)));
+  } else scrollTo(0, 0);
   if (v === 'vyh' && isIn()) backToRow();
 }
+let FIRST = true; try { history.scrollRestoration = 'manual'; } catch (e) { /* ok */ }
+let scT = 0; addEventListener('scroll', () => { clearTimeout(scT); scT = setTimeout(() => { try { sessionStorage.setItem('gutirky:sc:' + document.documentElement.dataset.v, String(Math.round(scrollY))); } catch (e) { /* ok */ } }, 150); }, { passive: true });
 addEventListener('hashchange', route); route();
 })();
 </script>
