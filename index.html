@@ -469,7 +469,7 @@ html.r-old .tabs a[data-r=vsi][aria-current=page]{background:linear-gradient(var
 .tiles.gm .tile b{display:flex;align-items:center;gap:10px}.tiles.gm .tile b svg{width:28px;height:28px;flex:none}
 /*/IG*/
 </style>
-<style>html.ld body{visibility:hidden}</style><script>document.documentElement.classList.add('ld');setTimeout(function(){document.documentElement.classList.remove('ld')},2000)</script>   <!-- «Оновити»: не блимати головною, поки сторінка стає на місце -->
+<style>html.ld body{visibility:hidden}.search{position:relative}.sug{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:var(--card,#22262b);border:1px solid var(--ln,#383d44);border-radius:var(--s-r,12px);overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.45)}.sug[hidden]{display:none}.sug button{display:flex;align-items:baseline;gap:10px;width:100%;min-height:48px;padding:10px 14px;border:0;background:none;color:var(--ink,#f2f4f6);font:600 16px/1.3 var(--txt,'Source Sans 3',sans-serif);text-align:left;cursor:pointer}.sug button+button{border-top:1px solid var(--ln,#383d44)}.sug button:hover,.sug button:focus-visible{background:rgba(255,255,255,.06);outline:none}.sug small{margin-left:auto;color:var(--mut,#a0a8b2);font-weight:400;font-size:14px;white-space:nowrap}.sug mark{background:none;color:var(--a);font-weight:700}.sug p{margin:0;padding:12px 14px;color:var(--mut,#a0a8b2);font-size:15px}</style><script>document.documentElement.classList.add('ld');setTimeout(function(){document.documentElement.classList.remove('ld')},2000)</script>   <!-- «Оновити»: не блимати головною, поки сторінка стає на місце -->
 </head>
 <body>
 <style>
@@ -1227,6 +1227,24 @@ function renderGrid() {
 }
 function renderYun() { renderMine(); renderMat(); renderChips(); renderGrid(); }
 $('#q').addEventListener('input', renderGrid);
+/* пошук: підказки під полем, поки вводиш (власник 11.12): спершу назви, що починаються з введеного, далі — слова, далі — будь-де */
+function suggest(inp, open) {
+  const lab = inp.closest('label'), box = document.createElement('div'); box.className = 'sug'; box.hidden = true; box.setAttribute('role', 'listbox'); lab.appendChild(box);
+  const hl = (n, q) => { const i = n.toLowerCase().indexOf(q); return i < 0 ? esc(n) : esc(n.slice(0, i)) + '<mark>' + esc(n.slice(i, i + q.length)) + '</mark>' + esc(n.slice(i + q.length)); };
+  const show = () => {
+    const q = inp.value.trim().toLowerCase(); if (q.length < 2) { box.hidden = true; return; }
+    const sc = s => s.lc.startsWith(q) ? 0 : s.lc.split(/[\s-–]+/).some(w => w.startsWith(q)) ? 1 : s.lc.includes(q) ? 2 : 9;
+    const L = SKILLS.map(s => [sc(s), s]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].n.localeCompare(b[1].n, 'uk')).slice(0, 6).map(x => x[1]);
+    box.innerHTML = L.length ? L.map(s => `<button type="button" role="option" data-sid="${esc(s.id)}"><span>${hl(s.n, q)}</span><small>${esc(s.specs[0] || '')}</small></button>`).join('') : '<p>Нічого не знайдено</p>';
+    box.hidden = false;
+  };
+  inp.addEventListener('input', show); inp.addEventListener('focus', show);
+  inp.addEventListener('keydown', e => { if (e.key === 'Escape') box.hidden = true; });
+  inp.addEventListener('blur', () => setTimeout(() => { box.hidden = true; }, 200));
+  box.addEventListener('mousedown', e => e.preventDefault());
+  box.addEventListener('click', e => { const b = e.target.closest('[data-sid]'); if (!b) return; box.hidden = true; inp.blur(); open(b.dataset.sid); });
+}
+suggest($('#q'), openSkill);
 $('#kmore').addEventListener('click', () => { LIMIT = 9999; renderGrid(); });
 $('#chips').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -1577,6 +1595,7 @@ $('#vchips').addEventListener('click', e => {
 });
 const openVSkill = id => { sheet(vSkillHtml(byId[id]), COL.vyh); try { sessionStorage.setItem('gutirky:okno', 'v:' + id); } catch (e) { /* ok */ } };
 $('#vkgrid').addEventListener('click', e => { const b = e.target.closest('[data-vk]'); if (b) openVSkill(b.dataset.vk); });
+suggest($('#vq'), openVSkill);
 $('#lockbox').addEventListener('submit', async e => {
   e.preventDefault();
   const v = $('#code').value.replace(/\s/g, '');
