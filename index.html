@@ -1658,7 +1658,7 @@ addEventListener('hashchange', route); route();
 </script>
 <script>
 /* Зимове оформлення головної (13.12.2026).
-   До 14 січня — «свята»: сніг, гірлянда, привітання. З 15 січня до кінця лютого — лише тихий сніг.
+   До 14 січня — «свята»: сніг, гірлянда (привітання прибрано 13.12 — власнику не сподобалось). З 15 січня до кінця лютого — лише тихий сніг.
    Решту року нічого не показує. Перевірка: ?zyma=sviata або ?zyma=zyma (або ?zyma=ni). */
 (function () {
   var q = (location.search.match(/[?&]zyma=(\w+)/) || [])[1];
@@ -1708,12 +1708,6 @@ addEventListener('hashchange', route); route();
       document.body.prepend(g); draw();
       var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(draw, 150); });
       if (rb) rb.addEventListener('click', function () { setTimeout(draw, 50); });
-      var h = document.querySelector('#v-home .hero .hand');
-      if (h) {
-        var v = document.createElement('p'); v.className = 'zy-vit';
-        v.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffd66e" d="M12 1l2.2 7.3L22 9.5l-6.2 4.4L18 21l-6-4.3L6 21l2.2-7.1L2 9.5l7.8-1.2z"/></svg>Веселих свят!';
-        h.after(v);
-      }
     }
     /* сніг */
     if (still) return;
