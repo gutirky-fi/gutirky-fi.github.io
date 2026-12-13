@@ -1681,7 +1681,7 @@ addEventListener('hashchange', route); route();
     '.zy-vit{display:inline-flex;align-items:center;gap:10px;margin-top:14px;font:600 clamp(1.15rem,2.6vw,1.5rem) var(--disp);letter-spacing:.06em;color:#ffe08a}' +
     '.zy-vit svg{width:1.5em;height:1.5em;flex:none;filter:drop-shadow(0 0 6px rgba(255,214,110,.75))}' +
     '.door{position:relative}'+'.zy-cap{position:absolute;left:-4px;right:-4px;top:-17px;height:30px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}'+'.zy-cap svg{display:block;width:100%;height:100%}'+'.zy-vog{display:inline-block;width:24px;height:37px;margin:0 12px -8px 0;vertical-align:baseline}'+'.zy-vog .fl{transform-origin:9px 11px;animation:zyF 1.6s ease-in-out infinite}'+'@keyframes zyF{0%,100%{transform:scale(1,1)}30%{transform:scale(.92,1.08) translateX(.3px)}60%{transform:scale(1.05,.95) translateX(-.3px)}}'+'@media (prefers-reduced-motion: reduce){.zy-vog .fl{animation:none}}'+
-    '.zy-lily{position:absolute;pointer-events:none}'+'.zy-tr{animation:zyT 1.15s linear;transform-origin:50% 85%}'+'@keyframes zyT{0%,100%{transform:none}6%{transform:translateX(-3px) rotate(-4deg)}12%{transform:translateX(3px) rotate(4.5deg)}18%{transform:translateX(-3.5px) rotate(-5deg)}24%{transform:translateX(3.5px) rotate(5deg)}30%{transform:translateX(-3.5px) rotate(-5deg)}36%{transform:translateX(3px) rotate(5deg)}42%{transform:translateX(-3px) rotate(-4.5deg)}48%{transform:translateX(2.5px) rotate(4deg)}55%{transform:translateX(-2px) rotate(-3.5deg)}62%{transform:translateX(1.5px) rotate(3deg)}70%{transform:translateX(-1px) rotate(-2deg)}78%{transform:translateX(0.8px) rotate(1.5deg)}86%{transform:translateX(-0.4px) rotate(-0.8deg)}93%{transform:translateX(0.2px) rotate(0.4deg)}}'+'@media (prefers-reduced-motion: reduce){#zy-girl .b{animation:none}}';
+    '.zy-lily{position:absolute;pointer-events:none}'+'.zy-br{animation:zyB2 .9s linear;transform-origin:50% 60%}'+'@keyframes zyB2{0%,100%{transform:none}4.2%{transform:translate(1.5px,0.1px) rotate(0.7deg)}8.3%{transform:translate(-1.9px,0.2px) rotate(-0.4deg)}12.5%{transform:translate(1.2px,0.5px) rotate(0.6deg)}16.7%{transform:translate(-1.4px,0.8px) rotate(-0.7deg)}20.8%{transform:translate(2.1px,-0.0px) rotate(0.8deg)}25.0%{transform:translate(-1.3px,0.2px) rotate(-0.9deg)}29.2%{transform:translate(1.7px,0.4px) rotate(0.8deg)}33.3%{transform:translate(-1.1px,0.4px) rotate(-0.7deg)}37.5%{transform:translate(1.3px,-0.6px) rotate(0.9deg)}41.7%{transform:translate(-1.5px,0.3px) rotate(-0.8deg)}45.8%{transform:translate(1.6px,0.5px) rotate(0.5deg)}50.0%{transform:translate(-1.6px,-0.1px) rotate(-0.8deg)}54.2%{transform:translate(1.6px,-0.5px) rotate(0.3deg)}58.3%{transform:translate(-1.0px,0.5px) rotate(-0.5deg)}62.5%{transform:translate(1.2px,-0.2px) rotate(0.5deg)}66.7%{transform:translate(-0.9px,-0.1px) rotate(-0.4deg)}70.8%{transform:translate(0.9px,0.3px) rotate(0.4deg)}75.0%{transform:translate(-1.0px,0.2px) rotate(-0.5deg)}79.2%{transform:translate(0.7px,-0.2px) rotate(0.4deg)}83.3%{transform:translate(-0.7px,0.2px) rotate(-0.2deg)}87.5%{transform:translate(0.5px,-0.1px) rotate(0.2deg)}91.7%{transform:translate(-0.3px,-0.1px) rotate(-0.1deg)}95.8%{transform:translate(0.2px,0.1px) rotate(0.0deg)}}'+'@media (prefers-reduced-motion: reduce){#zy-girl .b{animation:none}}';
   document.head.appendChild(css);
 
   function ready(f) { if (document.readyState !== 'loading') f(); else document.addEventListener('DOMContentLoaded', f); }
@@ -1715,84 +1715,87 @@ addEventListener('hashchange', route); route();
     document.querySelectorAll('#v-home .door').forEach(function (d) {
       var c = document.createElement('div'); c.className = 'zy-cap'; c.setAttribute('aria-hidden', 'true'); c.innerHTML = cap; d.appendChild(c);
     });
-    /* сніг на лілеї: насипається, лілея струшує, знову насипається — усю зиму */
+    /* сніг на лілеї: сніжинки падають і лягають гірками на верхній край; лілея «бррр» струшує — і знову */
     (function () {
       var wm = document.querySelector('#v-home .hero .wm'); if (!wm) return;
       var hero = wm.parentNode, lc = document.createElement('canvas'), lx = lc.getContext('2d');
       lc.className = 'zy-lily'; lc.setAttribute('aria-hidden', 'true'); hero.appendChild(lc);
-      var pts = [], parts = [], t = 0, hold = 0, W = 0, H = 0, ldpr = Math.min(window.devicePixelRatio || 1, 2), shakeT = -1;
+      var PT = 160, PS = 24, W = 0, H = 0, ldpr = Math.min(window.devicePixelRatio || 1, 2);
+      var y0 = [], hh = [], cap = [], fl = [], parts = [], shaking = 0, last2 = 0, acc = 0, sinceShake = 0;
       function prep() {
         W = wm.offsetWidth; H = wm.offsetHeight; if (!W || !H) return;
-        lc.style.left = (wm.offsetLeft - 20) + 'px'; lc.style.top = (wm.offsetTop - 20) + 'px';
-        lc.style.width = (W + 40) + 'px'; lc.style.height = (H + 40) + 'px';
-        lc.width = (W + 40) * ldpr; lc.height = (H + 40) * ldpr; lx.setTransform(ldpr, 0, 0, ldpr, 20, 20);
+        lc.style.left = (wm.offsetLeft - PS) + 'px'; lc.style.top = (wm.offsetTop - PT) + 'px';
+        lc.style.width = (W + 2 * PS) + 'px'; lc.style.height = (H + PT + PS) + 'px';
+        lc.width = (W + 2 * PS) * ldpr; lc.height = (H + PT + PS) * ldpr; lx.setTransform(ldpr, 0, 0, ldpr, PS * ldpr, PT * ldpr);
         var o = document.createElement('canvas'); o.width = W; o.height = H; var ox = o.getContext('2d');
         ox.drawImage(wm, 0, 0, W, H); var a;
         try { a = ox.getImageData(0, 0, W, H).data; } catch (e) { return; }
-        var A = function (x, y) { return a[(y * W + x) * 4 + 3]; }, sky = Math.max(5, Math.round(H / 45));
-        /* верхні краї з «чистим небом» над ними */
-        var top = [];
-        for (var x = 0; x < W; x++) { top[x] = [];
-          for (var y = sky; y < H; y++) if (A(x, y) > 100) {
-            while (y > sky && A(x, y - 1) > 30) y--;
-            var free = true; for (var u = 1; u <= sky; u++) if (A(x, y - u) > 30) { free = false; break; }
-            if (free) top[x].push(y);
-            break;
-          } }
-        /* з'єднуємо в пологі відрізки — лише там сніг і лежить */
-        pts = []; var used = top.map(function (c) { return c.map(function () { return 0; }); });
-        for (x = 0; x < W; x++) for (var k = 0; k < top[x].length; k++) {
-          if (used[x][k]) continue; var seg = [[x, top[x][k]]]; used[x][k] = 1; var cx = x, cy = top[x][k];
-          while (cx + 1 < W) { var best = -1, bd = 5;
-            for (var m = 0; m < top[cx + 1].length; m++) { var d = Math.abs(top[cx + 1][m] - cy); if (d < bd && !used[cx + 1][m]) { bd = d; best = m; } }
-            if (best < 0) break; cx++; cy = top[cx][best]; used[cx][best] = 1; seg.push([cx, cy]); }
-          /* ділимо ланцюжок на пологі шматки (там, де схил невеликий) */
-          var cur = [];
-          for (var q = 0; q < seg.length; q++) {
-            var q0 = Math.max(0, q - 3), q1 = Math.min(seg.length - 1, q + 3), sl = Math.abs(seg[q1][1] - seg[q0][1]) / Math.max(1, q1 - q0);
-            if (sl < .85) cur.push(seg[q]); else { if (cur.length >= W / 30) pts.push({ s: cur, k: .75 + Math.random() * .4, ph: Math.random() * 6 }); cur = []; }
-          }
-          if (cur.length >= W / 30) pts.push({ s: cur, k: .75 + Math.random() * .4, ph: Math.random() * 6 });
-        }
+        y0 = []; hh = []; cap = [];
+        for (var x = 0; x < W; x++) { y0[x] = -1; hh[x] = 0;
+          for (var y = 0; y < H; y++) if (a[(y * W + x) * 4 + 3] > 60) { y0[x] = y; break; } }
+        /* скільки снігу втримає кожне місце: пологе — багато, круте — трохи */
+        var big = Math.max(7, W / 16);
+        for (x = 0; x < W; x++) { if (y0[x] < 0) { cap[x] = 0; continue; }
+          var l = y0[Math.max(0, x - 3)], r = y0[Math.min(W - 1, x + 3)];
+          if (l < 0 || r < 0) { cap[x] = 0; continue; }
+          var sl = Math.abs(r - l) / 6; cap[x] = sl < .5 ? big : sl < 1.2 ? big * .6 : sl < 2.2 ? big * .3 : 0; }
       }
       if (wm.complete) prep(); else wm.addEventListener('load', prep);
       var rt2; addEventListener('resize', function () { clearTimeout(rt2); rt2 = setTimeout(prep, 200); });
-      var GROW = 20000, last2 = 0;
-      function shake() {
-        wm.classList.add('zy-tr'); lc.classList.add('zy-tr');
-        setTimeout(function () { wm.classList.remove('zy-tr'); lc.classList.remove('zy-tr'); }, 1250);
-        var r = t * Math.max(6, W / 18);
-        pts.forEach(function (sg) { for (var i = 0; i < sg.s.length; i += 3) { var p = sg.s[i];
-          parts.push({ x: p[0], y: p[1] - Math.random() * r * .8, r: .8 + Math.random() * 1.8, vx: (Math.random() - .5) * 4.5, vy: -1 - Math.random() * 2.5, o: .95 }); } });
-        t = 0; hold = 0;
+      function land(x) {
+        for (var d = -5; d <= 5; d++) { var i = x + d; if (i < 0 || i >= W || y0[i] < 0) continue;
+          hh[i] = Math.min(cap[i], hh[i] + 1.9 * Math.exp(-d * d / 8)); }
       }
-      function capPath(sg, r) {
-        var n = sg.s.length, L = sg.s, mh = Math.min(r * sg.k, n * .32);
-        lx.beginPath(); lx.moveTo(L[0][0] - 1, L[0][1] + 1);
-        for (var i = 0; i < n; i += 2) { var u = i / (n - 1), h = mh * Math.pow(Math.sin(Math.PI * u), 1.15) * (1 + .08 * Math.sin(u * 7 + sg.ph));
-          lx.lineTo(L[i][0], L[i][1] - h); }
-        lx.lineTo(L[n - 1][0] + 1, L[n - 1][1] + 1);
-        for (i = n - 1; i >= 0; i -= 3) lx.lineTo(L[i][0], L[i][1] + .5);
-        lx.closePath();
+      function settle() {
+        for (var k = 0; k < 2; k++) for (var x = 1; x < W - 1; x++) {
+          if (y0[x] < 0) continue;
+          for (var s = -1; s <= 1; s += 2) { var n = x + s; if (y0[n] < 0) continue;
+            var a1 = y0[x] - hh[x], a2 = y0[n] - hh[n], diff = a2 - a1;
+            if (diff > 3.2 && hh[x] > .2) { var m = Math.min(hh[x], (diff - 3.2) / 2); hh[x] -= m; hh[n] = Math.min(cap[n], hh[n] + m); } }
+        }
+      }
+      function shake() {
+        shaking = 1; wm.classList.add('zy-br'); lc.classList.add('zy-br');
+        setTimeout(function () { wm.classList.remove('zy-br'); lc.classList.remove('zy-br'); shaking = 0; }, 950);
+        for (var x = 0; x < W; x += 2) if (hh[x] > .8) for (var j = 0; j < Math.min(3, hh[x] / 3); j++)
+          parts.push({ x: x, y: y0[x] - Math.random() * hh[x], r: .8 + Math.random() * 1.6, vx: (Math.random() - .5) * 5, vy: -1 - Math.random() * 2.2, o: .95 });
+        for (x = 0; x < W; x++) hh[x] = 0; sinceShake = 0;
       }
       function draw() {
-        lx.clearRect(-20, -20, W + 40, H + 40);
-        var r = t * Math.max(6, W / 18);
-        var al = r > 1.2 ? 1 : 0;
-        if (al > 0) for (var i = 0; i < pts.length; i++) {
-          lx.fillStyle = 'rgba(150,165,185,' + (.55 * al) + ')'; lx.save(); lx.translate(0, 1.2); capPath(pts[i], r); lx.fill(); lx.restore();
-          lx.fillStyle = 'rgba(246,249,253,' + (.95 * al) + ')'; capPath(pts[i], r); lx.fill(); }
-        for (i = parts.length - 1; i >= 0; i--) { var q = parts[i]; q.vy += .12; q.x += q.vx; q.y += q.vy; q.o -= .012;
-          if (q.o <= 0 || q.y > H + 20) { parts.splice(i, 1); continue; }
+        lx.clearRect(-PS, -PT, W + 2 * PS, H + PT + PS);
+        /* шапка снігу */
+        var sm = []; for (var x = 0; x < W; x++) { var su = 0, cn = 0;
+          for (var d = -4; d <= 4; d++) { var j = x + d; if (j >= 0 && j < W && y0[j] >= 0 && Math.abs(y0[j] - y0[x]) < 6) { su += hh[j]; cn++; } }
+          sm[x] = cn ? Math.min(su / cn, hh[x] + 2) : 0; }
+        lx.fillStyle = '#f4f8fc'; lx.beginPath(); var open = false;
+        for (x = 0; x <= W; x++) {
+          var ok = x < W && y0[x] >= 0 && sm[x] > .35;
+          if (ok && !open) { lx.moveTo(x, y0[x] + 1); open = x; }
+          if (ok) lx.lineTo(x, y0[x] - sm[x]);
+          if (!ok && open !== false) { for (var b = x - 1; b >= open; b--) lx.lineTo(b, y0[b] + 1); lx.closePath(); open = false; }
+        }
+        lx.fill();
+        /* сніжинки, що падають */
+        for (var i = fl.length - 1; i >= 0; i--) { var f = fl[i]; f.y += f.v; f.a += .02; f.x += Math.sin(f.a) * .3;
+          var cx = Math.round(f.x);
+          if (cx >= 0 && cx < W && y0[cx] >= 0 && f.y >= y0[cx] - hh[cx] - 1) { land(cx); fl.splice(i, 1); continue; }
+          if (f.y > H + PS) { fl.splice(i, 1); continue; }
+          lx.fillStyle = 'rgba(255,255,255,' + f.o + ')'; lx.beginPath(); lx.arc(f.x, f.y, f.r, 0, 6.283); lx.fill(); }
+        for (i = parts.length - 1; i >= 0; i--) { var q = parts[i]; q.vy += .13; q.x += q.vx; q.y += q.vy; q.o -= .012;
+          if (q.o <= 0 || q.y > H + PS) { parts.splice(i, 1); continue; }
           lx.fillStyle = 'rgba(255,255,255,' + q.o + ')'; lx.beginPath(); lx.arc(q.x, q.y, q.r, 0, 6.283); lx.fill(); }
       }
-      if (still) { t = .7; setTimeout(function () { prep(); draw(); }, 300); return; }
+      if (still) { setTimeout(function () { prep(); for (var x = 0; x < W; x++) hh[x] = cap[x] * .6; draw(); }, 300); return; }
       function loop(now) {
         requestAnimationFrame(loop);
-        if (document.hidden || now - last2 < 33) return;
-        var dt = last2 ? now - last2 : 33; last2 = now;
-        if (t < 1) t = Math.min(1, t + dt / GROW); else { hold += dt; if (hold > 2500) shake(); }
-        draw(dt);
+        if (document.hidden || now - last2 < 33 || !W) return;
+        var dt = last2 ? Math.min(100, now - last2) : 33; last2 = now; sinceShake += dt;
+        if (!shaking) { acc += dt * 7 / 1000;
+          while (acc >= 1) { acc--; fl.push({ x: Math.random() * W, y: -PT + Math.random() * 10, r: 1 + Math.random() * 2, v: .7 + Math.random() * .6, a: Math.random() * 6, o: .45 + Math.random() * .45 }); } }
+        settle();
+        var full = 0, n = 0; for (var x = 0; x < W; x += 3) if (cap[x] > 5) { n++; full += hh[x] / cap[x]; }
+        if (!shaking && ((n && full / n > .5) || sinceShake > 32000)) shake();
+        draw();
       }
       requestAnimationFrame(loop);
     })();
