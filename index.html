@@ -1716,8 +1716,8 @@ addEventListener('hashchange', route); route();
       var c = document.createElement('div'); c.className = 'zy-cap'; c.setAttribute('aria-hidden', 'true'); c.innerHTML = cap; d.appendChild(c);
     });
     /* сніг на лілеї: сніжинки падають і лягають гірками на верхній край; лілея «бррр» струшує — і знову */
-    (function () {
-      var wm = document.querySelector('#v-home .hero .wm'); if (!wm) return;
+    window.__zyL = [];
+    document.querySelectorAll('.hero .wm').forEach(function (wm) {
       var hero = wm.parentNode, lc = document.createElement('canvas'), lx = lc.getContext('2d');
       lc.className = 'zy-lily'; lc.setAttribute('aria-hidden', 'true'); hero.appendChild(lc);
       var PT = 160, PS = 24, W = 0, H = 0, ldpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1744,16 +1744,18 @@ addEventListener('hashchange', route); route();
       var rt2; addEventListener('resize', function () { clearTimeout(rt2); rt2 = setTimeout(prep, 200); });
       function land(x) {
         for (var d = -11; d <= 11; d++) { var i = x + d; if (i < 0 || i >= W || y0[i] < 0) continue;
-          hh[i] = Math.min(cap[i], hh[i] + 1.3 * Math.exp(-d * d / 26)); }
+          hh[i] = Math.min(cap[i], hh[i] + 2 * Math.exp(-d * d / 26)); }
       }
       var rc = null;
-      window.__zyLand = function (px, py) {
+      window.__zyL.push(function (f) {
         if (!W || !rc || shaking) return false;
-        var x = Math.round(px - rc.left - PS), y = py - rc.top - PT;
+        var x = Math.round(f.x - rc.left - PS), y = f.y - rc.top - PT;
+        /* сніжинки біля лілеї трохи зносить на неї — більше осідає */
+        if (y < 0 && y > -PT - 400) { if (x < 0 && x > -170) f.x += .45; else if (x >= W && x < W + 170) f.x -= .45; }
         if (x < 0 || x >= W || y0[x] < 0 || cap[x] <= 0) return false;
         if (y >= y0[x] - hh[x] - 1 && y <= y0[x] + 4) { land(x); return true; }
         return false;
-      };
+      });
       function settle() {
         for (var k = 0; k < 2; k++) for (var x = 1; x < W - 1; x++) {
           if (y0[x] < 0) continue;
@@ -1788,27 +1790,30 @@ addEventListener('hashchange', route); route();
           if (q.o <= 0 || q.y > H + PS) { parts.splice(i, 1); continue; }
           lx.fillStyle = 'rgba(255,255,255,' + q.o + ')'; lx.beginPath(); lx.arc(q.x, q.y, q.r, 0, 6.283); lx.fill(); }
       }
-      if (still) { setTimeout(function () { prep(); for (var x = 0; x < W; x++) hh[x] = cap[x] * .6; draw(); }, 300); return; }
+      if (still) { var stl = function () { prep(); for (var x = 0; x < W; x++) hh[x] = cap[x] * .6; draw(); }; setTimeout(stl, 300); addEventListener('hashchange', function () { setTimeout(stl, 60); }); return; }
       function loop(now) {
         requestAnimationFrame(loop);
-        if (document.hidden || now - last2 < 33 || !W) return;
+        if (document.hidden || now - last2 < 33) return;
+        if (!wm.offsetWidth) { W = 0; return; }
+        if (!W || W !== wm.offsetWidth) { prep(); if (!W) return; }
         var dt = last2 ? Math.min(100, now - last2) : 33; last2 = now; sinceShake += dt;
         rc = lc.getBoundingClientRect();
         if (shaking) dropSome();
-        else for (var x2 = 0; x2 < W; x2++) if (cap[x2] > 0) hh[x2] = Math.min(cap[x2], hh[x2] + cap[x2] * dt / 60000); /* дрібний сніг — наростає плавно */
+        else for (var x2 = 0; x2 < W; x2++) if (cap[x2] > 0) hh[x2] = Math.min(cap[x2], hh[x2] + cap[x2] * dt / 160000); /* дрібний сніг — наростає плавно */
         settle();
         var full = 0, n = 0; for (var x = 0; x < W; x += 3) if (cap[x] > 5) { n++; full += hh[x] / cap[x]; }
         if (!shaking && ((n && full / n > .8) || sinceShake > 70000)) shake();
         draw();
       }
       requestAnimationFrame(loop);
-    })();
+      addEventListener('hashchange', function () { setTimeout(prep, 60); });
+    });
     /* сніг */
     if (still) return;
     var cv = document.createElement('canvas'); cv.id = 'zy-snih'; cv.setAttribute('aria-hidden', 'true');
     document.body.appendChild(cv);
     var cx2 = cv.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 2), w, hh, fl = [];
-    var N = mode === 'sviata' ? 110 : 45;
+    var N = mode === 'sviata' ? 200 : 80;
     function size() { w = innerWidth; hh = innerHeight; cv.width = w * dpr; cv.height = hh * dpr; cx2.setTransform(dpr, 0, 0, dpr, 0, 0); }
     size(); addEventListener('resize', size);
     for (var k = 0; k < N; k++) fl.push({ x: Math.random() * w, y: Math.random() * hh, r: 1 + Math.random() * 2.6, v: .3 + Math.random() * .7, a: Math.random() * 6.3, o: .35 + Math.random() * .5 });
@@ -1819,7 +1824,7 @@ addEventListener('hashchange', route); route();
       cx2.clearRect(0, 0, w, hh);
       for (var k = 0; k < fl.length; k++) {
         var f = fl[k]; f.y += f.v; f.a += .01; f.x += Math.sin(f.a) * .35;
-        if (window.__zyLand && window.__zyLand(f.x, f.y)) { f.y = -5; f.x = Math.random() * w; continue; }
+        if (window.__zyL) { var gone = false; for (var z = 0; z < window.__zyL.length; z++) if (window.__zyL[z](f)) { gone = true; break; } if (gone) { f.y = -5; f.x = Math.random() * w; continue; } }
         if (f.y > hh + 5) { f.y = -5; f.x = Math.random() * w; }
         cx2.beginPath(); cx2.arc(f.x, f.y, f.r, 0, 6.283); cx2.fillStyle = 'rgba(255,255,255,' + f.o + ')'; cx2.fill();
       }
