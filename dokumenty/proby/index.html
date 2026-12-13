@@ -1617,5 +1617,76 @@ window.Tochky = (function () {
   }
 })();
 </script>
+<script>/* Підказки під полем — СПІЛЬНІ для всіх полів з list="dl-…" у «Документах» (13.12.2026).
+   Навіщо: вбудований список браузера на телефоні шукає лише з початку рядка («гутірка «Кер…»), тож «кер» чи «впор» нічого не знаходили.
+   Тепер: свій список, як пошук на головній — спершу назви, що починаються з введеного, далі збіг з початком слова, далі будь-де;
+   без різниці великі/малі літери, лапки й апострофи. Варіанти беремо з того самого <datalist> (і статичних, і тих, що заповнює книга).
+   Можна вписати й своє — підказка нічого не забороняє. Вибір = ті самі події input/change, що й ручне введення. */
+(function () {
+  'use strict';
+  const MAX = 8;
+  const norm = s => String(s == null ? '' : s).toLowerCase().replace(/[’ʼʹ\u0060]/g, "'").replace(/[«»"“”„]/g, ' ').replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const css = document.createElement('style');
+  css.textContent = '.pk-w{position:relative}.pk{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;background:var(--card,#22262b);border:1px solid var(--ln,#383d44);border-radius:var(--s-r,12px);overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.45);max-height:60vh;overflow-y:auto}.pk[hidden]{display:none}'
+    + '.pk button{display:block;width:100%;min-height:46px;padding:10px 14px;border:0;background:none;color:var(--ink,#f2f4f6);font:500 16px/1.3 var(--txt,"Source Sans 3",sans-serif);text-align:left;cursor:pointer}'
+    + '.pk button+button{border-top:1px solid var(--ln,#383d44)}.pk button:hover,.pk button.on{background:rgba(255,255,255,.07)}.pk mark{background:none;color:var(--a,#2fd2c0);font-weight:700}';
+  document.head.appendChild(css);
+
+  function varianty(inp) { const d = document.getElementById(inp.dataset.pk); return d ? [...d.options].map(o => o.value).filter(Boolean) : []; }
+  function bal(v, q, qw) {
+    const n = norm(v); if (n.startsWith(q)) return 0;
+    const w = n.split(/[\s\-–—.,()]+/);
+    if (qw.every(x => w.some(y => y.startsWith(x)))) return w.some(y => y.startsWith(qw[0])) && w.findIndex(y => y.startsWith(qw[0])) <= 1 ? 1 : 2;
+    return n.includes(q) ? 3 : 9;
+  }
+  function vydil(v, qw) {   // виділити введене (перше слово) у назві
+    const n = v.toLowerCase(), x = qw[0] || ''; if (!x) return esc(v);
+    let i = -1; const re = new RegExp('(^|[\\s«"\'(\\-])' + x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'); const m = re.exec(v); if (m) i = m.index + m[1].length; else i = n.indexOf(x);
+    return i < 0 ? esc(v) : esc(v.slice(0, i)) + '<mark>' + esc(v.slice(i, i + x.length)) + '</mark>' + esc(v.slice(i + x.length));
+  }
+  function box(inp) {
+    if (inp._pk) return inp._pk;
+    const p = inp.parentNode; p.classList.add('pk-w');
+    const b = document.createElement('div'); b.className = 'pk'; b.hidden = true; b.setAttribute('role', 'listbox');
+    inp.insertAdjacentElement('afterend', b);
+    b.addEventListener('mousedown', e => e.preventDefault());
+    b.addEventListener('click', e => { const k = e.target.closest('button'); if (k) vybraty(inp, k.dataset.v); });
+    inp._pk = b; return b;
+  }
+  function pokazaty(inp) {
+    const b = box(inp), all = varianty(inp), q = norm(inp.value), qw = q ? q.split(' ') : [];
+    let L;
+    if (!q) L = all.length <= MAX ? all : [];
+    else L = all.map(v => [bal(v, q, qw), v]).filter(x => x[0] < 9 && norm(x[1]) !== q).sort((a, c) => a[0] - c[0] || a[1].localeCompare(c[1], 'uk')).map(x => x[1]);
+    L = L.slice(0, MAX);
+    if (!L.length) { b.hidden = true; b.innerHTML = ''; return; }
+    b.style.top = (inp.offsetTop + inp.offsetHeight + 4) + 'px';   // одразу під полем, навіть якщо під ним є підказка-текст
+    b.innerHTML = L.map(v => `<button type="button" role="option" data-v="${esc(v)}">${vydil(v, qw)}</button>`).join('');
+    b.hidden = false;
+  }
+  function vybraty(inp, v) {
+    inp.value = v; if (inp._pk) inp._pk.hidden = true;
+    inp.dispatchEvent(new Event('input', {bubbles: true})); inp.dispatchEvent(new Event('change', {bubbles: true}));
+  }
+  function pidhotuvaty(inp) {   // вимкнути вбудований список браузера, запам'ятати, звідки брати варіанти
+    if (inp.dataset.pk) return; const id = inp.getAttribute('list'); if (!id) return;
+    inp.dataset.pk = id; inp.removeAttribute('list'); inp.setAttribute('autocomplete', 'off');
+  }
+  const jeTut = t => t && t.tagName === 'INPUT' && (t.dataset.pk || t.hasAttribute('list'));
+  document.addEventListener('focusin', e => { const t = e.target; if (!jeTut(t)) return; pidhotuvaty(t); pokazaty(t); });
+  document.addEventListener('input', e => { const t = e.target; if (jeTut(t) && t.dataset.pk && e.isTrusted) pokazaty(t); });
+  document.addEventListener('focusout', e => { const t = e.target; if (t && t._pk) setTimeout(() => { t._pk.hidden = true; }, 150); });
+  document.addEventListener('keydown', e => {
+    const t = e.target; if (!t || !t._pk || t._pk.hidden) return;
+    const bs = [...t._pk.querySelectorAll('button')], i = bs.findIndex(x => x.classList.contains('on'));
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); bs.forEach(x => x.classList.remove('on')); const N = bs.length, j = e.key === 'ArrowDown' ? (i + 1) % N : (i < 0 ? N - 1 : (i - 1 + N) % N), n = bs[j]; n.classList.add('on'); n.scrollIntoView({block: 'nearest'}); }
+    else if (e.key === 'Enter' && i >= 0) { e.preventDefault(); vybraty(t, bs[i].dataset.v); }
+    else if (e.key === 'Escape') t._pk.hidden = true;
+  });
+  const vsi = () => document.querySelectorAll('input[list]').forEach(pidhotuvaty);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', vsi); else vsi();
+})();
+</script>
 </body>
 </html>
