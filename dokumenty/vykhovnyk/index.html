@@ -436,6 +436,7 @@ textarea.in{resize:vertical;font:inherit;line-height:1.4}
 .done .dali ul{display:block;margin:0;padding-left:20px;color:var(--body);list-style:disc}.done .dali li::before{content:none}
 #nv-ov{gap:12px}
 .nvseg{grid-template-columns:repeat(3,1fr);margin:0 0 12px;max-width:none}.nvseg button{padding:9px 12px}.nvseg b{font-size:16px}
+.nvseg small.novi{color:#f0c060;font-weight:700}.nv li.nove{border-color:rgba(217,166,64,.6)}.nv li.nove .k::after{content:'нове';display:block;margin-top:6px;font-size:13px;font-weight:700;color:#f0c060;text-transform:uppercase;letter-spacing:.06em}
 .nvf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.nvf button{padding:7px 13px;border-radius:var(--s-r-pil,99px);border:1px solid var(--ln);background:none;color:var(--mut);font:600 14.5px var(--txt)}.nvf button[aria-pressed=true]{background:var(--card2);color:var(--ink);border-color:var(--d)}
 @media (max-width:600px){.nvseg b{font-size:14px;letter-spacing:.03em}.nvseg button{padding:8px 8px}}
 @media (max-width:900px){.tiles.vyp{grid-template-columns:1fr 1fr}}
@@ -1404,23 +1405,39 @@ window.Tochky = (function () {
   let NV = [], NVT = 'chek', NVA = '', NVZ = new Set();   // вкладка, розділ (аркуш), щойно змінені (лишаються видимими до зміни вкладки)
   /* 13.12 (власник): список став задовгим → три вкладки: «Чекає» (є що затвердити або позначене «немає»), «Затверджено» (тут же «Зняти затвердження»),
      «Повідомлення» (без полів: оновлення книги, блокування, скасовані тощо) + кнопки розділів у межах вкладки. */
+  /* 13.12 (власник): під «Повідомленнями» — лише НОВІ (ще не переглянуті на цьому пристрої), під «Затверджено» — без числа (архів).
+     «Переглянуто» = відкрили вкладку «Повідомлення»; пам'ятаємо час найновішого побаченого (localStorage, лише на цьому пристрої). */
+  const NVK = 'vykh.nv.pov.bachyv';
+  const nvChas = x => { const m = String(x.koly || '').match(/(\d\d)\.(\d\d)\.(\d{4})\s*(\d\d)?:?(\d\d)?/); return m ? m[3] + m[2] + m[1] + (m[4] || '00') + (m[5] || '00') : ''; };
+  const nvBachyv = () => { try { return localStorage.getItem(NVK) || ''; } catch (e) { return ''; } };
+  let NVB = null;   // межа «нового» на час відкритої вкладки (щоб позначки «нове» не зникали, поки дивитесь)
+  const nvNove = x => nvVyd(x) === 'pov' && nvChas(x) > (NVB != null ? NVB : nvBachyv());
+  function nvChysla() {
+    const n = {chek: 0, zt: 0, pov: 0}; NV.forEach(x => { const v = nvVyd(x); if (v === 'chek') n.chek++; else if (v === 'pov' && nvNove(x)) n.pov++; });
+    $('nv-seg').querySelectorAll('button').forEach(b => { const t = b.dataset.t, k = b.querySelector('small');
+      k.textContent = t === 'zt' ? '' : t === 'pov' ? (n.pov ? n.pov + ' нових' : '') : n.chek; k.className = t === 'pov' && n.pov ? 'novi' : ''; });
+  }
   const nvVyd = x => !x.pola || x.porozhnio ? 'pov' : x.zatverdzheno ? 'zt' : 'chek';
   function nvMalyuvaty() {
     const l = $('nv-list'), seg = $('nv-seg'), f = $('nv-f');
     if (!NV.length) { seg.hidden = f.hidden = true; l.innerHTML = '<li><span class="row"><span class="s">З сайту ще нічого не надсилали.</span></span></li>'; return; }
     seg.hidden = false;
-    const n = {chek: 0, zt: 0, pov: 0}; NV.forEach(x => { n[nvVyd(x)]++; });
-    seg.querySelectorAll('button').forEach(b => { b.setAttribute('aria-selected', String(b.dataset.t === NVT)); b.querySelector('small').textContent = n[b.dataset.t]; });
+    seg.querySelectorAll('button').forEach(b => { b.setAttribute('aria-selected', String(b.dataset.t === NVT)); });
+    if (NVT === 'pov' && NVB == null) {   // відкрили «Повідомлення»: що новіше за попередній перегляд — «нове»; запам'ятати найновіше як переглянуте
+      NVB = nvBachyv(); const mx = NV.filter(x => nvVyd(x) === 'pov').map(nvChas).sort().pop() || '';
+      if (mx > NVB) { try { localStorage.setItem(NVK, mx); } catch (e) {} }
+    }
+    nvChysla();
     const tut = NV.map((x, i) => [x, i]).filter(([x, i]) => nvVyd(x) === NVT || NVZ.has(i));
     const ark = [...new Set(tut.map(([x]) => x.arkush).filter(a => a && a !== '—'))];
     if (NVA && !ark.includes(NVA)) NVA = '';
     f.hidden = ark.length < 2;
     f.innerHTML = ark.length < 2 ? '' : ['', ...ark].map(a => `<button type="button" data-a="${esc(a)}" aria-pressed="${a === NVA}">${a ? esc(a) : 'Усі'}</button>`).join('');
     const pok = tut.filter(([x]) => !NVA || x.arkush === NVA);
-    l.innerHTML = pok.map(([x, i]) => punkt(x, i)).join('') || `<li><span class="row"><span class="s">${NVT === 'chek' ? '✓ Нічого не чекає.' : NVT === 'zt' ? 'Ще нічого не затверджено.' : 'Повідомлень немає.'}</span></span></li>`;
+    l.innerHTML = pok.map(([x, i]) => { const h = punkt(x, i); return NVT === 'pov' && nvNove(x) ? h.replace('<li class="', '<li class="nove ') : h; }).join('') || `<li><span class="row"><span class="s">${NVT === 'chek' ? '✓ Нічого не чекає.' : NVT === 'zt' ? 'Ще нічого не затверджено.' : 'Повідомлень немає.'}</span></span></li>`;
   }
-  function nvLich() { const n = {chek: 0, zt: 0, pov: 0}; NV.forEach(x => { n[nvVyd(x)]++; }); $('nv-seg').querySelectorAll('button').forEach(b => { b.querySelector('small').textContent = n[b.dataset.t]; }); }   // затвердили — запис лишається на місці (можна одразу зняти), лічильники оновлюються
-  $('nv-seg').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; NVT = b.dataset.t; NVA = ''; NVZ.clear(); nvMalyuvaty(); });
+  function nvLich() { nvChysla(); }   // затвердили — запис лишається на місці (можна одразу зняти), лічильники оновлюються
+  $('nv-seg').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; if (NVT === 'pov' && b.dataset.t !== 'pov') NVB = null; NVT = b.dataset.t; NVA = ''; NVZ.clear(); nvMalyuvaty(); });
   $('nv-f').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b) return; NVA = b.dataset.a; nvMalyuvaty(); });
   function lichylnyk() {
     const n = NV.filter(x => x.pola && !x.zatverdzheno).length, c = $('nv-cnt');
@@ -1463,7 +1480,7 @@ window.Tochky = (function () {
     try {
       const v = await zapyt({kod, dija: 'novi'});
       if (!v.ok) throw new Error(v.pomylka);
-      NV = v.novi || []; NVZ.clear(); nvMalyuvaty();
+      NV = v.novi || []; NVZ.clear(); NVB = null; nvMalyuvaty();
       $('nv-cnt').hidden = false; lichylnyk();
       const ov = $('nv-ov'); ov.hidden = !v.vidkryto;
       if (v.vidkryto) ov.innerHTML = `<b>${v.vidkryto}</b> ${v.vidkryto === 1 ? 'особливий випадок чекає' : 'особливі випадки чекають'} рішення <button class="btn" type="button" id="nv-ovb" style="margin-left:auto;padding:8px 14px">Подивитись</button>`;
