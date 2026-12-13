@@ -1681,7 +1681,7 @@ addEventListener('hashchange', route); route();
     '.zy-vit{display:inline-flex;align-items:center;gap:10px;margin-top:14px;font:600 clamp(1.15rem,2.6vw,1.5rem) var(--disp);letter-spacing:.06em;color:#ffe08a}' +
     '.zy-vit svg{width:1.5em;height:1.5em;flex:none;filter:drop-shadow(0 0 6px rgba(255,214,110,.75))}' +
     '.door{position:relative}'+'.zy-cap{position:absolute;left:-4px;right:-4px;top:-17px;height:30px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}'+'.zy-cap svg{display:block;width:100%;height:100%}'+'.zy-vog{display:inline-block;width:24px;height:37px;margin:0 12px -8px 0;vertical-align:baseline}'+'.zy-vog .fl{transform-origin:9px 11px;animation:zyF 1.6s ease-in-out infinite}'+'@keyframes zyF{0%,100%{transform:scale(1,1)}30%{transform:scale(.92,1.08) translateX(.3px)}60%{transform:scale(1.05,.95) translateX(-.3px)}}'+'@media (prefers-reduced-motion: reduce){.zy-vog .fl{animation:none}}'+
-    '.zy-lily{position:absolute;pointer-events:none}'+'.zy-br{animation:zyB2 .9s linear;transform-origin:50% 60%}'+'@keyframes zyB2{0%,100%{transform:none}4.2%{transform:translate(1.5px,0.1px) rotate(0.7deg)}8.3%{transform:translate(-1.9px,0.2px) rotate(-0.4deg)}12.5%{transform:translate(1.2px,0.5px) rotate(0.6deg)}16.7%{transform:translate(-1.4px,0.8px) rotate(-0.7deg)}20.8%{transform:translate(2.1px,-0.0px) rotate(0.8deg)}25.0%{transform:translate(-1.3px,0.2px) rotate(-0.9deg)}29.2%{transform:translate(1.7px,0.4px) rotate(0.8deg)}33.3%{transform:translate(-1.1px,0.4px) rotate(-0.7deg)}37.5%{transform:translate(1.3px,-0.6px) rotate(0.9deg)}41.7%{transform:translate(-1.5px,0.3px) rotate(-0.8deg)}45.8%{transform:translate(1.6px,0.5px) rotate(0.5deg)}50.0%{transform:translate(-1.6px,-0.1px) rotate(-0.8deg)}54.2%{transform:translate(1.6px,-0.5px) rotate(0.3deg)}58.3%{transform:translate(-1.0px,0.5px) rotate(-0.5deg)}62.5%{transform:translate(1.2px,-0.2px) rotate(0.5deg)}66.7%{transform:translate(-0.9px,-0.1px) rotate(-0.4deg)}70.8%{transform:translate(0.9px,0.3px) rotate(0.4deg)}75.0%{transform:translate(-1.0px,0.2px) rotate(-0.5deg)}79.2%{transform:translate(0.7px,-0.2px) rotate(0.4deg)}83.3%{transform:translate(-0.7px,0.2px) rotate(-0.2deg)}87.5%{transform:translate(0.5px,-0.1px) rotate(0.2deg)}91.7%{transform:translate(-0.3px,-0.1px) rotate(-0.1deg)}95.8%{transform:translate(0.2px,0.1px) rotate(0.0deg)}}'+'@media (prefers-reduced-motion: reduce){#zy-girl .b{animation:none}}';
+    '.zy-lily{position:absolute;pointer-events:none}'+'.zy-br{animation:zyB2 1.1s linear}'+'@keyframes zyB2{0%,100%{transform:none}5.6%{transform:translateX(0.6px)}11.1%{transform:translateX(-1.3px)}16.7%{transform:translateX(1.8px)}22.2%{transform:translateX(-2.3px)}27.8%{transform:translateX(2.2px)}33.3%{transform:translateX(-2.1px)}38.9%{transform:translateX(2.0px)}44.4%{transform:translateX(-1.8px)}50.0%{transform:translateX(1.7px)}55.6%{transform:translateX(-1.5px)}61.1%{transform:translateX(1.4px)}66.7%{transform:translateX(-1.2px)}72.2%{transform:translateX(1.0px)}77.8%{transform:translateX(-0.8px)}83.3%{transform:translateX(0.6px)}88.9%{transform:translateX(-0.4px)}94.4%{transform:translateX(0.2px)}}'+'@media (prefers-reduced-motion: reduce){#zy-girl .b{animation:none}}';
   document.head.appendChild(css);
 
   function ready(f) { if (document.readyState !== 'loading') f(); else document.addEventListener('DOMContentLoaded', f); }
@@ -1743,9 +1743,17 @@ addEventListener('hashchange', route); route();
       if (wm.complete) prep(); else wm.addEventListener('load', prep);
       var rt2; addEventListener('resize', function () { clearTimeout(rt2); rt2 = setTimeout(prep, 200); });
       function land(x) {
-        for (var d = -5; d <= 5; d++) { var i = x + d; if (i < 0 || i >= W || y0[i] < 0) continue;
-          hh[i] = Math.min(cap[i], hh[i] + 1.9 * Math.exp(-d * d / 8)); }
+        for (var d = -11; d <= 11; d++) { var i = x + d; if (i < 0 || i >= W || y0[i] < 0) continue;
+          hh[i] = Math.min(cap[i], hh[i] + 4.2 * Math.exp(-d * d / 30)); }
       }
+      var rc = null;
+      window.__zyLand = function (px, py) {
+        if (!W || !rc || shaking) return false;
+        var x = Math.round(px - rc.left - PS), y = py - rc.top - PT;
+        if (x < 0 || x >= W || y0[x] < 0 || cap[x] <= 0) return false;
+        if (y >= y0[x] - hh[x] - 1 && y <= y0[x] + 4) { land(x); return true; }
+        return false;
+      };
       function settle() {
         for (var k = 0; k < 2; k++) for (var x = 1; x < W - 1; x++) {
           if (y0[x] < 0) continue;
@@ -1756,32 +1764,27 @@ addEventListener('hashchange', route); route();
       }
       function shake() {
         shaking = 1; wm.classList.add('zy-br'); lc.classList.add('zy-br');
-        setTimeout(function () { wm.classList.remove('zy-br'); lc.classList.remove('zy-br'); shaking = 0; }, 950);
-        for (var x = 0; x < W; x += 2) if (hh[x] > .8) for (var j = 0; j < Math.min(3, hh[x] / 3); j++)
-          parts.push({ x: x, y: y0[x] - Math.random() * hh[x], r: .8 + Math.random() * 1.6, vx: (Math.random() - .5) * 5, vy: -1 - Math.random() * 2.2, o: .95 });
-        for (x = 0; x < W; x++) hh[x] = 0; sinceShake = 0;
+        setTimeout(function () { wm.classList.remove('zy-br'); lc.classList.remove('zy-br'); }, 1150);
+        setTimeout(function () { shaking = 0; sinceShake = 0; }, 1700);
+      }
+      function dropSome() { /* під час тремтіння сніг грудочками сповзає й падає вниз */
+        for (var x = 0; x < W; x += 2) if (hh[x] > .3) { var m = Math.max(.25, hh[x] * .09); hh[x] -= m; if (x + 1 < W) hh[x + 1] = Math.max(0, hh[x + 1] - m);
+          if (Math.random() < .35) parts.push({ x: x + (Math.random() - .5) * 2, y: y0[x] - hh[x], r: .9 + Math.random() * 1.5, vx: (Math.random() - .5) * .5, vy: Math.random() * .4, o: .95 }); }
       }
       function draw() {
         lx.clearRect(-PS, -PT, W + 2 * PS, H + PT + PS);
-        /* шапка снігу */
         var sm = []; for (var x = 0; x < W; x++) { var su = 0, cn = 0;
-          for (var d = -4; d <= 4; d++) { var j = x + d; if (j >= 0 && j < W && y0[j] >= 0 && Math.abs(y0[j] - y0[x]) < 6) { su += hh[j]; cn++; } }
-          sm[x] = cn ? Math.min(su / cn, hh[x] + 2) : 0; }
-        lx.fillStyle = '#f4f8fc'; lx.beginPath(); var open = false;
+          for (var d = -7; d <= 7; d++) { var j = x + d; if (j >= 0 && j < W && y0[j] >= 0 && Math.abs(y0[j] - y0[x]) < 8) { su += hh[j]; cn++; } }
+          sm[x] = cn ? Math.min(su / cn, hh[x] + 1.5) : 0; }
+        lx.fillStyle = '#f4f8fc'; lx.beginPath(); var open = false, px = 0, py = 0;
         for (x = 0; x <= W; x++) {
-          var ok = x < W && y0[x] >= 0 && sm[x] > .35;
-          if (ok && !open) { lx.moveTo(x, y0[x] + 1); open = x; }
-          if (ok) lx.lineTo(x, y0[x] - sm[x]);
-          if (!ok && open !== false) { for (var b = x - 1; b >= open; b--) lx.lineTo(b, y0[b] + 1); lx.closePath(); open = false; }
+          var ok = x < W && y0[x] >= 0 && sm[x] > .5;
+          if (ok && open === false) { lx.moveTo(x, y0[x] + 1); open = x; px = x; py = y0[x] - sm[x]; lx.lineTo(px, py); }
+          else if (ok) { var nx = x, ny = y0[x] - sm[x]; lx.quadraticCurveTo(px, py, (px + nx) / 2, (py + ny) / 2); px = nx; py = ny; }
+          if (!ok && open !== false) { lx.lineTo(px, py); for (var b = x - 1; b >= open; b--) lx.lineTo(b, y0[b] + 1); lx.closePath(); open = false; }
         }
         lx.fill();
-        /* сніжинки, що падають */
-        for (var i = fl.length - 1; i >= 0; i--) { var f = fl[i]; f.y += f.v; f.a += .02; f.x += Math.sin(f.a) * .3;
-          var cx = Math.round(f.x);
-          if (cx >= 0 && cx < W && y0[cx] >= 0 && f.y >= y0[cx] - hh[cx] - 1) { land(cx); fl.splice(i, 1); continue; }
-          if (f.y > H + PS) { fl.splice(i, 1); continue; }
-          lx.fillStyle = 'rgba(255,255,255,' + f.o + ')'; lx.beginPath(); lx.arc(f.x, f.y, f.r, 0, 6.283); lx.fill(); }
-        for (i = parts.length - 1; i >= 0; i--) { var q = parts[i]; q.vy += .13; q.x += q.vx; q.y += q.vy; q.o -= .012;
+        for (var i = parts.length - 1; i >= 0; i--) { var q = parts[i]; q.vy += .16; q.x += q.vx; q.y += q.vy; q.o -= .01;
           if (q.o <= 0 || q.y > H + PS) { parts.splice(i, 1); continue; }
           lx.fillStyle = 'rgba(255,255,255,' + q.o + ')'; lx.beginPath(); lx.arc(q.x, q.y, q.r, 0, 6.283); lx.fill(); }
       }
@@ -1790,11 +1793,11 @@ addEventListener('hashchange', route); route();
         requestAnimationFrame(loop);
         if (document.hidden || now - last2 < 33 || !W) return;
         var dt = last2 ? Math.min(100, now - last2) : 33; last2 = now; sinceShake += dt;
-        if (!shaking) { acc += dt * 7 / 1000;
-          while (acc >= 1) { acc--; fl.push({ x: Math.random() * W, y: -PT + Math.random() * 10, r: 1 + Math.random() * 2, v: .7 + Math.random() * .6, a: Math.random() * 6, o: .45 + Math.random() * .45 }); } }
+        rc = lc.getBoundingClientRect();
+        if (shaking) dropSome();
         settle();
         var full = 0, n = 0; for (var x = 0; x < W; x += 3) if (cap[x] > 5) { n++; full += hh[x] / cap[x]; }
-        if (!shaking && ((n && full / n > .5) || sinceShake > 32000)) shake();
+        if (!shaking && ((n && full / n > .5) || sinceShake > 60000)) shake();
         draw();
       }
       requestAnimationFrame(loop);
@@ -1804,7 +1807,7 @@ addEventListener('hashchange', route); route();
     var cv = document.createElement('canvas'); cv.id = 'zy-snih'; cv.setAttribute('aria-hidden', 'true');
     document.body.appendChild(cv);
     var cx2 = cv.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 2), w, hh, fl = [];
-    var N = mode === 'sviata' ? 70 : 30;
+    var N = mode === 'sviata' ? 110 : 45;
     function size() { w = innerWidth; hh = innerHeight; cv.width = w * dpr; cv.height = hh * dpr; cx2.setTransform(dpr, 0, 0, dpr, 0, 0); }
     size(); addEventListener('resize', size);
     for (var k = 0; k < N; k++) fl.push({ x: Math.random() * w, y: Math.random() * hh, r: 1 + Math.random() * 2.6, v: .3 + Math.random() * .7, a: Math.random() * 6.3, o: .35 + Math.random() * .5 });
@@ -1815,6 +1818,7 @@ addEventListener('hashchange', route); route();
       cx2.clearRect(0, 0, w, hh);
       for (var k = 0; k < fl.length; k++) {
         var f = fl[k]; f.y += f.v; f.a += .01; f.x += Math.sin(f.a) * .35;
+        if (window.__zyLand && window.__zyLand(f.x, f.y)) { f.y = -5; f.x = Math.random() * w; continue; }
         if (f.y > hh + 5) { f.y = -5; f.x = Math.random() * w; }
         cx2.beginPath(); cx2.arc(f.x, f.y, f.r, 0, 6.283); cx2.fillStyle = 'rgba(255,255,255,' + f.o + ')'; cx2.fill();
       }
