@@ -437,6 +437,7 @@ textarea.in{resize:vertical;font:inherit;line-height:1.4}
 #nv-ov{gap:12px}
 .nvseg{grid-template-columns:repeat(3,1fr);margin:0 0 12px;max-width:none}.nvseg button{padding:9px 12px}.nvseg b{font-size:16px}
 .nvseg small.novi{color:#f0c060;font-weight:700}.nv li.nove{border-color:rgba(217,166,64,.6)}.nv li.nove .k::after{content:'нове';display:block;margin-top:6px;font-size:13px;font-weight:700;color:#f0c060;text-transform:uppercase;letter-spacing:.06em}
+.nvmoi{font-size:15px;font-weight:600;flex-wrap:wrap}.nvmoi .btn{margin-left:auto;padding:8px 14px}
 .nvf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.nvf button{padding:7px 13px;border-radius:var(--s-r-pil,99px);border:1px solid var(--ln);background:none;color:var(--mut);font:600 14.5px var(--txt)}.nvf button[aria-pressed=true]{background:var(--card2);color:var(--ink);border-color:var(--d)}
 @media (max-width:600px){.nvseg b{font-size:14px;letter-spacing:.03em}.nvseg button{padding:8px 8px}}
 @media (max-width:900px){.tiles.vyp{grid-template-columns:1fr 1fr}}
@@ -583,6 +584,7 @@ textarea.in{resize:vertical;font:inherit;line-height:1.4}
         <p class="nvc" id="nv-cnt" hidden></p>
         <p class="nvc ye" id="nv-ov" hidden></p>
         <div class="seg nvseg" role="tablist" id="nv-seg" hidden><button type="button" role="tab" data-t="chek" aria-selected="true"><b>Чекає</b><small></small></button><button type="button" role="tab" data-t="zt" aria-selected="false"><b>Затверджено</b><small></small></button><button type="button" role="tab" data-t="pov" aria-selected="false"><b>Повідомлення</b><small></small></button></div>
+        <div class="nvc ok nvmoi" id="nv-moi" hidden></div>
         <div class="nvf" id="nv-f" hidden></div>
         <ul class="nv" id="nv-list"></ul>
         <button class="btn" type="button" id="nv-re" style="width:100%;margin-top:14px">Оновити</button>
@@ -1137,6 +1139,8 @@ window.Tochky = (function () {
 
   const DEMO_IM = ['Олесь', 'Мирося', 'Дана', 'Ярко', 'Соломія', 'Остап', 'Зоряна'];
   const DNV = [   // проба «Що нового»
+    {koly: '09.11.2026 21:05', dija: 'запис', arkush: 'Вмілості', ryadok: 8, khto: 'виховник', shcho: 'Остап · Вузлування · здобуто', zatverdzheno: false,
+     pola: [["Ім'я", 'Остап'], ['Вмілість', 'Вузлування'], ['Статус', 'здобуто'], ['Посвідка', 'ні'], ['Нашивка', 'вже має']]},
     {koly: '09.11.2026 20:30', dija: 'запис', arkush: 'Фінанси', ryadok: 36, khto: 'Ярко', shcho: '09.11.2026 · видаток · папір для плакату · 8,40 €', zatverdzheno: false, foto: 'https://drive.google.com/file/d/demo/view',
      pola: [['Дата', '09.11.2026'], ['Рух', 'видаток'], ['Категорія', 'інше'], ['Опис', 'папір для плакату'], ['Сума, €', '8,40'], ['Як платили', 'готівка'], ['Фото чека', 'є']]},
     {koly: '09.11.2026 20:12', dija: 'запис', arkush: 'Фінанси', ryadok: 35, khto: 'Дана', shcho: '09.11.2026 · надходження · внески · Олесь · 20 € · MobilePay', zatverdzheno: false,
@@ -1436,10 +1440,27 @@ window.Tochky = (function () {
     f.hidden = ark.length < 2;
     f.innerHTML = ark.length < 2 ? '' : ['', ...ark].map(a => `<button type="button" data-a="${esc(a)}" aria-pressed="${a === NVA}">${a ? esc(a) : 'Усі'}</button>`).join('');
     const pok = tut.filter(([x]) => !NVA || x.arkush === NVA);
+    /* 13.12: старі записи, зроблені кодом виховника, чекали «самі себе» (новий приймач затверджує їх одразу) — затвердити всі одним натиском */
+    const moi = NVT === 'chek' ? NV.filter(x => nvVyd(x) === 'chek' && !x.ne && x.khto === KHTO) : [];
+    const mb = $('nv-moi'); mb.hidden = !moi.length; mb.className = 'nvc ok nvmoi';
+    if (moi.length) mb.innerHTML = `<span>${moi.length === 1 ? '1 запис' : moi.length + (moi.length < 5 ? ' записи' : ' записів')} тут зробили ви самі — перевіряти себе не треба.</span><button class="btn ok" type="button" id="nv-moi-b">Затвердити мої (${moi.length})</button>`;
     l.innerHTML = pok.map(([x, i]) => { const h = punkt(x, i); return NVT === 'pov' && nvNove(x) ? h.replace('<li class="', '<li class="nove ') : h; }).join('') || `<li><span class="row"><span class="s">${NVT === 'chek' ? '✓ Нічого не чекає.' : NVT === 'zt' ? 'Ще нічого не затверджено.' : 'Повідомлень немає.'}</span></span></li>`;
   }
   function nvLich() { nvChysla(); }   // затвердили — запис лишається на місці (можна одразу зняти), лічильники оновлюються
   $('nv-seg').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; if (NVT === 'pov' && b.dataset.t !== 'pov') NVB = null; NVT = b.dataset.t; NVA = ''; NVZ.clear(); nvMalyuvaty(); });
+  $('nv-moi').addEventListener('click', async e => {
+    const b = e.target.closest('#nv-moi-b'); if (!b) return;
+    const moi = NV.filter(x => nvVyd(x) === 'chek' && !x.ne && x.khto === KHTO); b.disabled = true; let ok = 0;
+    for (const x of moi) {
+      b.textContent = 'Затверджую… ' + (ok + 1) + ' з ' + moi.length;
+      try {
+        const v = await zapyt(x.arkush === 'Фінанси' ? {kod, dija: 'zatverdyty', arkush: x.arkush, ryadok: x.ryadok, znach: 'так'} : {kod, dija: 'zatverdyty', arkush: x.arkush, ryadok: x.ryadok, tak: true});
+        if (v && v.ok) { x.zatverdzheno = true; ok++; }
+      } catch (er) {}
+    }
+    lichylnyk(); nvMalyuvaty();
+    if (ok < moi.length) { const m = $('nv-moi'); m.hidden = false; m.className = 'nvc ye nvmoi'; m.textContent = `Затверджено ${ok} з ${moi.length}. Решта — не вдалося: натисніть «Оновити» й спробуйте ще раз.`; }
+  });
   $('nv-f').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b) return; NVA = b.dataset.a; nvMalyuvaty(); });
   function lichylnyk() {
     const n = NV.filter(x => x.pola && !x.zatverdzheno).length, c = $('nv-cnt');
