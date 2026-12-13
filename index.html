@@ -1681,7 +1681,7 @@ addEventListener('hashchange', route); route();
     '.zy-vit{display:inline-flex;align-items:center;gap:10px;margin-top:14px;font:600 clamp(1.15rem,2.6vw,1.5rem) var(--disp);letter-spacing:.06em;color:#ffe08a}' +
     '.zy-vit svg{width:1.5em;height:1.5em;flex:none;filter:drop-shadow(0 0 6px rgba(255,214,110,.75))}' +
     '.door{position:relative}'+'.zy-cap{position:absolute;left:-4px;right:-4px;top:-17px;height:30px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}'+'.zy-cap svg{display:block;width:100%;height:100%}'+'.zy-vog{display:inline-block;width:24px;height:37px;margin:0 12px -8px 0;vertical-align:baseline}'+'.zy-vog .fl{transform-origin:9px 11px;animation:zyF 1.6s ease-in-out infinite}'+'@keyframes zyF{0%,100%{transform:scale(1,1)}30%{transform:scale(.92,1.08) translateX(.3px)}60%{transform:scale(1.05,.95) translateX(-.3px)}}'+'@media (prefers-reduced-motion: reduce){.zy-vog .fl{animation:none}}'+
-    '@media (prefers-reduced-motion: reduce){#zy-girl .b{animation:none}}';
+    '.zy-lily{position:absolute;pointer-events:none}'+'.zy-tr{animation:zyT .9s ease-in-out;transform-origin:50% 90%}'+'@keyframes zyT{0%,100%{transform:rotate(0)}15%{transform:rotate(-3deg)}35%{transform:rotate(2.6deg)}55%{transform:rotate(-1.8deg)}75%{transform:rotate(1deg)}}'+'@media (prefers-reduced-motion: reduce){#zy-girl .b{animation:none}}';
   document.head.appendChild(css);
 
   function ready(f) { if (document.readyState !== 'loading') f(); else document.addEventListener('DOMContentLoaded', f); }
@@ -1715,6 +1715,58 @@ addEventListener('hashchange', route); route();
     document.querySelectorAll('#v-home .door').forEach(function (d) {
       var c = document.createElement('div'); c.className = 'zy-cap'; c.setAttribute('aria-hidden', 'true'); c.innerHTML = cap; d.appendChild(c);
     });
+    /* сніг на лілеї: насипається, лілея струшує, знову насипається — усю зиму */
+    (function () {
+      var wm = document.querySelector('#v-home .hero .wm'); if (!wm) return;
+      var hero = wm.parentNode, lc = document.createElement('canvas'), lx = lc.getContext('2d');
+      lc.className = 'zy-lily'; lc.setAttribute('aria-hidden', 'true'); hero.appendChild(lc);
+      var pts = [], parts = [], t = 0, hold = 0, W = 0, H = 0, ldpr = Math.min(window.devicePixelRatio || 1, 2), shakeT = -1;
+      function prep() {
+        W = wm.offsetWidth; H = wm.offsetHeight; if (!W || !H) return;
+        lc.style.left = (wm.offsetLeft - 20) + 'px'; lc.style.top = (wm.offsetTop - 20) + 'px';
+        lc.style.width = (W + 40) + 'px'; lc.style.height = (H + 40) + 'px';
+        lc.width = (W + 40) * ldpr; lc.height = (H + 40) * ldpr; lx.setTransform(ldpr, 0, 0, ldpr, 20, 20);
+        var o = document.createElement('canvas'); o.width = W; o.height = H; var ox = o.getContext('2d');
+        ox.drawImage(wm, 0, 0, W, H); var a;
+        try { a = ox.getImageData(0, 0, W, H).data; } catch (e) { return; }
+        pts = [];
+        var st = W > 250 ? 3 : 2;
+        for (var x = 1; x < W - 1; x += st) for (var y = 4; y < H; y++) {
+          if (a[(y * W + x) * 4 + 3] > 90 && a[((y - 4) * W + x) * 4 + 3] < 30) {
+            var fl = (a[(y * W + x - 1) * 4 + 3] > 90 && a[((y - 4) * W + x - 1) * 4 + 3] < 30) ? 1 : .6;
+            pts.push({ x: x, y: y, k: (.55 + Math.random() * .6) * fl }); y += 6;
+          }
+        }
+      }
+      if (wm.complete) prep(); else wm.addEventListener('load', prep);
+      var rt2; addEventListener('resize', function () { clearTimeout(rt2); rt2 = setTimeout(prep, 200); });
+      var GROW = 16000, last2 = 0;
+      function shake() {
+        shakeT = 0; wm.classList.add('zy-tr'); lc.classList.add('zy-tr');
+        setTimeout(function () { wm.classList.remove('zy-tr'); lc.classList.remove('zy-tr'); }, 1000);
+        for (var i = 0; i < pts.length; i += 2) { var p = pts[i], r = t * p.k * 4;
+          if (r > .6) parts.push({ x: p.x, y: p.y - r * .5, r: Math.min(r, 3), vx: (Math.random() - .5) * 1.6, vy: -Math.random() * 1.2, o: .9 }); }
+        t = 0; hold = 0;
+      }
+      function draw(dt) {
+        lx.clearRect(-20, -20, W + 40, H + 40);
+        lx.fillStyle = 'rgba(244,248,252,.88)';
+        for (var i = 0; i < pts.length; i++) { var p = pts[i], r = t * p.k * 4; if (r < .4) continue;
+          lx.beginPath(); lx.ellipse(p.x, p.y - r * .45, r * 1.25, r * .8, 0, 0, 6.283); lx.fill(); }
+        for (i = parts.length - 1; i >= 0; i--) { var q = parts[i]; q.vy += .09; q.x += q.vx; q.y += q.vy; q.o -= .008;
+          if (q.o <= 0 || q.y > H + 20) { parts.splice(i, 1); continue; }
+          lx.fillStyle = 'rgba(255,255,255,' + q.o + ')'; lx.beginPath(); lx.arc(q.x, q.y, q.r, 0, 6.283); lx.fill(); }
+      }
+      if (still) { t = .7; setTimeout(function () { prep(); draw(); }, 300); return; }
+      function loop(now) {
+        requestAnimationFrame(loop);
+        if (document.hidden || now - last2 < 33) return;
+        var dt = last2 ? now - last2 : 33; last2 = now;
+        if (t < 1) t = Math.min(1, t + dt / GROW); else { hold += dt; if (hold > 2500) shake(); }
+        draw(dt);
+      }
+      requestAnimationFrame(loop);
+    })();
     /* сніг */
     if (still) return;
     var cv = document.createElement('canvas'); cv.id = 'zy-snih'; cv.setAttribute('aria-hidden', 'true');
