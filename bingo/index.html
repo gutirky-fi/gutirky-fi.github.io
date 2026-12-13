@@ -1759,7 +1759,7 @@ window.GUTIRKA = {
   };
 
   let Peer = null, peer = null, code = '', key = '', stopped = true, status = 'idle', statusMsg = '';
-  let ctrl = null, pending = null, retryT = 0, attempts = 0, seq = 0, wl = null, hbT = 0, slideT = 0, qrKey = '';
+  let closeT = 0, ctrl = null, pending = null, retryT = 0, attempts = 0, seq = 0, wl = null, hbT = 0, slideT = 0, qrKey = '';
   const tokens = new Set(), unapproved = [];
 
   /* ---------- допоміжне ---------- */
@@ -2043,6 +2043,8 @@ window.GUTIRKA = {
     ctrl = rec;
     send(rec, { t: 'welcome', token, g: { id: 'library', title: 'Бібліотека гутірок' } });
     setStatus('connected'); pushState(rec); wakeLock();
+    /* телефон підключився — віконце з QR саме ховається за 2 с (власник 13.12), щоб не тиснути ✕ */
+    clearTimeout(closeT); closeT = setTimeout(() => { if (ctrl === rec && dlg.classList.contains('on') && !dlg.classList.contains('more')) closeDlg(); }, 2000);
     if (!hbT) hbT = setInterval(heartbeat, 5000);
   }
   function gone(rec) {
