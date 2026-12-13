@@ -98,6 +98,8 @@ svg[data-a] .mk text{fill-opacity:1}svg[data-a] text{fill-opacity:.2}svg[data-a]
 .in h2{font:900 2rem 'Playfair Display',Georgia,serif;margin:22px 0 12px}
 .in button{background:var(--card);border:1px solid var(--ln);border-radius:var(--s-r,12px);padding:10px 16px;margin:0 8px 8px 0;text-align:left}
 .in .sc{color:var(--gd);font-weight:600;margin:14px 0 6px}
+.in button.gra{display:inline-flex;flex-direction:column;gap:2px;border-color:var(--gd)}.in button.gra small{color:var(--mut,#a0a8b2);font-size:14px;font-weight:400}
+#gra-ov{position:fixed;inset:0;z-index:60;background:#111;display:flex;flex-direction:column}#gra-ov[hidden]{display:none}#gra-ov iframe{flex:1;width:100%;border:0;background:#111}#gra-ov .gx{align-self:flex-start;margin:8px;padding:10px 16px;border:1px solid var(--ln);border-radius:var(--s-r,12px);background:var(--card);color:#e6edf3;font:600 16px/1 inherit;cursor:pointer}
 @media(max-aspect-ratio:1/1){#pan{top:auto;left:0;width:auto;height:48%;padding:14px 18px 84px;background:linear-gradient(0deg,rgba(7,13,20,.95) 72%,transparent);justify-content:flex-end}.pic svg{height:18vh}.pic img{max-height:22vh}#pan h2{font-size:1.7rem}#pan p,#pan li{font-size:1.05rem}}
 @media(prefers-reduced-motion:reduce){.rg,#pan>*,#pan li{animation:none}.ov,#pan{transition:none}}
 
@@ -936,7 +938,11 @@ const adv=d=>{if(window.SKOB&&SKOB.active()){SKOB.key({key:d>0?"ArrowRight":"Arr
 const go=(i,full)=>{idx=Math.max(0,Math.min(S.length-1,i));askSeen=-1;rev=full?9999:0;pk=-1;ptk=null;qd=false;$("#hs").classList.remove("on");render()};
 function ans(i){const s=S[idx],ok=i===s.a;sv.querySelectorAll(".rg").forEach(x=>x.classList.remove("ok","bad"));sv.querySelector(`.rg[data-i="${i}"]`).classList.add(ok?"ok":"bad");
 qd=ok;$("#qa").innerHTML=ok?`<p>✔ Правильно: ${R[i].n}!${s.why?" "+s.why:""}</p><div class="pic">${im(i,0,P[i][0],R[i].col)}</div>`:`<p>✖ Це ${R[i].n}. Спробуйте ще!</p>`}
-$("#toc").innerHTML=[["Початок",0],["Вступ",sec.i],["Технологія",sec.t],...(SH_?[]:[["Історія",sec.h]])].map(a=>`<button data-j="${a[1]}">${a[0]}</button>`).join("")+`<p class="sc">Регіони</p>`+R.map((r,i)=>`<button data-j="${st[i]}" style="--rc:${r.col}">${r.n}</button>`).join("")+`<p class="sc">Далі</p><button data-j="${sec.q}">Вікторина</button><button data-j="${sec.e}">Фінал</button>`;
+/* ігри, зроблені саме до цієї гутірки: показуються в «Змісті» і в «Меню гутірки» на пульті (id b-…). Нова гра до гутірки — додати сюди */
+const GRY=[["skob","Потужний СКОБ!","фото кераміки — звідки виріб і що це"],["bingo","Пластове бінго","слова з гутірки, картки на телефонах"]];
+const BINGO_URL=(location.protocol.startsWith("http")?"/":"https://gutirky-fi.github.io/")+"bingo/?gra=keramika";
+const openBingo=()=>{let o=document.getElementById("gra-ov");if(!o){o=document.createElement("div");o.id="gra-ov";o.innerHTML=`<button type="button" class="gx" aria-label="Закрити гру">✕ Назад до гутірки</button><iframe title="Пластове бінго" allow="fullscreen"></iframe>`;document.body.appendChild(o);o.querySelector(".gx").onclick=()=>{o.hidden=true;o.querySelector("iframe").src="about:blank"}}o.querySelector("iframe").src=BINGO_URL;o.hidden=false};
+$("#toc").innerHTML=[["Початок",0],["Вступ",sec.i],["Технологія",sec.t],...(SH_?[]:[["Історія",sec.h]])].map(a=>`<button data-j="${a[1]}">${a[0]}</button>`).join("")+`<p class="sc">Регіони</p>`+R.map((r,i)=>`<button data-j="${st[i]}" style="--rc:${r.col}">${r.n}</button>`).join("")+`<p class="sc">Далі</p><button data-j="${sec.q}">Вікторина</button><button data-j="${sec.e}">Фінал</button>`+`<p class="sc">Ігри до гутірки</p>`+GRY.map(g=>`<button class="gra" id="b-${g[0]}" data-gra="${g[0]}">${g[1]}<small>${g[2]}</small></button>`).join("");
 let galT=0;const galAuto=()=>{clearInterval(galT);document.querySelectorAll("#pan .car").forEach(f=>{if(f.dataset.c===undefined)carLay(f,0)});galT=setInterval(()=>{if(lbI>=0||paused)return;document.querySelectorAll("#pan .car").forEach(f=>{const n=f.querySelectorAll(".ci").length;if(n>1)carLay(f,(+f.dataset.c+1)%n)})},6000)};
 let paused=false;const LBMS=7000,slideEvt=()=>document.dispatchEvent(new CustomEvent("gutirka:slide"));let lbI=-1,lbT=0;
 const lbL=()=>[...document.querySelectorAll("#pan .car .ci")];
@@ -1039,6 +1045,7 @@ const ci=T(".car .ci");if(ci){lbShow(+ci.dataset.j);e.stopPropagation();return}
 if(T("#menu")){$("#hs").classList.add("on");return}if(T(".hx")){$("#hs").classList.remove("on");return}
 const j=T("[data-j]");if(j)return go(+j.dataset.j);
 if(T("[data-skob]")){startSkob();return}
+const gr=T("[data-gra]");if(gr){const hs=document.getElementById("hs");if(hs)hs.classList.remove("on");if(gr.dataset.gra==="skob")startSkob();else openBingo();return}
 const mk=T(".mk");if(mk&&S[idx].t!=="q"){pickPt(mk.dataset.pt);return}
 const b=T("[data-n]");if(b)return adv(+b.dataset.n);
 const rg=T(".rg");if(rg)pickRg(+rg.dataset.i)});
@@ -2506,7 +2513,7 @@ next:()=>{lbOut();adv(1)},prev:()=>{lbOut();adv(-1)},jump:i=>{if(i>=0&&i<S.lengt
   }
   /* «Меню гутірки» на телефоні: ті самі пункти, що в куті презентації (СКОБ, інструменти виховника),
      і кнопки відкритого інструмента — щоб керувати ним з телефона (на проєкторі мишки немає) */
-  const MENU = [['skob', '#b-skob', 'Потужний СКОБ!'], ['hto', '#cm-hto', 'Жеребкування'], ['opyt', '#cm-opyt', 'Швидке опитування']];
+  const MENU = [['skob', '#b-skob', 'Потужний СКОБ!'], ['bingo', '#b-bingo', 'Пластове бінго'], ['hto', '#cm-hto', 'Жеребкування'], ['opyt', '#cm-opyt', 'Швидке опитування']];
   let toolEls = [], toolSig = '', toolObs = null, toolDoc = null, toolT = 0;
   const vydno = el => { try { const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; const cs = el.ownerDocument.defaultView.getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity > 0.05 && !el.closest('[hidden],[aria-hidden="true"]'); } catch (e) { return false; } };
   function toolFrame() { const o = document.getElementById('tov'); if (!o || o.hidden) return null; return [...o.querySelectorAll('iframe')].find(f => !f.hidden) || null; }
