@@ -1744,7 +1744,7 @@ addEventListener('hashchange', route); route();
       var rt2; addEventListener('resize', function () { clearTimeout(rt2); rt2 = setTimeout(prep, 200); });
       function land(x) {
         for (var d = -11; d <= 11; d++) { var i = x + d; if (i < 0 || i >= W || y0[i] < 0) continue;
-          hh[i] = Math.min(cap[i], hh[i] + 4.2 * Math.exp(-d * d / 30)); }
+          hh[i] = Math.min(cap[i], hh[i] + 1.3 * Math.exp(-d * d / 26)); }
       }
       var rc = null;
       window.__zyLand = function (px, py) {
@@ -1795,9 +1795,10 @@ addEventListener('hashchange', route); route();
         var dt = last2 ? Math.min(100, now - last2) : 33; last2 = now; sinceShake += dt;
         rc = lc.getBoundingClientRect();
         if (shaking) dropSome();
+        else for (var x2 = 0; x2 < W; x2++) if (cap[x2] > 0) hh[x2] = Math.min(cap[x2], hh[x2] + cap[x2] * dt / 60000); /* дрібний сніг — наростає плавно */
         settle();
         var full = 0, n = 0; for (var x = 0; x < W; x += 3) if (cap[x] > 5) { n++; full += hh[x] / cap[x]; }
-        if (!shaking && ((n && full / n > .5) || sinceShake > 60000)) shake();
+        if (!shaking && ((n && full / n > .8) || sinceShake > 70000)) shake();
         draw();
       }
       requestAnimationFrame(loop);
