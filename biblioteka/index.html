@@ -887,7 +887,7 @@ sec.i=S.length;(SH_?[INTRO[0]]:INTRO).forEach(x=>S.push({t:"card",x}));
 if(!SH_)S.push(ASK("Яку українську кераміку ви знаєте? З якого вона краю?"));
 sec.t=S.length;(SH_?TECH.slice(0,2):TECH).forEach(e=>S.push({t:"tech",e}));S.push({t:"card",x:BRIDGE});
 sec.h=S.length;if(!SH_){TL.forEach((e,j)=>S.push({t:"hist",e,j,g:HG[j],hl:j===4?["Опішня","Косів","Бубнівка"]:null}));S.push(ASK("Що з історії вас здивувало найбільше?"))}
-if(SH_){S.push(ASK("Яку українську кераміку ви знаєте? З якого вона краю?"));S.push({t:"overview"})}
+if(SH_){S.push(ASK("Яку українську кераміку ви знаєте? З якого вона краю?"))}   /* окремий слайд «Карта України» прибрано (13.12): запитання, зменшившись, і так показує карту */
 R.forEach((r,i)=>{st[i]=S.length;S.push({t:"ri",i});if(!SH_){S.push({t:"rf",i});P[i].slice(0,3).forEach((p,j)=>S.push({t:"rp",i,j}));S.push({t:"home",i});if(i===4)S.push(ASK("Яка кераміка вам ближча: яскрава, строга чи давня? Чому?"))}});
 if(!SH_)S.push({t:"card",x:CMP});
 sec.q=S.length;QZ.forEach((q,k)=>S.push({t:"q",a:q[0],q:q[1],why:q[2],k}));
