@@ -3143,13 +3143,9 @@ const SKILL_LEVEL_IMG = {"30-littya-plastu-v-polshhi":"2026/03/30-littya-plastu-
   const q = new URLSearchParams(location.search);
   const qc = digits(q.get('c')), qk = (q.get('k') || '').replace(/[^a-z0-9]/gi, '').slice(0, 20);
   const h0 = (location.hash || '').slice(1);
-  // відновлена вкладка / «назад» з відкритою гутіркою → на головну (26.10); а «Оновити» — лишитися на тому самому слайді (власник 13.12)
+  // відновлена вкладка / «назад» з відкритою гутіркою → на головну (26.10); а «Оновити» — гутірка лишається відкритою й починається з першого слайда (власник 13.12)
   let navType = ''; try { navType = (performance.getEntriesByType('navigation')[0] || {}).type || ''; } catch (e) { /* ok */ }
   if ((h0 === 'povna' || h0 === 'vyshkil') && window.GUTIRKA_HOME && window.top === window && navType === 'back_forward') { location.replace(window.GUTIRKA_HOME.href); return; }
-  /* «Оновити» посеред гутірки — повернутися на той самий слайд */
-  const SL = 'gutirky:sl:';
-  if (navType === 'reload' && (h0 === 'povna' || h0 === 'vyshkil')) { let n = -1; try { n = +sessionStorage.getItem(SL + h0); } catch (e) { /* ok */ } if (n > 0) setTimeout(() => { try { window.GUTIRKA && window.GUTIRKA.jump(n); } catch (e) { /* ok */ } }, 50); }
-  document.addEventListener('gutirka:slide', () => { try { const h = (location.hash || '').slice(1), g = window.GUTIRKA; if (g && (h === 'povna' || h === 'vyshkil')) sessionStorage.setItem(SL + h, String(g.state().index)); } catch (e) { /* ok */ } });
   if (qc.length === 6) {
     ses = { code: qc, key: qk, token: ses.code === qc ? (ses.token || '') : '' }; store.set(PKEY, ses);
     try { history.replaceState(null, '', location.pathname + '#pult'); } catch (e) { /* ok */ }
