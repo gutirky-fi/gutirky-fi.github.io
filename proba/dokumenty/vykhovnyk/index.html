@@ -435,6 +435,9 @@ textarea.in{resize:vertical;font:inherit;line-height:1.4}
 .done .dali{max-width:520px;margin:6px auto 0;text-align:left}.done .dali h3{margin:0 0 6px;font:600 16px var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--body)}
 .done .dali ul{display:block;margin:0;padding-left:20px;color:var(--body);list-style:disc}.done .dali li::before{content:none}
 #nv-ov{gap:12px}
+.nvseg{grid-template-columns:repeat(3,1fr);margin:0 0 12px;max-width:none}.nvseg button{padding:9px 12px}.nvseg b{font-size:16px}
+.nvf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.nvf button{padding:7px 13px;border-radius:var(--s-r-pil,99px);border:1px solid var(--ln);background:none;color:var(--mut);font:600 14.5px var(--txt)}.nvf button[aria-pressed=true]{background:var(--card2);color:var(--ink);border-color:var(--d)}
+@media (max-width:600px){.nvseg b{font-size:14px;letter-spacing:.03em}.nvseg button{padding:8px 8px}}
 @media (max-width:900px){.tiles.vyp{grid-template-columns:1fr 1fr}}
 @media (max-width:600px){.hrg{grid-template-columns:1fr 1fr}.hrg .rz{grid-column:1/-1}}
 @media (max-width:900px){.ps{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}}
@@ -575,9 +578,11 @@ textarea.in{resize:vertical;font:inherit;line-height:1.4}
       <div class="card">
         <div class="fhead"><h2>Що вже записали діловоди</h2><button class="leave" type="button" id="nv-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Назад</button></div>
         <div class="vkh"><b>Що це.</b> Юнаки-діловоди записують самі, з телефона. Тут видно все, що вони вже записали; ваша справа — переглянути й <b>затвердити</b>.</div>
-        <p class="note" style="margin-bottom:14px">Кожен запис з сайту — один раз, найновіший угорі. Натисніть на запис, щоб побачити його повністю й затвердити.</p>
+        <p class="note" style="margin-bottom:14px">Кожен запис з сайту — один раз, найновіший угорі. Натисніть на запис, щоб побачити його повністю й затвердити. Затверджене переходить у вкладку «Затверджено» — там його можна й зняти.</p>
         <p class="nvc" id="nv-cnt" hidden></p>
         <p class="nvc ye" id="nv-ov" hidden></p>
+        <div class="seg nvseg" role="tablist" id="nv-seg" hidden><button type="button" role="tab" data-t="chek" aria-selected="true"><b>Чекає</b><small></small></button><button type="button" role="tab" data-t="zt" aria-selected="false"><b>Затверджено</b><small></small></button><button type="button" role="tab" data-t="pov" aria-selected="false"><b>Повідомлення</b><small></small></button></div>
+        <div class="nvf" id="nv-f" hidden></div>
         <ul class="nv" id="nv-list"></ul>
         <button class="btn" type="button" id="nv-re" style="width:100%;margin-top:14px">Оновити</button>
       </div>
@@ -1396,7 +1401,27 @@ window.Tochky = (function () {
   // ---- що нового (журнал «Зміни» з книги) ----
   const DIJA = {'запис': '', 'оновлення': 'on', 'виправлення': 'vy', 'скасування': 'sk', 'блокування': 'bl', 'затвердження': 'zt', 'зняття затвердження': 'zt', 'немає': 'sk', 'звірка': 'zt'};
   const ZN = {'+': 'був', '−': 'не був', 'в': 'поважна'};
-  let NV = [];
+  let NV = [], NVT = 'chek', NVA = '', NVZ = new Set();   // вкладка, розділ (аркуш), щойно змінені (лишаються видимими до зміни вкладки)
+  /* 13.12 (власник): список став задовгим → три вкладки: «Чекає» (є що затвердити або позначене «немає»), «Затверджено» (тут же «Зняти затвердження»),
+     «Повідомлення» (без полів: оновлення книги, блокування, скасовані тощо) + кнопки розділів у межах вкладки. */
+  const nvVyd = x => !x.pola || x.porozhnio ? 'pov' : x.zatverdzheno ? 'zt' : 'chek';
+  function nvMalyuvaty() {
+    const l = $('nv-list'), seg = $('nv-seg'), f = $('nv-f');
+    if (!NV.length) { seg.hidden = f.hidden = true; l.innerHTML = '<li><span class="row"><span class="s">З сайту ще нічого не надсилали.</span></span></li>'; return; }
+    seg.hidden = false;
+    const n = {chek: 0, zt: 0, pov: 0}; NV.forEach(x => { n[nvVyd(x)]++; });
+    seg.querySelectorAll('button').forEach(b => { b.setAttribute('aria-selected', String(b.dataset.t === NVT)); b.querySelector('small').textContent = n[b.dataset.t]; });
+    const tut = NV.map((x, i) => [x, i]).filter(([x, i]) => nvVyd(x) === NVT || NVZ.has(i));
+    const ark = [...new Set(tut.map(([x]) => x.arkush).filter(a => a && a !== '—'))];
+    if (NVA && !ark.includes(NVA)) NVA = '';
+    f.hidden = ark.length < 2;
+    f.innerHTML = ark.length < 2 ? '' : ['', ...ark].map(a => `<button type="button" data-a="${esc(a)}" aria-pressed="${a === NVA}">${a ? esc(a) : 'Усі'}</button>`).join('');
+    const pok = tut.filter(([x]) => !NVA || x.arkush === NVA);
+    l.innerHTML = pok.map(([x, i]) => punkt(x, i)).join('') || `<li><span class="row"><span class="s">${NVT === 'chek' ? '✓ Нічого не чекає.' : NVT === 'zt' ? 'Ще нічого не затверджено.' : 'Повідомлень немає.'}</span></span></li>`;
+  }
+  function nvLich() { const n = {chek: 0, zt: 0, pov: 0}; NV.forEach(x => { n[nvVyd(x)]++; }); $('nv-seg').querySelectorAll('button').forEach(b => { b.querySelector('small').textContent = n[b.dataset.t]; }); }   // затвердили — запис лишається на місці (можна одразу зняти), лічильники оновлюються
+  $('nv-seg').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; NVT = b.dataset.t; NVA = ''; NVZ.clear(); nvMalyuvaty(); });
+  $('nv-f').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b) return; NVA = b.dataset.a; nvMalyuvaty(); });
   function lichylnyk() {
     const n = NV.filter(x => x.pola && !x.zatverdzheno).length, c = $('nv-cnt');
     c.className = 'nvc ' + (n ? 'ye' : 'ok');
@@ -1438,8 +1463,7 @@ window.Tochky = (function () {
     try {
       const v = await zapyt({kod, dija: 'novi'});
       if (!v.ok) throw new Error(v.pomylka);
-      NV = v.novi || [];
-      l.innerHTML = NV.map((x, i) => punkt(x, i)).join('') || '<li><span class="row"><span class="s">З сайту ще нічого не надсилали.</span></span></li>';
+      NV = v.novi || []; NVZ.clear(); nvMalyuvaty();
       $('nv-cnt').hidden = false; lichylnyk();
       const ov = $('nv-ov'); ov.hidden = !v.vidkryto;
       if (v.vidkryto) ov.innerHTML = `<b>${v.vidkryto}</b> ${v.vidkryto === 1 ? 'особливий випадок чекає' : 'особливі випадки чекають'} рішення <button class="btn" type="button" id="nv-ovb" style="margin-left:auto;padding:8px 14px">Подивитись</button>`;
@@ -1455,7 +1479,7 @@ window.Tochky = (function () {
         const v = await zapyt({kod, dija: 'zatverdyty', arkush: 'Фінанси', ryadok: x.ryadok, znach});
         if (!v.ok) throw new Error(v.pomylka);
         x.zatverdzheno = znach === 'так'; x.ne = znach === 'ні';
-        fk.closest('li').outerHTML = punkt(x, i, true); lichylnyk();
+        NVZ.add(i); fk.closest('li').outerHTML = punkt(x, i, true); lichylnyk(); nvLich();
       } catch (er) { fk.textContent = ludsky(er); fk.parentNode.querySelectorAll('button').forEach(q => { q.disabled = false; }); }
       return;
     }   // грошовий запис — у «Перевірку каси» (✓ є в банку / ✗ немає), а не загальне «Затвердити»
@@ -1467,7 +1491,7 @@ window.Tochky = (function () {
         const v = await zapyt({kod, dija: 'zatverdyty', arkush: x.arkush, ryadok: x.ryadok, tak});
         if (!v.ok) throw new Error(v.pomylka);
         x.zatverdzheno = tak;
-        z.closest('li').outerHTML = punkt(x, i, true); lichylnyk();
+        NVZ.add(i); z.closest('li').outerHTML = punkt(x, i, true); lichylnyk(); nvLich();
       } catch (er) { z.disabled = false; z.textContent = ludsky(er); }
       return;
     }
