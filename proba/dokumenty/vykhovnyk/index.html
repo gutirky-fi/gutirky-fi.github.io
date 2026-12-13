@@ -1241,6 +1241,7 @@ window.Tochky = (function () {
       if (t.dija === 'povernuty') { const b = DH.borhy[t.imya] || 0, x = parseFloat(String(t.suma).replace(',', '.')); if (!(b > 0)) return {ok: false, pomylka: 'Гурток нічого не винен: ' + t.imya}; if (DH.bezCheka[t.imya]) return {ok: false, pomylka: 'Без чека не повертаємо.'}; if (!(x > 0)) return {ok: false, pomylka: 'Скільки віддали — число.'}; if (t.yak === 'готівка' && x > DH.gotivka) return {ok: false, pomylka: 'За книгою готівкою лише ' + DH.gotivka + ' €.'}; DH[t.yak === 'готівка' ? 'gotivka' : 'rakhunok'] -= x; DH.borhy[t.imya] = t.zaokr ? 0 : Math.round((b - x) * 100) / 100; if (!DH.borhy[t.imya]) delete DH.borhy[t.imya]; return {ok: true, zalyshok: DH.borhy[t.imya] || 0}; }
       if (t.dija === 'nakhunok') { const x = parseFloat(String(t.suma).replace(',', '.')); if (!(x > 0)) return {ok: false, pomylka: 'Сума — додатне число.'}; if (x > DH.gotivka) return {ok: false, pomylka: 'За книгою готівкою лише ' + DH.gotivka + ' € — більше на рахунок не здати.'}; DH.gotivka -= x; DH.rakhunok += x; return {ok: true, hroshi: dHroshi()}; }
       if (t.dija === 'zatverdyty') { const x = DNV.find(y => y.arkush === t.arkush && y.ryadok === t.ryadok); if (x) x.zatverdzheno = t.tak !== false; return {ok: true, zatverdzheno: t.tak !== false}; }
+      if (t.dija === 'bachyv') return {ok: true, bachyv: t.chas};
       if (t.dija === 'novi') return {ok: true, novi: JSON.parse(JSON.stringify(DNV)), chekaiut: DNV.filter(x => x.pola && !x.zatverdzheno).length, vidkryto: DVY.filter(x => x['Статус'] !== 'вирішено').length};
       return {ok: true};
     }
@@ -1409,7 +1410,8 @@ window.Tochky = (function () {
      «Переглянуто» = відкрили вкладку «Повідомлення»; пам'ятаємо час найновішого побаченого (localStorage, лише на цьому пристрої). */
   const NVK = 'vykh.nv.pov.bachyv';
   const nvChas = x => { const m = String(x.koly || '').match(/(\d\d)\.(\d\d)\.(\d{4})\s*(\d\d)?:?(\d\d)?/); return m ? m[3] + m[2] + m[1] + (m[4] || '00') + (m[5] || '00') : ''; };
-  const nvBachyv = () => { try { return localStorage.getItem(NVK) || ''; } catch (e) { return ''; } };
+  let NVS = '';   // «переглянуто» з книги (новий приймач, 13.12) — спільне для всіх пристроїв; старий приймач — лише цей пристрій
+  const nvBachyv = () => { let l = ''; try { l = localStorage.getItem(NVK) || ''; } catch (e) {} return NVS > l ? NVS : l; };
   let NVB = null;   // межа «нового» на час відкритої вкладки (щоб позначки «нове» не зникали, поки дивитесь)
   const nvNove = x => nvVyd(x) === 'pov' && nvChas(x) > (NVB != null ? NVB : nvBachyv());
   function nvChysla() {
@@ -1425,7 +1427,7 @@ window.Tochky = (function () {
     seg.querySelectorAll('button').forEach(b => { b.setAttribute('aria-selected', String(b.dataset.t === NVT)); });
     if (NVT === 'pov' && NVB == null) {   // відкрили «Повідомлення»: що новіше за попередній перегляд — «нове»; запам'ятати найновіше як переглянуте
       NVB = nvBachyv(); const mx = NV.filter(x => nvVyd(x) === 'pov').map(nvChas).sort().pop() || '';
-      if (mx > NVB) { try { localStorage.setItem(NVK, mx); } catch (e) {} }
+      if (mx > NVB) { try { localStorage.setItem(NVK, mx); } catch (e) {} NVS = mx > NVS ? mx : NVS; zapyt({kod, dija: 'bachyv', chas: mx}).catch(() => {}); }
     }
     nvChysla();
     const tut = NV.map((x, i) => [x, i]).filter(([x, i]) => nvVyd(x) === NVT || NVZ.has(i));
@@ -1480,7 +1482,7 @@ window.Tochky = (function () {
     try {
       const v = await zapyt({kod, dija: 'novi'});
       if (!v.ok) throw new Error(v.pomylka);
-      NV = v.novi || []; NVZ.clear(); NVB = null; nvMalyuvaty();
+      NV = v.novi || []; NVS = v.bachyv || ''; NVZ.clear(); NVB = null; nvMalyuvaty();
       $('nv-cnt').hidden = false; lichylnyk();
       const ov = $('nv-ov'); ov.hidden = !v.vidkryto;
       if (v.vidkryto) ov.innerHTML = `<b>${v.vidkryto}</b> ${v.vidkryto === 1 ? 'особливий випадок чекає' : 'особливі випадки чекають'} рішення <button class="btn" type="button" id="nv-ovb" style="margin-left:auto;padding:8px 14px">Подивитись</button>`;
