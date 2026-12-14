@@ -1633,8 +1633,8 @@ window.Tochky = (function () {
       h += `<div class="rp"><p class="rv">${R.bezChips ? (vyb.length === 1 ? 'Точка' : 'Точки') : 'Вибрано'}: <b>${esc(vyb.map(x => (R.imena && new Set(vyb.map(y => y.im)).size > 1 ? x.im + ' ' : '') + x.t).join(', '))}</b>${info}</p>` +
         `<div class="row2"><label class="f"><span>Дата підпису</span><input class="in" type="date" data-f="d" value="${esc(odn('d') || '')}" max="${den()}"></label>` +
         `<label class="f"><span>Хто підписав</span><input class="in" data-f="pt" list="dl-pidtv" maxlength="40" value="${esc(odn('pt') || '')}"></label></div>` +
-        `<div class="btns"><button class="btn main" type="button" data-a="zb">Зберегти</button>` +
-        (R.conf ? `<button class="btn" type="button" data-a="tak" style="border-color:var(--d-t);color:var(--d-t)">Так, прибрати ${vyb.length} ${slovo(vyb.length, 'точку', 'точки', 'точок')}</button>`
+        `<div class="btns"><button class="btn main" type="button" data-a="zb">Зберегти в книгу</button>` +
+        (R.conf ? `<button class="btn" type="button" data-a="tak" style="border-color:var(--d-t);color:var(--d-t)">Так, прибрати з книги ${vyb.length} ${slovo(vyb.length, 'точку', 'точки', 'точок')}</button>`
                 : `<button class="btn" type="button" data-a="pr">Прибрати вибрані</button>`) +
         `</div><button class="lnkb" type="button" data-a="zn">зняти вибір</button></div>`;
     }
@@ -1668,8 +1668,8 @@ window.Tochky = (function () {
       const v = await zapyt(zap);
       if (!v.ok) throw new Error(v.pomylka || 'Книга не прийняла.');
       const tt = vyb.map(x => x.t).join(', ');
-      if (a === 'zb') { vyb.forEach(x => { x.d = zap.data; x.pt = zap.pidtv; }); pidtvPam = zap.pidtv; R.msg = ['ok', '✓ Виправлено: ' + tt + ' — ' + dd(zap.data) + ', підписав: ' + zap.pidtv + '. Слід — в аркуші «Зміни».']; }
-      else { R.rows = R.rows.filter(x => !R.sel.has(x.ryadok)); if (id === 'ost') { const pr = new Set(vyb.map(x => x.kv)); ostanni = ostanni.filter(k => !pr.has(k)); $('z-undo').hidden = !ostanni.length; } R.msg = ['ok', '✓ Прибрано: ' + tt + '. Слід — в аркуші «Зміни».']; }
+      if (a === 'zb') { vyb.forEach(x => { x.d = zap.data; x.pt = zap.pidtv; }); pidtvPam = zap.pidtv; R.msg = ['ok', '✓ Виправлено в книзі: ' + tt + ' — ' + dd(zap.data) + ', підписав: ' + zap.pidtv + '. Слід — в аркуші «Зміни».']; }
+      else { R.rows = R.rows.filter(x => !R.sel.has(x.ryadok)); if (id === 'ost') { const pr = new Set(vyb.map(x => x.kv)); ostanni = ostanni.filter(k => !pr.has(k)); $('z-undo').hidden = !ostanni.length; } R.msg = ['ok', '✓ Прибрано з книги: ' + tt + '. Слід — в аркуші «Зміни».']; }
       R.sel.clear(); R.conf = false;
       await zavantazhyty().catch(() => {});
       if (id === 'f') { R.rows = redRows(R.im); malTochky(); malSvod(); }
