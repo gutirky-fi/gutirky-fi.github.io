@@ -285,15 +285,30 @@ button{cursor:pointer}
 <script>/* «Назад» по сайту (власник 14.12): стрілка з назвою місця веде туди, що написано (а якщо щойно звідти — на те саме місце, з тією ж вкладкою);
    відкрили з QR чи посилання — веде, куди вказано в посиланні. Звідки прийшли — пам'ятаємо в межах вкладки (sessionStorage),
    бо «Документи» навмисно не передають адресу (захист посилання книги). Гутірки: «← Назад» замість назви розділу, коли прийшли не з головної. */
-(function(){var K='sait:ostannia',prev='';try{prev=sessionStorage.getItem(K)||'';}catch(x){}
+(function(){
+/* перед переходом за посиланням на іншу сторінку — запам'ятати місце й розгорнуті «Як заповнювати» тощо; після повернення поставити як було
+   (на телефоні браузер часто робить це сам; це — запас, коли сторінка відкривається заново й будується не одразу) */
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u;try{u=new URL(a.href,location.href);}catch(x){return;}
+ if(u.origin!==location.origin||u.pathname===location.pathname)return;
+ var otv=[];document.querySelectorAll('details').forEach(function(d,i){if(d.open)otv.push(i);});
+ try{sessionStorage.setItem('sait:mistse:'+location.pathname+location.search,JSON.stringify({y:Math.round(scrollY),otv:otv,t:Date.now()}));}catch(x){}},true);
+(function(){var kl='sait:mistse:'+location.pathname+location.search,z=null,nv=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};
+ try{z=JSON.parse(sessionStorage.getItem(kl)||'null');sessionStorage.removeItem(kl);}catch(x){}
+ if(!z||nv.type!=='back_forward'||Date.now()-z.t>3600000)return;var n=0;
+ function stav(){var dd=document.querySelectorAll('details');(z.otv||[]).forEach(function(i){if(dd[i])dd[i].open=true;});
+  if(document.documentElement.scrollHeight>=z.y+innerHeight*0.5||n>6)scrollTo(0,z.y);if(++n<8&&Math.abs(scrollY-z.y)>4)setTimeout(stav,250);}
+ if(document.readyState==='complete')setTimeout(stav,60);else addEventListener('load',function(){setTimeout(stav,60);});})();
+var K='sait:ostannia',prev='';try{prev=sessionStorage.getItem(K)||'';}catch(x){}
 var prevT='';try{prevT=sessionStorage.getItem(K+'_t')||'';}catch(x){}
 function zap(){try{sessionStorage.setItem(K,location.href);sessionStorage.setItem(K+'_t',document.title);}catch(x){}}
 zap();addEventListener('pageshow',zap);
-var zvidky=null,st=history.state||{};
+var zvidky=null,kz='sait:zvidky:'+location.pathname+location.search,nv2=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{},st=history.state||{};
+if(!st.zvidky&&nv2.type==='back_forward'){try{var zz=JSON.parse(sessionStorage.getItem(kz)||'null');if(zz)st=Object.assign({},st,zz);}catch(x){}}
 /* звідки прийшли на ЦЮ сторінку — пам'ятаємо в самій історії: повернулись сюди стрілкою чи «назад» — те саме «звідки», навіть якщо сторінка відкрилась заново */
 if(st.zvidky){try{zvidky=new URL(st.zvidky);}catch(x){}}
 else{[prev,document.referrer].some(function(a){try{var u=new URL(a);if(u.origin===location.origin&&u.pathname!==location.pathname){zvidky=u;return true;}}catch(x){}return false;});
  try{history.replaceState(Object.assign({},st,{zvidky:zvidky?zvidky.href:''}),'');}catch(x){}}
+try{sessionStorage.setItem(kz,JSON.stringify({zvidky:zvidky?zvidky.href:'',zvidkyT:st.zvidkyT||prevT||''}));}catch(x){}
 if(!zvidky||history.length<2)return;
 if(!st.zvidkyT&&prevT){st=Object.assign({},history.state||{},{zvidkyT:prevT});try{history.replaceState(st,'');}catch(x){}}
 /* посилання на конкретний пункт (…#novyi-rik) з іншої нашої сторінки: пункт — на середину екрана з рамкою «Сюди вело посилання»,
