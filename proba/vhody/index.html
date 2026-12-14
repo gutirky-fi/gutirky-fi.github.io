@@ -515,6 +515,9 @@ html.vkl-a .vtabs .n{background:none!important;padding:0;font-size:12.5px;opacit
 html.vkl-a .vtabs .wd{display:none}
 html.vkl-v .vtabs{width:100%}
 @media (min-width:561px){html.vkl-v .vtabs button{flex:0 0 auto;padding:0 18px}}
+/* 15.12, 01:45: без сірої лінії на всю ширину (власник: «ще одне розрізання»), лише зелена смужка під вибраним */
+html.vkl-v .vtabs{border-bottom:0!important}
+html.vkl-v .vtabs button{border-bottom-width:3px;border-radius:0;margin-bottom:0}
 html.vkl-v .vtabs{scrollbar-width:none}html.vkl-v .vtabs::-webkit-scrollbar{display:none}
 /* Г — як вкладки в шапці сайту (Для всіх · Юнацтво · Виховники): та сама «таблетка», вибрана — темніша з кольоровою смужкою знизу */
 html.vkl-g .vtabs{display:grid!important;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:var(--s-r-pil,99px);background:#14171a;border:1px solid var(--ln)}
