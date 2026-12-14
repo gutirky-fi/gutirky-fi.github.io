@@ -3236,14 +3236,15 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
  fetch(u.pathname+u.search,{cache:'no-store'}).then(function(r){return r.text();}).then(function(h){
   var d=new DOMParser().parseFromString(h,'text/html'),el=d.getElementById(id);if(!el){location.href=a.href;return;}
   var zv=(d.title||'').split(' — ')[0]||'іншої сторінки';el.querySelectorAll('script,style').forEach(function(x){x.remove();});
-  var st=document.getElementById('dov-css');if(!st){st=document.createElement('style');st.id='dov-css';st.textContent=
+  var st=document.getElementById('dov-css');if(!st){st=document.createElement('style');st.id='dov-css';st.textContent=   /* стиль — зі стандарту сайту (src/standart.css: --s-…), як картки й кнопки .btn (власник 15.12: «щоб не відрізнялось») */
    '.dov-t{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55)}'+
-   '.dov{position:fixed;left:0;right:0;bottom:0;z-index:71;max-height:80vh;overflow:auto;padding:14px 18px max(18px,env(safe-area-inset-bottom));border-radius:18px 18px 0 0;background:var(--card,#22262b);color:var(--body,#d6dbe1);box-shadow:0 -8px 30px rgba(0,0,0,.5);animation:dov .2s ease-out}'+
+   '.dov{position:fixed;left:0;right:0;bottom:0;z-index:71;max-height:80vh;overflow:auto;padding:16px 20px max(20px,env(safe-area-inset-bottom));border:1px solid var(--s-ln,#383d44);border-bottom:0;border-radius:var(--s-r-karta,20px) var(--s-r-karta,20px) 0 0;background:var(--s-card,#22262b);color:var(--s-body,#cfd5dc);font:400 17px/1.5 var(--s-txt,system-ui,sans-serif);box-shadow:0 -8px 30px rgba(0,0,0,.5);animation:dov .2s ease-out}'+
    '@keyframes dov{from{transform:translateY(30px);opacity:0}}'+
-   '.dov .dz{margin:0 0 10px;font-size:13px;color:var(--mut,#9aa3ad);letter-spacing:.02em}.dov .dz b{color:var(--ink,#fff)}'+
-   '.dov .dt{list-style:none;margin:0;padding:0}.dov .dt>*{margin:0}.dov .dt :is(b,h3){display:block;font-size:18px;color:var(--ink,#fff);margin:0 0 6px}'+
-   '.dov .dk{display:flex;gap:10px;margin-top:16px}.dov .dk>*{flex:1;text-align:center;padding:12px;border-radius:12px;font:700 15px system-ui,sans-serif;border:1px solid rgba(255,255,255,.2);background:#2a2f35;color:#fff;text-decoration:none;cursor:pointer}'+
-   '@media(min-width:760px){.dov{left:50%;right:auto;width:640px;transform:translateX(-50%);bottom:24px;border-radius:18px}@keyframes dov{from{opacity:0}}}';document.head.appendChild(st);}
+   '.dov .dz{margin:0 0 12px;font-size:14px;color:var(--s-mut,#a0a8b2)}.dov .dz b{color:var(--s-ink,#f2f4f6);font-weight:700}'+
+   '.dov .dt{list-style:none;margin:0;padding:0}.dov .dt>*{margin:0}.dov .dt :is(b,h3){display:block;margin:0 0 8px;font:600 22px/1.1 var(--s-disp,sans-serif);letter-spacing:.04em;text-transform:uppercase;color:var(--s-ink,#f2f4f6)}'+
+   '.dov .dt ul{margin:8px 0 0;padding-left:22px}.dov .dt li{margin:4px 0}'+
+   '.dov .dk{display:flex;gap:10px;margin-top:18px}.dov .dk>*{flex:1;display:inline-flex;align-items:center;justify-content:center;padding:12px 18px;border-radius:var(--s-r,12px);border:1px solid var(--s-ln,#383d44);background:var(--s-card2,#2a2f35);color:var(--s-ink,#f2f4f6);font:700 16px var(--s-txt,system-ui,sans-serif);text-align:center;text-decoration:none;cursor:pointer}'+
+   '@media(min-width:760px){.dov{left:50%;right:auto;width:640px;transform:translateX(-50%);bottom:24px;border-bottom:1px solid var(--s-ln,#383d44);border-radius:var(--s-r-karta,20px)}@keyframes dov{from{opacity:0}}}';document.head.appendChild(st);}
   var t=document.createElement('div');t.className='dov-t';var k=document.createElement('div');k.className='dov';k.setAttribute('role','dialog');
   k.innerHTML='<p class="dz">З «<b></b>»</p><ul class="dt"></ul><div class="dk"><button type="button">Закрити</button><a>Відкрити всю сторінку</a></div>';
   k.querySelector('.dz b').textContent=zv;var li=document.createElement('li');li.innerHTML=el.innerHTML;k.querySelector('.dt').appendChild(li);
@@ -3281,9 +3282,9 @@ if(!st.zvidkyT&&prevT){st=Object.assign({},history.state||{},{zvidkyT:prevT});tr
    унизу — «← Повернутися: …» (туди ж, на те саме місце сторінки). Власник 14.12, 22:59 — для всіх таких уточнень на сайті */
 if(location.hash.length>1){var ціль=null;try{ціль=document.getElementById(decodeURIComponent(location.hash.slice(1)));}catch(x){}
  if(ціль){var css=document.createElement('style');css.textContent='.vidsylka{position:relative;outline:3px solid var(--d,#c8284a);outline-offset:6px;border-radius:10px;transition:outline-color 1s}'+
-  '.vidsylka-m{position:absolute;top:-14px;right:14px;z-index:2;font:700 12px/1 system-ui,sans-serif;letter-spacing:.03em;padding:6px 10px;border-radius:99px;background:var(--d,#c8284a);color:#fff;transition:opacity 1s}'+
+  '.vidsylka-m{position:absolute;top:-14px;right:14px;z-index:2;font:700 13px/1 var(--s-txt,system-ui,sans-serif);padding:6px 11px;border-radius:var(--s-r-pil,99px);background:var(--d,#c8284a);color:#fff;transition:opacity 1s}'+
   '.vidsylka.zgasa{outline-color:transparent}.vidsylka.zgasa .vidsylka-m{opacity:0}'+
-  '.povern{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:inline-flex;align-items:center;gap:8px;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:99px;border:1px solid rgba(255,255,255,.25);background:#2a2f35;color:#fff;font:700 15px/1.2 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
+  '.povern{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:inline-flex;align-items:center;gap:8px;max-width:calc(100vw - 32px);padding:12px 20px;border-radius:var(--s-r-pil,99px);border:1px solid var(--s-ln,#383d44);background:var(--s-card2,#2a2f35);color:var(--s-ink,#f2f4f6);font:700 16px/1.2 var(--s-txt,system-ui,sans-serif);box-shadow:0 6px 24px rgba(0,0,0,.45);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
   document.head.appendChild(css);
   var pokaz=function(){ціль.classList.add('vidsylka');var m=document.createElement('span');m.className='vidsylka-m';m.textContent='Сюди вело посилання';ціль.appendChild(m);ціль.scrollIntoView({block:'center'});setTimeout(function(){ціль.classList.add('zgasa');},7000);};
   if(document.readyState==='complete')setTimeout(pokaz,150);else addEventListener('load',function(){setTimeout(pokaz,150);});
