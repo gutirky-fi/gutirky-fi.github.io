@@ -1484,7 +1484,7 @@ if(!st.zvidkyT&&prevT){st=Object.assign({},history.state||{},{zvidkyT:prevT});tr
 /* посилання на конкретний пункт (…#novyi-rik) з іншої нашої сторінки: пункт — на середину екрана з рамкою «Сюди вело посилання»,
    унизу — «← Повернутися: …» (туди ж, на те саме місце сторінки). Власник 14.12, 22:59 — для всіх таких уточнень на сайті */
 if(location.hash.length>1){var ціль=null;try{ціль=document.getElementById(decodeURIComponent(location.hash.slice(1)));}catch(x){}
- if(ціль){var css=document.createElement('style');css.textContent='.vidsylka{position:relative;outline:3px solid var(--d,#c8284a);outline-offset:6px;border-radius:10px;transition:outline-color 1s}'+
+ if(ціль){var css=document.createElement('style');css.textContent='.vidsylka{position:relative;outline:3px solid var(--d,#c8284a);outline-offset:6px;border-radius:var(--s-r,12px);transition:outline-color 1s}'+
   '.vidsylka-m{position:absolute;top:-14px;right:14px;z-index:2;font:700 13px/1 var(--s-txt,system-ui,sans-serif);padding:6px 11px;border-radius:var(--s-r-pil,99px);background:var(--d,#c8284a);color:#fff;transition:opacity 1s}'+
   '.vidsylka.zgasa{outline-color:transparent}.vidsylka.zgasa .vidsylka-m{opacity:0}'+
   '.povern{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:inline-flex;align-items:center;gap:8px;max-width:calc(100vw - 32px);padding:12px 20px;border-radius:var(--s-r-pil,99px);border:1px solid var(--s-ln,#383d44);background:var(--s-card2,#2a2f35);color:var(--s-ink,#f2f4f6);font:700 16px/1.2 var(--s-txt,system-ui,sans-serif);box-shadow:0 6px 24px rgba(0,0,0,.45);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
