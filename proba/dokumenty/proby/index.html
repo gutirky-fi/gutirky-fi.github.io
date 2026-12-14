@@ -276,6 +276,10 @@ td.m.p{color:#16633a}td.m.v{color:#8a5a00}td.m.x{color:#a01d3a}
 .red .rp .rv{margin:0 0 8px;font-size:14px;color:var(--body)}
 .red .rp .btns{margin-top:8px}
 .red .hint2{margin:4px 0 0;font-size:13px;color:var(--mut)}
+#z-tt.mozhna .t.ye{cursor:pointer}
+#z-tt .t.ye.ed{background:rgba(240,192,96,.16);border-color:#f0c060;box-shadow:0 0 0 1px #f0c060 inset}
+#z-tt .t.ye.ed b{color:#f0c060}
+#z-tred{margin:4px 0 6px}
 /* посвідка */
 .pos h2 small{display:block;margin-top:5px;font:400 15px/1.35 var(--txt);letter-spacing:0;text-transform:none;color:var(--mut)}
 .kb{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
@@ -476,6 +480,7 @@ html.pv-touch #b-print,html.pv-touch #z-druk,html.pv-touch [data-vtd],html.pv-to
           <ul class="chips" id="z-im"></ul>
           <div class="lbl"><span class="n"><i>3</i>Які точки підписано</span><small id="z-ttn"></small></div>
           <div id="z-tt" class="tkv"></div>
+          <div class="red" id="z-tred" data-red="f"></div>
           <div class="lbl"><span class="n"><i>4</i>Коли й хто підписав</span></div>
           <div class="row2">
             <label class="f"><span>Дата підпису</span><input class="in" id="z-data" type="date"></label>
@@ -1458,6 +1463,16 @@ window.Tochky = (function () {
       const ye = sk.filter(m => m.has(t)).length, vsi = vybr.length && ye === vybr.length;
       return vsi ? {vsi: true, text: '✓ ' + (vybr.length === 1 ? 'є · ' + dd(sk[0].get(t)) : 'є в усіх')} : ye ? {text: 'є в ' + ye + ' з ' + vybr.length} : null;
     }});
+    // один юнак — зелені (уже в книзі) точки можна торкнути: виправити дату / хто підписав або прибрати (14.12)
+    if (vybr.length === 1) {
+      const im = vybr[0];
+      if (!RED.f || RED.f.im !== im || RED.f.pr !== S.pr) RED.f = {rows: [], sel: new Set(), bezChips: true, im, pr: S.pr};
+      RED.f.rows = redRows(im).filter(x => x.t !== 'посвідка');
+      const ye = new Set(RED.f.rows.map(x => x.ryadok)); RED.f.sel.forEach(r => { if (!ye.has(r)) RED.f.sel.delete(r); });
+      const vyb = new Set(RED.f.rows.filter(x => RED.f.sel.has(x.ryadok)).map(x => x.t));
+      $('z-tt').querySelectorAll('.t.ye').forEach(b => { b.classList.toggle('ed', vyb.has(b.dataset.t)); b.removeAttribute('aria-disabled'); });
+      $('z-tt').classList.add('mozhna'); redMal('f'); tredMistse();
+    } else { delete RED.f; $('z-tt').classList.remove('mozhna'); TRED.innerHTML = ''; $('z-tt').after(TRED); }
   }
   function plan() {   // що справді піде в книгу
     const nove = [], vzhe = [];
@@ -1520,6 +1535,14 @@ window.Tochky = (function () {
   });
   $('z-vsi').addEventListener('click', () => { if (S.im.size === imena.length) S.im.clear(); else imena.forEach(im => { if (!posv(im, S.pr)) S.im.add(im); }); malImena(); malTochky(); malSvod(); });
   $('z-tt').addEventListener('click', e => {
+    const g = e.target.closest('.t.ye[data-t]');
+    if (g && RED.f) {
+      const x = RED.f.rows.find(y => y.t === g.dataset.t); if (!x) return;
+      RED.f.sel.has(x.ryadok) ? RED.f.sel.delete(x.ryadok) : RED.f.sel.add(x.ryadok); RED.f.conf = false; RED.f.msg = null;
+      g.classList.toggle('ed', RED.f.sel.has(x.ryadok)); redMal('f'); tredMistse();
+      if (RED.f.sel.size) setTimeout(() => TRED.scrollIntoView({block: 'nearest', behavior: 'smooth'}), 0);
+      return;
+    }
     const r = TK.klik(e, $('z-tt'), S.pr, S.tt); if (!r) return;
     if (r === 'zmina') { malTochky(); malSvod(); const v = $('z-tt').querySelector('[data-tk="vl"]'); if (v) setTimeout(() => v.focus(), 0); return; }
     $('z-ttn').textContent = S.tt.size ? 'вибрано ' + S.tt.size : ''; malSvod();
@@ -1556,7 +1579,10 @@ window.Tochky = (function () {
     } catch (x) { zle(merezha(x, 'Не вдалося надіслати — немає зв\'язку. Нічого не загубилось: спробуйте ще раз.')); }
     finally { b.disabled = false; }
   });
-  $('z-again').addEventListener('click', () => { $('z-done').hidden = true; formaChysta(); $('z-form').hidden = false; });
+  $('z-again').addEventListener('click', () => {   // той самий юнак і проба лишаються — зручно вносити картку частинами з різними датами (14.12)
+    const im = new Set(S.im); $('z-done').hidden = true; formaChysta(); im.forEach(x => S.im.add(x)); malVse(); $('z-form').hidden = false;
+    $('z-form').scrollIntoView({block: 'start', behavior: 'smooth'});
+  });
   $('z-undo').addEventListener('click', async () => {
     const b = $('z-undo'), st = $('z-undos'); b.disabled = true; st.hidden = false; st.className = 'fs'; st.textContent = 'Скасовую…';
     try {
@@ -1572,14 +1598,16 @@ window.Tochky = (function () {
      RED[id] = {rows:[{ryadok, kv?, im, pr, t, d, pt, zt}], sel:Set(ryadok), imena:показувати імена, conf:питання «прибрати?»}
      id 'ost' — щойно надіслане (квитки), 'o:Ім'я' — усі записи людини з цієї проби (рядки) */
   const RED = {};
+  const TRED = $('z-tred');   // віконце для зелених точок у формі — стоїть одразу під розділом вибраної точки
   function redRows(im) { return RR.filter(x => x.im === im && x.pr === S.pr).map(x => Object.assign({}, x)); }
   function redHtml(id) {
     const R = RED[id], g = {}, ord = [];
     R.rows.forEach(x => { const k = [x.im, x.d, x.pt || ''].join('|'); if (!g[k]) { g[k] = []; ord.push(k); } g[k].push(x); });
     ord.sort((a, b) => a.split('|')[1].localeCompare(b.split('|')[1]));
     const mozhna = x => ROL === 'v' || !x.zt || x.kv;
-    let h = `<p class="hint2">Торкніться точки (однієї чи кількох), щоб виправити дату, хто підписав, або прибрати зайву.</p>`;
-    ord.forEach(k => {
+    let h = R.bezChips ? (R.rows.length && !R.sel.size ? `<p class="hint2">Зелені точки вже в книзі. Не збігається з бланком — торкніться зеленої точки (однієї чи кількох): виправити дату, хто підписав, або прибрати.</p>` : '')
+                       : `<p class="hint2">Торкніться точки (однієї чи кількох), щоб виправити дату, хто підписав, або прибрати зайву.</p>`;
+    if (!R.bezChips) ord.forEach(k => {
       const [im, d, pt] = k.split('|'), rr = g[k], zak = rr.some(x => !mozhna(x));
       h += `<div class="rh">${R.imena ? '<b>' + esc(im) + '</b> · ' : ''}<b>${d ? esc(dd(d)) : 'без дати'}</b>${pt ? ' · підписав: ' + esc(pt) : ''}${zak ? ' · <span class="zt">перевірено виховником — змінює лише він</span>' : ''}</div><div class="rch">` +
         rr.map(x => `<button class="tch${R.sel.has(x.ryadok) ? ' on' : ''}" type="button" data-r="${x.ryadok}"${mozhna(x) ? '' : ' disabled'}>${esc(x.t)}</button>`).join('') + '</div>';
@@ -1587,7 +1615,9 @@ window.Tochky = (function () {
     const vyb = R.rows.filter(x => R.sel.has(x.ryadok));
     if (vyb.length) {
       const odn = f => vyb.every(x => x[f] === vyb[0][f]) ? vyb[0][f] : '';
-      h += `<div class="rp"><p class="rv">Вибрано: <b>${esc(vyb.map(x => (R.imena && new Set(vyb.map(y => y.im)).size > 1 ? x.im + ' ' : '') + x.t).join(', '))}</b></p>` +
+      const info = R.bezChips ? '<br><span style="color:var(--mut)">У книзі: ' + esc([...new Set(vyb.map(x => (x.d ? dd(x.d) : 'без дати') + (x.pt ? ', підписав: ' + x.pt : '')))].join(' / ')) + '</span>' +
+        (vyb.some(x => x.zt) ? '<br><span style="color:var(--mut)">' + (ROL === 'v' ? 'Перевірено вами.' : 'Перевірено виховником — змінити може лише він.') + '</span>' : '') : '';
+      h += `<div class="rp"><p class="rv">${R.bezChips ? (vyb.length === 1 ? 'Точка' : 'Точки') : 'Вибрано'}: <b>${esc(vyb.map(x => (R.imena && new Set(vyb.map(y => y.im)).size > 1 ? x.im + ' ' : '') + x.t).join(', '))}</b>${info}</p>` +
         `<div class="row2"><label class="f"><span>Дата підпису</span><input class="in" type="date" data-f="d" value="${esc(odn('d') || '')}" max="${den()}"></label>` +
         `<label class="f"><span>Хто підписав</span><input class="in" data-f="pt" list="dl-pidtv" maxlength="40" value="${esc(odn('pt') || '')}"></label></div>` +
         `<div class="btns"><button class="btn main" type="button" data-a="zb">Зберегти</button>` +
@@ -1598,7 +1628,7 @@ window.Tochky = (function () {
     if (R.msg) h += `<p class="fs ${R.msg[0]}">${esc(R.msg[1])}</p>`;
     return h;
   }
-  function redBox(id) { return id === 'ost' ? $('z-red') : $('z-oh').querySelector(`.red[data-red="${CSS.escape(id)}"]`); }
+  function redBox(id) { return id === 'ost' ? $('z-red') : id === 'f' ? TRED : $('z-oh').querySelector(`.red[data-red="${CSS.escape(id)}"]`); }
   function redMal(id) { const b = redBox(id); if (b && RED[id]) { b.innerHTML = redHtml(id); b.dataset.red = id; } }
   function redZapyt(R, vyb) {
     const kv = vyb.filter(x => x.kv).map(x => x.kv);
@@ -1629,7 +1659,8 @@ window.Tochky = (function () {
       else { R.rows = R.rows.filter(x => !R.sel.has(x.ryadok)); if (id === 'ost') { const pr = new Set(vyb.map(x => x.kv)); ostanni = ostanni.filter(k => !pr.has(k)); $('z-undo').hidden = !ostanni.length; } R.msg = ['ok', '✓ Прибрано: ' + tt + '. Слід — в аркуші «Зміни».']; }
       R.sel.clear(); R.conf = false;
       await zavantazhyty().catch(() => {});
-      if (id !== 'ost') R.rows = redRows(id.slice(2));
+      if (id === 'f') { R.rows = redRows(R.im); malTochky(); malSvod(); }
+      else if (id !== 'ost') R.rows = redRows(id.slice(2));
       if (id === 'ost' && !R.rows.length) $('z-sum').textContent = 'Усе надіслане прибрано — у книзі цього вже немає.';
       malOhliad(); redMal(id);
     } catch (x) { R.msg = ['bad', merezha(x, 'Немає зв\'язку — спробуйте ще раз.')]; R.conf = false; redMal(id); }
@@ -1643,6 +1674,11 @@ window.Tochky = (function () {
     return true;
   }
   $('z-red').addEventListener('click', redKlik);
+  TRED.addEventListener('click', redKlik);
+  function tredMistse() {   // під розділ першої вибраної зеленої точки, інакше — під усіма точками
+    const b = RED.f && $('z-tt').querySelector('.t.ye.ed'), rz = b && b.closest('.rz');
+    if (rz) rz.after(TRED); else $('z-tt').after(TRED);
+  }
 
   /* ---------- проба здобута: рядок «посвідка» + копія бланка ---------- */
   let POS = null;
