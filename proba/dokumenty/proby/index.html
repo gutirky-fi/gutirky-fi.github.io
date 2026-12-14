@@ -1255,17 +1255,18 @@ var Khto = (function () {
     if (!rad) {
       var st = document.createElement('style');
       st.textContent = '.khto-r{margin:0 0 10px;font-size:15px;color:var(--mut)}.khto-r b{color:var(--ink);font-weight:700}' +
-        '.khto-z{display:block;width:100%;margin:2px 0 0;background:none;border:0;padding:0;font:inherit;font-size:15px;color:var(--mut);text-align:center;cursor:pointer}' +
-        '.khto-z:hover{color:var(--body)}';   // як продовження сірої підказки під кнопкою — не вирізняється
+        '.khto-z{margin:2px 0 0;font-size:15px;color:var(--mut);text-align:center}' +
+        '.khto-z button{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}' +
+        '.khto-z button:hover{color:var(--body)}';   // як продовження сірої підказки; натискається лише підкреслене
       document.head.appendChild(st);
       rad = document.createElement('p'); rad.className = 'khto-r'; rad.hidden = true; rad.innerHTML = 'Записує: <b></b>';
-      zm = document.createElement('button'); zm.type = 'button'; zm.className = 'khto-z'; zm.hidden = true; zm.textContent = 'Записує не та людина — змінити ім\'я.';
+      zm = document.createElement('p'); zm.className = 'khto-z'; zm.hidden = true; zm.innerHTML = 'Записує не та людина — <button type="button">змінити ім\'я</button>.';
       // «Записує: …» — одразу над «Надіслати»; «змінити» — у самому низу форми, під повідомленням (власник 14.12)
       var fm = sel.closest('form, .card') || document.body, kn = fm.querySelector('#z-send'), kin = null;
       ['#z-send', '#z-msg'].forEach(function (q) { var e = fm.querySelector(q); if (e && (!kin || (kin.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING))) kin = e; });
       if (kn) kn.before(rad); else lbl().after(rad);
       (kin || rad).after(zm);
-      zm.addEventListener('click', function () { sel.dataset.vidkryto = '1'; mal(); sel.focus(); });
+      zm.querySelector('button').addEventListener('click', function () { sel.dataset.vidkryto = '1'; mal(); sel.focus(); });
       sel.addEventListener('change', function () {
         if (sel.value && sel.dataset.vykh !== '1') { zber(sel.value); sel.dataset.vidkryto = ''; }
         mal();
