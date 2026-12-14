@@ -1231,6 +1231,49 @@ window.Tochky = (function () {
   return {stvoryty};
 })();
 </script>
+<script>/* «Хто записав» один раз на телефон (14.12, задум власника «цей телефон — Арсенів»).
+   Юнак раз вибрав своє ім'я в будь-якій формі «Документів» — воно пам'ятається для ВСІХ форм (localStorage, один ключ),
+   поле зникає, натомість унизу непримітний сірий рядок «Записує: Арсен · змінити». «змінити» — знову список.
+   Виховник (свій код) — завжди «виховник», поле сховане, рядка немає.
+   Khto.init(select, {vykh}) — після того, як у select з'явились імена; Khto.mal() — якщо value змінили з коду. */
+var Khto = (function () {
+  var KL = 'dokumenty:khto', sel = null, rad = null;
+  function pam() { try { return localStorage.getItem(KL) || ''; } catch (x) { return ''; } }
+  function zber(v) { try { localStorage.setItem(KL, v); } catch (x) {} }
+  function lbl() { return sel.closest('label'); }
+  function ye(v) { return [].some.call(sel.options, function (o) { return o.value === v; }); }
+  function mal() {
+    if (!sel || !rad) return;
+    if (sel.dataset.vykh === '1') { lbl().style.display = 'none'; rad.hidden = true; return; }
+    var skh = !!sel.value && sel.dataset.vidkryto !== '1';
+    lbl().style.display = skh ? 'none' : '';
+    rad.hidden = !skh;
+    if (skh) rad.querySelector('b').textContent = sel.value;
+  }
+  function init(el, o) {
+    sel = el;
+    if (!rad) {
+      var st = document.createElement('style');
+      st.textContent = '.khto-r{margin:-4px 0 12px;font-size:12px;color:var(--mut)}.khto-r b{font-weight:600}' +
+        '.khto-r button{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}';
+      document.head.appendChild(st);
+      rad = document.createElement('p'); rad.className = 'khto-r'; rad.hidden = true;
+      rad.innerHTML = 'Записує: <b></b> · <button type="button">змінити</button>';
+      lbl().after(rad);
+      rad.querySelector('button').addEventListener('click', function () { sel.dataset.vidkryto = '1'; mal(); sel.focus(); });
+      sel.addEventListener('change', function () {
+        if (sel.value && sel.dataset.vykh !== '1') { zber(sel.value); sel.dataset.vidkryto = ''; }
+        mal();
+      });
+    }
+    sel.dataset.vykh = o && o.vykh ? '1' : '';
+    if (o && o.vykh) { if (ye('виховник')) sel.value = 'виховник'; }
+    else if (!sel.value) { var p = pam(); if (p && ye(p)) sel.value = p; }
+    mal();
+  }
+  return {init: init, mal: mal};
+})();
+</script>
 <script>
 (function () {
   'use strict';
@@ -1434,7 +1477,7 @@ window.Tochky = (function () {
       const opts = '<option value="">— виберіть —</option>' + imena.map(im => `<option>${esc(im)}</option>`).join('') + (ROL === 'v' ? '<option>виховник</option>' : '');   // «виховник» — лише для коду виховника (14.12)
       $('z-khto').innerHTML = opts; $('z-poskh').innerHTML = opts;
       // зайшов виховник — «Хто записав» = виховник сам, поле не показуємо (14.12)
-      [$('z-khto'), $('z-poskh')].forEach(el => { if (ROL === 'v') el.value = 'виховник'; el.closest('label').style.display = ROL === 'v' ? 'none' : ''; });
+      Khto.init($('z-khto'), {vykh: ROL === 'v'});
       S.pr = typovaProba(); formaChysta(); $('z-form').hidden = false;
     } catch (x) {
       pomylka($('z-err'), merezha(x, 'Немає зв\'язку з книгою гуртка. Перевірте інтернет або попросіть у виховника нове посилання.'));
@@ -1463,6 +1506,7 @@ window.Tochky = (function () {
     S.im.clear(); S.tt.clear(); S.kilka = false; malKilka();
     $('z-data').value = den(); $('z-data').max = den(); $('z-pidtv').value = pidtvPam; $('z-prym').value = '';
     if (ROL === 'v') $('z-khto').value = 'виховник';
+    Khto.mal();
     $('z-msg').style.color = ''; $('z-msg').textContent = 'Кожна точка кожного юнака — окремий рядок у книзі. Що вже є — сайт пропустить сам.';
     malVse();
   }
@@ -1754,7 +1798,7 @@ window.Tochky = (function () {
     const w = $('z-posw'); w.hidden = !POS.treba;
     if (POS.treba) w.innerHTML = `У книзі бракує <b>${brak} ${slovo(brak, 'точки', 'точок', 'точок')}</b>. Якщо пробу здобуто в іншому гуртку (чи раніше, ніж почали вести книгу) — напишіть у примітці, звідки. Інакше спершу позначте точки.`;
     $('z-posml').textContent = POS.treba ? 'Примітка — звідки проба (обов\'язково)' : 'Примітка (якщо треба)';
-    $('z-posd').value = den(); $('z-posd').max = den(); $('z-posp').value = ''; $('z-posm').value = ''; $('z-poskh').value = ROL === 'v' ? 'виховник' : $('z-khto').value;
+    $('z-posd').value = den(); $('z-posd').max = den(); $('z-posp').value = ''; $('z-posm').value = ''; $('z-poskh').value = ROL === 'v' ? 'виховник' : $('z-khto').value; $('z-poskh').closest('label').style.display = $('z-poskh').value ? 'none' : '';
     $('z-posmsg').textContent = ''; $('z-poss').disabled = false; $('z-poss').hidden = false; $('z-kp').hidden = true; $('z-kps').hidden = true;
     $('z-form').hidden = true; $('z-done').hidden = true; $('z-pos').hidden = false;
     window.scrollTo({top: $('z-pos').getBoundingClientRect().top + scrollY - 20, behavior: 'smooth'});

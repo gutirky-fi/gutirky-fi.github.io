@@ -1089,6 +1089,49 @@ window.Stan = (function () {
   return {dd, zapys, den, khto, vnesky, nomery, nomer, pershi, zaDatamy, slovom};
 })();
 </script>
+<script>/* «Хто записав» один раз на телефон (14.12, задум власника «цей телефон — Арсенів»).
+   Юнак раз вибрав своє ім'я в будь-якій формі «Документів» — воно пам'ятається для ВСІХ форм (localStorage, один ключ),
+   поле зникає, натомість унизу непримітний сірий рядок «Записує: Арсен · змінити». «змінити» — знову список.
+   Виховник (свій код) — завжди «виховник», поле сховане, рядка немає.
+   Khto.init(select, {vykh}) — після того, як у select з'явились імена; Khto.mal() — якщо value змінили з коду. */
+var Khto = (function () {
+  var KL = 'dokumenty:khto', sel = null, rad = null;
+  function pam() { try { return localStorage.getItem(KL) || ''; } catch (x) { return ''; } }
+  function zber(v) { try { localStorage.setItem(KL, v); } catch (x) {} }
+  function lbl() { return sel.closest('label'); }
+  function ye(v) { return [].some.call(sel.options, function (o) { return o.value === v; }); }
+  function mal() {
+    if (!sel || !rad) return;
+    if (sel.dataset.vykh === '1') { lbl().style.display = 'none'; rad.hidden = true; return; }
+    var skh = !!sel.value && sel.dataset.vidkryto !== '1';
+    lbl().style.display = skh ? 'none' : '';
+    rad.hidden = !skh;
+    if (skh) rad.querySelector('b').textContent = sel.value;
+  }
+  function init(el, o) {
+    sel = el;
+    if (!rad) {
+      var st = document.createElement('style');
+      st.textContent = '.khto-r{margin:-4px 0 12px;font-size:12px;color:var(--mut)}.khto-r b{font-weight:600}' +
+        '.khto-r button{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}';
+      document.head.appendChild(st);
+      rad = document.createElement('p'); rad.className = 'khto-r'; rad.hidden = true;
+      rad.innerHTML = 'Записує: <b></b> · <button type="button">змінити</button>';
+      lbl().after(rad);
+      rad.querySelector('button').addEventListener('click', function () { sel.dataset.vidkryto = '1'; mal(); sel.focus(); });
+      sel.addEventListener('change', function () {
+        if (sel.value && sel.dataset.vykh !== '1') { zber(sel.value); sel.dataset.vidkryto = ''; }
+        mal();
+      });
+    }
+    sel.dataset.vykh = o && o.vykh ? '1' : '';
+    if (o && o.vykh) { if (ye('виховник')) sel.value = 'виховник'; }
+    else if (!sel.value) { var p = pam(); if (p && ye(p)) sel.value = p; }
+    mal();
+  }
+  return {init: init, mal: mal};
+})();
+</script>
 <script>
 (function () {
   'use strict';
@@ -1275,7 +1318,7 @@ window.Stan = (function () {
     $('z-names').innerHTML = imena.map((im, i) => `<li data-i="${i}"><span class="nm">${esc(im)}</span><span class="tri" role="group" aria-label="${esc(im)}">
       <button type="button" data-m="+" aria-pressed="false">+<small>був</small></button><button type="button" data-m="−" aria-pressed="false">−<small>не був</small></button><button type="button" data-m="в" aria-pressed="false">в<small>поважна</small></button></span></li>`).join('')
       || '<li><span class="nm" style="color:var(--mut)">У книзі ще немає учасників (аркуш «Учасники»).</span></li>';
-    $('z-khto').innerHTML = '<option value="">— виберіть —</option>' + imena.map(im => `<option>${esc(im)}</option>`).join('') + '<option>виховник</option>';
+    $('z-khto').innerHTML = '<option value="">— виберіть —</option>' + imena.map(im => `<option>${esc(im)}</option>`).join(''); Khto.init($('z-khto'), {});
     NRS = null; pokazNr(); lichba(); $('z-msg').textContent = 'Одні сходини — один запис: якщо ця дата вже записана, ви побачите це вище й зможете виправити.';
     zatv = false; zamok(false); $('z-stan').hidden = true; if (kod) setTimeout(perevirStan, 0);
   }
