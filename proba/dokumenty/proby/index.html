@@ -492,7 +492,7 @@ html.pv-touch #b-print,html.pv-touch #z-druk,html.pv-touch [data-vtd],html.pv-to
             <label class="f"><span>Дата підпису</span><input class="in" id="z-data" type="date"></label>
             <label class="f"><span>Хто підписав</span><input class="in" id="z-pidtv" list="dl-pidtv" maxlength="40" placeholder="напр. впорядник Тарас"></label>
           </div>
-          <datalist id="dl-pidtv"><option value="впорядник"><option value="зв'язковий"><option value="виховник"></datalist>
+          <datalist id="dl-pidtv"><option value="впорядник"></datalist>
           <div class="lbl"><span class="n"><i>4</i>Які точки — з цією датою</span><small id="z-ttn"></small></div>
           <div id="z-tt" class="tkv"></div>
           <div class="red" id="z-tred" data-red="f"></div>
@@ -1444,6 +1444,10 @@ window.Tochky = (function () {
     const v = await zapyt({kod, dija: 'proby'});
     if (!v.ok) throw new Error(v.pomylka || 'Не вдалося прочитати проби з книги.');
     RR = v.ryadky || []; TK.knyha(v.indeks);
+    // підказки «Хто підписав» — ті, хто вже підписував у книзі, найчастіший першим (14.12)
+    const n = {}; RR.forEach(x => { const k = String(x.pt || '').trim(); if (k) n[k] = (n[k] || 0) + 1; });
+    const hto = Object.keys(n).sort((a, b) => n[b] - n[a]);
+    $('dl-pidtv').innerHTML = (hto.length ? hto : ['впорядник']).map(x => `<option value="${esc(x)}">`).join('');
   }
 
   /* ---------- що в кого є ---------- */
