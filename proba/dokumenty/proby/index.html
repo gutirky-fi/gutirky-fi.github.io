@@ -275,6 +275,8 @@ td.m.p{color:#16633a}td.m.v{color:#8a5a00}td.m.x{color:#a01d3a}
 .red .rp{margin:12px 0 0;padding:12px;border:1px solid var(--ln);border-radius:var(--s-r,12px);background:var(--card2)}
 .red .rp .rv{margin:0 0 8px;font-size:14px;color:var(--body)}
 .red .rp .btns{margin-top:8px}
+.vyh{margin:0 0 14px;padding:10px 12px;border-radius:var(--s-r,12px);border:1px solid rgba(61,175,110,.5);background:rgba(61,175,110,.12);color:var(--body);font-size:14px}
+.vyh b{color:var(--ok-t)}
 .red .hint2{margin:4px 0 0;font-size:13px;color:var(--mut)}
 #z-tt.mozhna .t.ye{cursor:pointer}
 #z-tt .t.ye.ed{background:rgba(240,192,96,.16);border-color:#f0c060;box-shadow:0 0 0 1px #f0c060 inset}
@@ -473,6 +475,7 @@ html.pv-touch #b-print,html.pv-touch #z-druk,html.pv-touch [data-vtd],html.pv-to
         <!-- форма -->
         <div class="card" id="z-form" hidden>
           <div class="fhead"><h2>Підписані точки</h2><button class="leave" type="button" id="z-out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Вийти</button></div>
+          <p class="vyh" id="z-vyh" hidden><b>Ви увійшли як виховник.</b> Записуєте від свого імені; можете виправляти й прибирати навіть перевірені точки.</p>
           <details class="yakp"><summary>Як заповнювати<small>коротко, за випадками</small></summary><dl><dt>Впорядник підписав точку на бланку юнака</dt><dd>На сходинах юнак показує бланк заступникові. Тут: проба → хто виконав → які точки → дата підпису й хто підписав → «Надіслати в книгу».</dd><dt>Кілька юнаків чи кілька точок</dt><dd>Виберіть усіх і всі точки — одним «Надіслати». Кожна точка кожного юнака — окремий рядок у книзі.</dd><dt>Точка вже є в книзі</dt><dd>Сайт пропустить її сам: перед «Надіслати» видно, що буде записано, а що вже є. Для одного юнака виконана точка зелена й неклікабельна.</dd><dt>Помилилися</dt><dd>На екрані «Записано» — «Скасувати щойно надіслане».</dd><dt>Усі точки є — проба здобута</dt><dd>У картці «Хто на якій пробі» (праворуч, на телефоні — під формою) біля юнака — «Проба здобута →»: дата посвідки, хто підписав і, за бажанням, <i class="ik ik-kop"></i>копія бланка.</dd><dt>Перейшов з іншого гуртка з уже здобутою пробою</dt><dd>У тій самій картці внизу виберіть його й натисніть «Проба здобута» — з приміткою, звідки.</dd><dt>Бланка проби в книзі немає (напр. 3-тя)</dt><dd>Впишіть точку так, як на бланку, і натисніть «Додати».</dd></dl></details>
           <div class="lbl"><span class="n"><i>1</i>Яка проба</span></div>
           <div class="prb" id="z-pr" role="group" aria-label="Проба"></div>
@@ -1416,6 +1419,9 @@ window.Tochky = (function () {
       $('z-kod').value = ''; $('z-lock').hidden = true;
       const opts = '<option value="">— виберіть —</option>' + imena.map(im => `<option>${esc(im)}</option>`).join('') + '<option>виховник</option>';
       $('z-khto').innerHTML = opts; $('z-poskh').innerHTML = opts;
+      // зайшов виховник — «Хто записав» = виховник сам, поле не показуємо (14.12)
+      [$('z-khto'), $('z-poskh')].forEach(el => { if (ROL === 'v') el.value = 'виховник'; el.closest('label').style.display = ROL === 'v' ? 'none' : ''; });
+      $('z-vyh').hidden = ROL !== 'v';
       S.pr = typovaProba(); formaChysta(); $('z-form').hidden = false;
     } catch (x) {
       pomylka($('z-err'), merezha(x, 'Немає зв\'язку з книгою гуртка. Перевірте інтернет або попросіть у виховника нове посилання.'));
@@ -1439,6 +1445,7 @@ window.Tochky = (function () {
   function formaChysta() {
     S.im.clear(); S.tt.clear();
     $('z-data').value = den(); $('z-data').max = den(); $('z-pidtv').value = pidtvPam; $('z-prym').value = '';
+    if (ROL === 'v') $('z-khto').value = 'виховник';
     $('z-msg').style.color = ''; $('z-msg').textContent = 'Кожна точка кожного юнака — окремий рядок у книзі. Що вже є — сайт пропустить сам.';
     malVse();
   }
@@ -1689,7 +1696,7 @@ window.Tochky = (function () {
     const w = $('z-posw'); w.hidden = !POS.treba;
     if (POS.treba) w.innerHTML = `У книзі бракує <b>${brak} ${slovo(brak, 'точки', 'точок', 'точок')}</b>. Якщо пробу здобуто в іншому гуртку (чи раніше, ніж почали вести книгу) — напишіть у примітці, звідки. Інакше спершу позначте точки.`;
     $('z-posml').textContent = POS.treba ? 'Примітка — звідки проба (обов\'язково)' : 'Примітка (якщо треба)';
-    $('z-posd').value = den(); $('z-posd').max = den(); $('z-posp').value = ''; $('z-posm').value = ''; $('z-poskh').value = $('z-khto').value;
+    $('z-posd').value = den(); $('z-posd').max = den(); $('z-posp').value = ''; $('z-posm').value = ''; $('z-poskh').value = ROL === 'v' ? 'виховник' : $('z-khto').value;
     $('z-posmsg').textContent = ''; $('z-poss').disabled = false; $('z-poss').hidden = false; $('z-kp').hidden = true; $('z-kps').hidden = true;
     $('z-form').hidden = true; $('z-done').hidden = true; $('z-pos').hidden = false;
     window.scrollTo({top: $('z-pos').getBoundingClientRect().top + scrollY - 20, behavior: 'smooth'});
@@ -1753,7 +1760,7 @@ window.Tochky = (function () {
     const n = document.getElementById('rb-t') || {};   // смужка-проба: одна на сторінку (спільний ribbon.py); тут лише докладніше
     n.textContent = 'Імена вигадані. Спробуйте: вибрати кількох і кілька точок; «Прихильник» → Зоряна (усі точки — «Проба здобута»).';
     $('z-noaddr').hidden = true;
-    $('z-kod').value = '1234'; $('z-lock').requestSubmit();   // проба: входимо самі, без коду
+    $('z-kod').value = /[?&]demo=v\b/.test(location.search) ? '123456' : '1234'; $('z-lock').requestSubmit();   // проба: входимо самі (?demo=v — як виховник)
   }
 })();
 </script>
