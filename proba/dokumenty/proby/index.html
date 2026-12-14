@@ -1431,7 +1431,7 @@ window.Tochky = (function () {
       kod = k; ROL = v.rol || 'd'; imena = (v.imena || []).slice().sort((a, b) => String(a).localeCompare(String(b), 'uk'));
       await zavantazhyty();
       $('z-kod').value = ''; $('z-lock').hidden = true;
-      const opts = '<option value="">— виберіть —</option>' + imena.map(im => `<option>${esc(im)}</option>`).join('') + '<option>виховник</option>';
+      const opts = '<option value="">— виберіть —</option>' + imena.map(im => `<option>${esc(im)}</option>`).join('') + (ROL === 'v' ? '<option>виховник</option>' : '');   // «виховник» — лише для коду виховника (14.12)
       $('z-khto').innerHTML = opts; $('z-poskh').innerHTML = opts;
       // зайшов виховник — «Хто записав» = виховник сам, поле не показуємо (14.12)
       [$('z-khto'), $('z-poskh')].forEach(el => { if (ROL === 'v') el.value = 'виховник'; el.closest('label').style.display = ROL === 'v' ? 'none' : ''; });
