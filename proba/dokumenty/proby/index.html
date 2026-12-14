@@ -261,6 +261,21 @@ td.m.p{color:#16633a}td.m.v{color:#8a5a00}td.m.x{color:#a01d3a}
 .oh .pz{margin-top:8px;padding:8px 12px;font-size:14px}
 .nikh{margin-top:10px;padding-top:12px;border-top:1px dashed var(--ln);font-size:14px;color:var(--mut)}
 .nikh b{color:var(--body)}
+/* точки кнопками: виправити дату чи прибрати (14.12) */
+.lnkb{background:none;border:0;padding:0;margin:6px 0 0;font:inherit;font-size:14px;color:var(--mut);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.lnkb:hover{color:var(--ink)}
+.red{margin:8px 0 0;text-align:left}
+.red .rh{margin:10px 0 0;font-size:14px;color:var(--mut)}
+.red .rh b{color:var(--ink)}
+.red .rh .zt{font-size:13px}
+.red .rch{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.tch{min-width:44px;padding:7px 10px;border-radius:var(--s-r-pil,99px);border:1px solid var(--ln);background:var(--card2);color:var(--body);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.tch.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.tch:disabled{opacity:.45;cursor:default}
+.red .rp{margin:12px 0 0;padding:12px;border:1px solid var(--ln);border-radius:var(--s-r,12px);background:var(--card2)}
+.red .rp .rv{margin:0 0 8px;font-size:14px;color:var(--body)}
+.red .rp .btns{margin-top:8px}
+.red .hint2{margin:4px 0 0;font-size:13px;color:var(--mut)}
 /* посвідка */
 .pos h2 small{display:block;margin-top:5px;font:400 15px/1.35 var(--txt);letter-spacing:0;text-transform:none;color:var(--mut)}
 .kb{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
@@ -479,12 +494,12 @@ html.pv-touch #b-print,html.pv-touch #z-druk,html.pv-touch [data-vtd],html.pv-to
           <div class="big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div>
           <h2>Записано в книгу</h2>
           <p id="z-sum"></p>
-          <ul class="lst" id="z-lst"></ul>
           <div class="btns">
             <button class="btn main" type="button" id="z-again">Записати ще</button>
-            <button class="btn" type="button" id="z-undo">Скасувати щойно надіслане</button>
+<button class="btn" type="button" id="z-undo">Скасувати щойно надіслане</button>
           </div>
           <p class="fs" id="z-undos" hidden></p>
+          <div class="red" id="z-red"></div>
         </div>
 
         <!-- проба здобута -->
@@ -1328,7 +1343,7 @@ window.Tochky = (function () {
   }
   if (/podaty/.test(location.hash) || hm) show(1);
 
-  let kod = '', imena = [], RR = [];   // RR — рядки «Проб» з книги: {im, pr, t, st, d, ryadok, zt, kp}
+  let kod = '', imena = [], RR = [], ROL = 'd';   // RR — рядки «Проб» з книги: {im, pr, t, st, d, ryadok, zt, kp}
   const S = {pr: '', im: new Set(), tt: new Set()};
   let pidtvPam = '';   // «Хто підписав» — пам'ятаємо, поки сторінка відкрита
 
@@ -1336,7 +1351,7 @@ window.Tochky = (function () {
   const DEMO_IM = ['Олесь', 'Мирося', 'Дана', 'Ярко', 'Соломія', 'Остап', 'Зоряна'];
   const DDB = [];
   if (DEMO) {
-    const r = (im, pr, t, d, st) => DDB.push({im, pr, t, st: st || 'виконано', d, ryadok: 4 + DDB.length, zt: d < '2026-10-10', kp: false});
+    const r = (im, pr, t, d, st) => DDB.push({im, pr, t, st: st || 'виконано', d, ryadok: 4 + DDB.length, zt: d < '2026-10-10', kp: false, pt: 'впорядник Тарас'});
     const vsi1 = tochky('1-ша проба').map(x => x.t);
     DEMO_IM.slice(0, 6).forEach(im => { for (let t = 1; t <= 11; t++) r(im, 'прихильник', String(t), '2026-09-' + String(5 + (t % 4) * 7).padStart(2, '0')); r(im, 'прихильник', 'посвідка', '2026-10-03', 'здобуто'); });
     for (let t = 1; t <= 11; t++) r('Зоряна', 'прихильник', String(t), t < 7 ? '2026-10-24' : '2026-11-07');
@@ -1347,16 +1362,24 @@ window.Tochky = (function () {
   async function zapyt(t) {
     if (DEMO) {
       await new Promise(r => setTimeout(r, 450));
-      if (t.kod !== '1234') return {ok: false, pomylka: 'Невірний код гуртка.'};
-      if (t.dija === 'imena') return {ok: true, imena: DEMO_IM};
+      if (t.kod !== '1234' && t.kod !== '123456') return {ok: false, pomylka: 'Невірний код гуртка.'};
+      if (t.dija === 'imena') return {ok: true, imena: DEMO_IM, rol: t.kod === '123456' ? 'v' : 'd'};
       if (t.dija === 'proby') return {ok: true, ryadky: DDB.map(x => Object.assign({}, x)), indeks: {}};
       if (t.dija === 'probyZapys') {
         const zapysano = [], vzhe = [];
         t.imena.forEach(im => t.tochky.forEach(tt => {
           if (DDB.some(x => x.im === im && x.pr === t.proba && x.t === tt)) { vzhe.push({im, t: tt}); return; }
-          const ryadok = 4 + DDB.length; DDB.push({im, pr: t.proba, t: tt, st: 'виконано', d: t.data, ryadok, zt: false, kp: false}); zapysano.push({im, t: tt, ryadok, kvytok: 'q' + ryadok});
+          const ryadok = 4 + DDB.length; DDB.push({im, pr: t.proba, t: tt, st: 'виконано', d: t.data, ryadok, zt: false, kp: false, pt: t.pidtv || ''}); zapysano.push({im, t: tt, ryadok, kvytok: 'q' + ryadok});
         }));
         return {ok: true, zapysano, vzhe};
+      }
+      if (t.dija === 'probyVypravyty' || t.dija === 'probyPrybraty') {
+        const tsili = (t.kvytky || []).map(k => DDB.find(x => 'q' + x.ryadok === k)).concat((t.ryadky || []).map(o => DDB.find(x => x.ryadok === o.ryadok)));
+        if (!tsili.length || tsili.some(x => !x)) return {ok: false, pomylka: 'Цього запису вже немає.'};
+        if (ROL !== 'v' && (t.ryadky || []).length && tsili.some(x => x.zt)) return {ok: false, pomylka: 'Цю точку вже перевірив виховник — змінити її може лише він.'};
+        if (t.dija === 'probyPrybraty') { tsili.forEach(x => DDB.splice(DDB.indexOf(x), 1)); return {ok: true, prybrano: tsili.length}; }
+        if (t.data > new Date().toISOString().slice(0, 10)) return {ok: false, pomylka: 'Дата ще не настала — перевірте.'};
+        tsili.forEach(x => { x.d = t.data; if (t.pidtv !== undefined) x.pt = t.pidtv; if (ROL === 'v') x.zt = true; }); return {ok: true, vypravleno: tsili.length};
       }
       if (t.dija === 'skasuvatyMnoho') { let n = 0; t.kvytky.forEach(k => { const i = DDB.findIndex(x => 'q' + x.ryadok === k); if (i >= 0) { DDB.splice(i, 1); n++; } }); return {ok: n > 0, skasovano: n}; }
       if (t.dija === 'zapys') {
@@ -1383,7 +1406,7 @@ window.Tochky = (function () {
     try {
       const v = await zapyt({kod: k, dija: 'imena'});
       if (!v.ok) throw new Error(v.pomylka || 'Не вдалося увійти.');
-      kod = k; imena = (v.imena || []).slice().sort((a, b) => String(a).localeCompare(String(b), 'uk'));
+      kod = k; ROL = v.rol || 'd'; imena = (v.imena || []).slice().sort((a, b) => String(a).localeCompare(String(b), 'uk'));
       await zavantazhyty();
       $('z-kod').value = ''; $('z-lock').hidden = true;
       const opts = '<option value="">— виберіть —</option>' + imena.map(im => `<option>${esc(im)}</option>`).join('') + '<option>виховник</option>';
@@ -1468,6 +1491,9 @@ window.Tochky = (function () {
         else if (N) h += `<div class="br">Бракує: ${esc(stysno(brak))}</div>`;
         if (!N || !brak.length) h += `<button class="btn ${N && !brak.length ? 'ok' : ''} pz" type="button" data-pos="${esc(im)}">Проба здобута →</button>`;
       }
+      const oid = 'o:' + im;
+      h += `<button class="lnkb" type="button" data-dt="${esc(im)}">${RED[oid] ? 'сховати точки й дати' : 'точки й дати — виправити'}</button>`;
+      if (RED[oid]) h += `<div class="red" data-red="${esc(oid)}">${redHtml(oid)}</div>`;
       h += '</div>';
     });
     if (N && lyudy.length) {
@@ -1480,11 +1506,13 @@ window.Tochky = (function () {
   }
   $('z-oh').addEventListener('click', e => {
     const b = e.target.closest('[data-pos]'); if (b) return posVidkryty(b.dataset.pos);
-    if (e.target.id === 'z-posb') { const im = $('z-posim').value; if (im) posVidkryty(im); else $('z-posim').focus(); }
+    const dt = e.target.closest('[data-dt]');
+    if (dt) { const oid = 'o:' + dt.dataset.dt; if (RED[oid]) delete RED[oid]; else RED[oid] = {rows: redRows(dt.dataset.dt), sel: new Set()}; return malOhliad(); }
+    redKlik(e);
   });
 
   /* ---------- вибір ---------- */
-  $('z-pr').addEventListener('click', e => { const b = e.target.closest('[data-pr]'); if (!b || b.dataset.pr === S.pr) return; S.pr = b.dataset.pr; S.tt.clear(); malVse(); });
+  $('z-pr').addEventListener('click', e => { const b = e.target.closest('[data-pr]'); if (!b || b.dataset.pr === S.pr) return; S.pr = b.dataset.pr; S.tt.clear(); Object.keys(RED).forEach(k => { if (k !== 'ost') delete RED[k]; }); malVse(); });
   $('z-im').addEventListener('click', e => {
     const b = e.target.closest('[data-i]'); if (!b) return; const im = imena[+b.dataset.i];
     if (S.im.has(im)) S.im.delete(im); else S.im.add(im);
@@ -1499,7 +1527,7 @@ window.Tochky = (function () {
   $('z-tt').addEventListener('keydown', e => { if (e.target.dataset && e.target.dataset.tk === 'vl' && e.key === 'Enter') { e.preventDefault(); $('z-tt').querySelector('[data-tk="vlb"]').click(); } });
 
   /* ---------- надіслати ---------- */
-  let ostanni = [];   // квитки щойно надісланого — для «Скасувати»
+  let ostanni = [];   // квитки щойно надісланого — для «Скасувати» і «Виправити»
   $('z-send').addEventListener('click', async () => {
     const msg = $('z-msg'), zle = t => { msg.textContent = t; msg.style.color = 'var(--d-t)'; };
     msg.style.color = '';
@@ -1518,10 +1546,10 @@ window.Tochky = (function () {
       const v = await zapyt({kod, dija: 'probyZapys', proba: S.pr, imena: [...S.im], tochky: [...S.tt], data: d, pidtv: pidtvPam, prymitka: $('z-prym').value.trim(), khto: $('z-khto').value});
       if (!v.ok) throw new Error(v.pomylka || 'Книга не прийняла запис.');
       ostanni = (v.zapysano || []).map(x => x.kvytok).filter(Boolean);
-      const po = {}; (v.zapysano || []).forEach(x => { (po[x.im] = po[x.im] || []).push(x.t); });
       const n = (v.zapysano || []).length;
       $('z-sum').textContent = `${nazvaPr(S.pr)}, ${dd(d)}: ${n} ${slovo(n, 'точка', 'точки', 'точок')}.` + ((v.vzhe || []).length ? ` Уже були — пропущено: ${v.vzhe.length}.` : '');
-      $('z-lst').innerHTML = Object.keys(po).map(im => `<li><b>${esc(im)}</b> — ${esc(po[im].join(', '))}</li>`).join('');
+      RED.ost = {rows: (v.zapysano || []).map(x => ({ryadok: x.ryadok, kv: x.kvytok, im: x.im, pr: S.pr, t: x.t, d, pt: pidtvPam, zt: false})), sel: new Set(), imena: true};
+      redMal('ost');
       $('z-undo').hidden = !ostanni.length; $('z-undos').hidden = true; $('z-undo').disabled = false;
       await zavantazhyty().catch(() => {});
       $('z-form').hidden = true; $('z-done').hidden = false; malOhliad(); window.scrollTo({top: $('z-done').getBoundingClientRect().top + scrollY - 20, behavior: 'smooth'});
@@ -1534,11 +1562,87 @@ window.Tochky = (function () {
     try {
       const v = await zapyt({kod, dija: 'skasuvatyMnoho', kvytky: ostanni, khto: $('z-khto').value});
       if (!v.ok) throw new Error(v.pomylka || 'Не вдалося скасувати.');
-      ostanni = []; st.className = 'fs ok'; st.textContent = '✓ Скасовано (' + v.skasovano + '). У книзі, в аркуші «Зміни», лишився слід, що було.';
-      $('z-sum').textContent = 'Скасовано — у книзі цього вже немає.'; $('z-lst').innerHTML = ''; b.hidden = true;
+      ostanni = []; RED.ost = null; $('z-red').innerHTML = ''; st.className = 'fs ok'; st.textContent = '✓ Скасовано (' + v.skasovano + '). У книзі, в аркуші «Зміни», лишився слід, що було.';
+      $('z-sum').textContent = 'Скасовано — у книзі цього вже немає.'; b.hidden = true;
       await zavantazhyty().catch(() => {}); malOhliad();
     } catch (x) { st.className = 'fs bad'; st.textContent = merezha(x, 'Немає зв\'язку — спробуйте ще раз.'); b.disabled = false; }
   });
+
+  /* ---------- точки кнопками: виправити дату / хто підписав, прибрати (14.12) ----------
+     RED[id] = {rows:[{ryadok, kv?, im, pr, t, d, pt, zt}], sel:Set(ryadok), imena:показувати імена, conf:питання «прибрати?»}
+     id 'ost' — щойно надіслане (квитки), 'o:Ім'я' — усі записи людини з цієї проби (рядки) */
+  const RED = {};
+  function redRows(im) { return RR.filter(x => x.im === im && x.pr === S.pr).map(x => Object.assign({}, x)); }
+  function redHtml(id) {
+    const R = RED[id], g = {}, ord = [];
+    R.rows.forEach(x => { const k = [x.im, x.d, x.pt || ''].join('|'); if (!g[k]) { g[k] = []; ord.push(k); } g[k].push(x); });
+    ord.sort((a, b) => a.split('|')[1].localeCompare(b.split('|')[1]));
+    const mozhna = x => ROL === 'v' || !x.zt || x.kv;
+    let h = `<p class="hint2">Торкніться точки (однієї чи кількох), щоб виправити дату, хто підписав, або прибрати зайву.</p>`;
+    ord.forEach(k => {
+      const [im, d, pt] = k.split('|'), rr = g[k], zak = rr.some(x => !mozhna(x));
+      h += `<div class="rh">${R.imena ? '<b>' + esc(im) + '</b> · ' : ''}<b>${d ? esc(dd(d)) : 'без дати'}</b>${pt ? ' · підписав: ' + esc(pt) : ''}${zak ? ' · <span class="zt">перевірено виховником — змінює лише він</span>' : ''}</div><div class="rch">` +
+        rr.map(x => `<button class="tch${R.sel.has(x.ryadok) ? ' on' : ''}" type="button" data-r="${x.ryadok}"${mozhna(x) ? '' : ' disabled'}>${esc(x.t)}</button>`).join('') + '</div>';
+    });
+    const vyb = R.rows.filter(x => R.sel.has(x.ryadok));
+    if (vyb.length) {
+      const odn = f => vyb.every(x => x[f] === vyb[0][f]) ? vyb[0][f] : '';
+      h += `<div class="rp"><p class="rv">Вибрано: <b>${esc(vyb.map(x => (R.imena && new Set(vyb.map(y => y.im)).size > 1 ? x.im + ' ' : '') + x.t).join(', '))}</b></p>` +
+        `<div class="row2"><label class="f"><span>Дата підпису</span><input class="in" type="date" data-f="d" value="${esc(odn('d') || '')}" max="${den()}"></label>` +
+        `<label class="f"><span>Хто підписав</span><input class="in" data-f="pt" list="dl-pidtv" maxlength="40" value="${esc(odn('pt') || '')}"></label></div>` +
+        `<div class="btns"><button class="btn main" type="button" data-a="zb">Зберегти</button>` +
+        (R.conf ? `<button class="btn" type="button" data-a="tak" style="border-color:var(--d-t);color:var(--d-t)">Так, прибрати ${vyb.length} ${slovo(vyb.length, 'точку', 'точки', 'точок')}</button>`
+                : `<button class="btn" type="button" data-a="pr">Прибрати вибрані</button>`) +
+        `</div><button class="lnkb" type="button" data-a="zn">зняти вибір</button></div>`;
+    }
+    if (R.msg) h += `<p class="fs ${R.msg[0]}">${esc(R.msg[1])}</p>`;
+    return h;
+  }
+  function redBox(id) { return id === 'ost' ? $('z-red') : $('z-oh').querySelector(`.red[data-red="${CSS.escape(id)}"]`); }
+  function redMal(id) { const b = redBox(id); if (b && RED[id]) { b.innerHTML = redHtml(id); b.dataset.red = id; } }
+  function redZapyt(R, vyb) {
+    const kv = vyb.filter(x => x.kv).map(x => x.kv);
+    return kv.length === vyb.length ? {kvytky: kv} : {ryadky: vyb.map(x => ({ryadok: x.ryadok, im: x.im, pr: x.pr, t: x.t, d: x.d}))};
+  }
+  async function redDija(id, a, box) {
+    const R = RED[id]; if (!R) return;
+    const vyb = R.rows.filter(x => R.sel.has(x.ryadok));
+    if (a === 'zn') { R.sel.clear(); R.conf = false; R.msg = null; return redMal(id); }
+    if (a === 'pr') { R.conf = true; R.msg = null; return redMal(id); }
+    const khto = $('z-khto').value;
+    if (!khto) { R.msg = ['bad', 'Угорі у формі виберіть «Хто записав» — і натисніть ще раз.']; return redMal(id); }
+    let zap;
+    if (a === 'zb') {
+      const d = box.querySelector('[data-f="d"]').value, pt = box.querySelector('[data-f="pt"]').value.trim();
+      if (!d) { R.msg = ['bad', 'Вкажіть дату — як на бланку.']; return redMal(id); }
+      if (d > den()) { R.msg = ['bad', 'Дата ще не настала — перевірте.']; return redMal(id); }
+      if (!pt) { R.msg = ['bad', 'Напишіть, хто підписав — як на бланку.']; return redMal(id); }
+      if (vyb.every(x => x.d === d && (x.pt || '') === pt)) { R.msg = ['bad', 'Нічого не змінено.']; return redMal(id); }
+      zap = Object.assign({kod, dija: 'probyVypravyty', data: d, pidtv: pt, khto}, redZapyt(R, vyb));
+    } else zap = Object.assign({kod, dija: 'probyPrybraty', khto}, redZapyt(R, vyb));
+    box.querySelectorAll('.rp button').forEach(b => b.disabled = true);
+    try {
+      const v = await zapyt(zap);
+      if (!v.ok) throw new Error(v.pomylka || 'Книга не прийняла.');
+      const tt = vyb.map(x => x.t).join(', ');
+      if (a === 'zb') { vyb.forEach(x => { x.d = zap.data; x.pt = zap.pidtv; }); pidtvPam = zap.pidtv; R.msg = ['ok', '✓ Виправлено: ' + tt + ' — ' + dd(zap.data) + ', підписав: ' + zap.pidtv + '. Слід — в аркуші «Зміни».']; }
+      else { R.rows = R.rows.filter(x => !R.sel.has(x.ryadok)); if (id === 'ost') { const pr = new Set(vyb.map(x => x.kv)); ostanni = ostanni.filter(k => !pr.has(k)); $('z-undo').hidden = !ostanni.length; } R.msg = ['ok', '✓ Прибрано: ' + tt + '. Слід — в аркуші «Зміни».']; }
+      R.sel.clear(); R.conf = false;
+      await zavantazhyty().catch(() => {});
+      if (id !== 'ost') R.rows = redRows(id.slice(2));
+      if (id === 'ost' && !R.rows.length) $('z-sum').textContent = 'Усе надіслане прибрано — у книзі цього вже немає.';
+      malOhliad(); redMal(id);
+    } catch (x) { R.msg = ['bad', merezha(x, 'Немає зв\'язку — спробуйте ще раз.')]; R.conf = false; redMal(id); }
+  }
+  function redKlik(e) {
+    const box = e.target.closest('.red[data-red]'); if (!box) return false;
+    const id = box.dataset.red, R = RED[id]; if (!R) return false;
+    const ch = e.target.closest('[data-r]');
+    if (ch) { const r = +ch.dataset.r; R.sel.has(r) ? R.sel.delete(r) : R.sel.add(r); R.conf = false; R.msg = null; redMal(id); return true; }
+    const b = e.target.closest('[data-a]'); if (b) { redDija(id, b.dataset.a, box); return true; }
+    return true;
+  }
+  $('z-red').addEventListener('click', redKlik);
 
   /* ---------- проба здобута: рядок «посвідка» + копія бланка ---------- */
   let POS = null;
