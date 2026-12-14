@@ -437,9 +437,20 @@ button{cursor:pointer}
   document.getElementById('parts').innerHTML = P.map(p => `<article class="part${p.sl ? ' sl' : ''}"><div class="ph"><h3>${esc(p.t)}</h3><span class="tag">${esc(p.v)}</span></div><p>${esc(p.o)}</p><ul class="sh">${p.s.map(li).join('')}</ul></article>`).join('');
 })();
 </script>
-<style>header.top{position:sticky;top:0;z-index:30;background:var(--bg);will-change:transform}</style>
-<script>(function(){var h=document.querySelector('header.top');if(!h)return;var y0=scrollY,o=0,t=0;
-/* шапка їде за пальцем, як шапка Chrome: униз — ховається на стільки, на скільки прогорнули, угору — так само виїжджає (власник 14.12) */
-addEventListener('scroll',function(){if(t)return;t=requestAnimationFrame(function(){t=0;var y=Math.max(0,scrollY),H=h.offsetHeight;o=Math.min(H,Math.max(0,o+(y-y0)));if(y<=0)o=0;y0=y;h.style.transform=o?'translateY(-'+o+'px)':'';});},{passive:true});})();</script>
+<!-- Шапка їде за прокруткою, як шапка Chrome (власник 14.12): униз — ховається на стільки, на скільки прогорнули, угору — так само виїжджає.
+     Фон шапки — на всю ширину екрана (а не «цеглинка» ширини вмісту); декоративна лінія під шапкою — своя, як була (власник 14.12). Нічого не вилазить за край екрана (overflow-x: clip — не ламає sticky).
+     Спільне для «Документів», головної й бібліотеки (вставляють збирачі; ігри, пульт і проєктор — без неї). -->
+<style>
+html,body{overflow-x:clip}
+header.top{position:sticky;top:0;z-index:30;will-change:transform}
+header.top::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);width:100vw;background:var(--shapka-bg,#1b1d21);z-index:-1;pointer-events:none}
+</style>
+<script>(function(){var h=document.querySelector('header.top');if(!h)return;
+var cs=getComputedStyle(h),e=h,bg='';while(e&&e!==document.documentElement){var c=getComputedStyle(e).backgroundColor;if(c&&c!=='transparent'&&!/rgba\(.*,\s*0\)$/.test(c)){bg=c;break;}e=e.parentElement;}
+h.style.setProperty('--shapka-bg',bg||getComputedStyle(document.body).backgroundColor||'#1b1d21');
+var y0=scrollY,o=0,t=0;
+function krok(){t=0;var y=Math.max(0,scrollY),H=h.offsetHeight;o=Math.min(H,Math.max(0,o+(y-y0)));if(y<=0)o=0;y0=y;h.style.transform=o?'translateY(-'+o+'px)':'';}
+addEventListener('scroll',function(){if(!t)t=requestAnimationFrame(krok);},{passive:true});})();</script>
+
 </body>
 </html>
