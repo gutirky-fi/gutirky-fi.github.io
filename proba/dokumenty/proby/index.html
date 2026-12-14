@@ -1260,7 +1260,7 @@ var Khto = (function () {
         '.khto-z button:hover{color:var(--body)}';   // як продовження сірої підказки; натискається лише підкреслене
       document.head.appendChild(st);
       rad = document.createElement('p'); rad.className = 'khto-r'; rad.hidden = true; rad.innerHTML = 'Записує: <b></b>';
-      zm = document.createElement('p'); zm.className = 'khto-z'; zm.hidden = true; zm.innerHTML = 'Записує не та людина — <button type="button">змінити ім\'я</button>.';
+      zm = document.createElement('p'); zm.className = 'khto-z'; zm.hidden = true; zm.innerHTML = 'Записує не та людина — змінити <button type="button">ім\'я</button>.';
       // «Записує: …» — одразу над «Надіслати»; «змінити» — у самому низу форми, під повідомленням (власник 14.12)
       var fm = sel.closest('form, .card') || document.body, kn = fm.querySelector('#z-send'), kin = null;
       ['#z-send', '#z-msg'].forEach(function (q) { var e = fm.querySelector(q); if (e && (!kin || (kin.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING))) kin = e; });
