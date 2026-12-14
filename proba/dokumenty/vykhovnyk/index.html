@@ -1259,7 +1259,18 @@ window.Tochky = (function () {
   function hurtokPidkazka() {   // нова книга без учасників — «Беру гурток» стає головною підказкою (14.11)
     $('go-hg-wrap').hidden = !!imena.length;   // верхня картка — лише коли книга порожня; завжди є секція «Раз на гурток» унизу
   }
-  function ekran(id) { if (id === 'v-hub' && kod) { chekajutZavantazhyty(); kasaZavantazhyty(); } ['v-lock-wrap', 'v-hub', 'v-ps', 'v-nv', 'v-kp', 'v-pp', 'v-gm', 'v-zp'].forEach(k => { $(k).hidden = k !== id; }); const bk = document.querySelector('header.top .back'); if (bk) bk.hidden = !(id === 'v-lock-wrap' || id === 'v-hub');   /* усередині — лише свої «Назад» (14.11) */ scrollTo({top: document.querySelector('.hero').offsetTop + document.querySelector('.hero').offsetHeight - 20, behavior: 'smooth'}); }
+  /* «назад» телефона чи свайп у розділі (Після сходин, Перевірка каси…) — закриває розділ до плиток, а не виходить зі сторінки (14.12):
+     відкрили розділ — окремий крок в історії (адреса та сама); свої кнопки «Назад» і «назад» телефона ведуть однаково */
+  function ekran(id, zPop) {
+    const vnutr = id !== 'v-hub' && id !== 'v-lock-wrap', st = !!(history.state && history.state.vEk);
+    if (!zPop) {
+      if (vnutr && !st) history.pushState({vEk: 1}, '');
+      else if (!vnutr && st) { if (id === 'v-hub') { history.back(); return; } history.replaceState(null, ''); }
+    }
+    ekranTak(id);
+  }
+  addEventListener('popstate', () => { if (!(history.state && history.state.vEk) && $('v-hub') && $('v-hub').hidden && $('v-lock-wrap').hidden) ekranTak('v-hub'); });
+  function ekranTak(id) { if (id === 'v-hub' && kod) { chekajutZavantazhyty(); kasaZavantazhyty(); } ['v-lock-wrap', 'v-hub', 'v-ps', 'v-nv', 'v-kp', 'v-pp', 'v-gm', 'v-zp'].forEach(k => { $(k).hidden = k !== id; }); const bk = document.querySelector('header.top .back'); if (bk) bk.hidden = !(id === 'v-lock-wrap' || id === 'v-hub');   /* усередині — лише свої «Назад» (14.11) */ scrollTo({top: document.querySelector('.hero').offsetTop + document.querySelector('.hero').offsetHeight - 20, behavior: 'smooth'}); }
   $('z-lock').addEventListener('submit', async e => {
     e.preventDefault();
     const k = $('z-kod').value.trim(); if (!k) return $('z-kod').focus();
