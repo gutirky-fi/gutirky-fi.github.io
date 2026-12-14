@@ -1767,7 +1767,7 @@ window.Nazvy = (function () {
   $('z-side').innerHTML = (K.ohliad ? '<div class="card ohc" id="z-oh" hidden></div>' : '') + (K.hroshi ? '<div class="card hrc" id="z-hr" hidden></div>' : '') + (K.vytiah ? '<div class="card vtc" id="z-vt" hidden></div>' : '') + [['Куди це піде', K.kudy]].concat(K.pravylo ? [['Що є доказом', K.pravylo]] : [], [['Що лишається на телефоні', ['Нічого з записів: після «Надіслати» форма чиста.', 'Код не зберігається — після «Вийти» або закриття сторінки треба ввести знову.']],
     ['Немає мережі?', ['Відкрийте «Бланк», запишіть на папері, а вдома перенесіть сюди.']]])
     .map(([h, l]) => `<div class="card"><h3>${esc(h)}</h3><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('');
-  if (K.yak) $('z-polia').insertAdjacentHTML('beforebegin', `<details class="yak"><summary>Як заповнювати<small>коротко, за випадками</small></summary><dl>${K.yak.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>${K.arkush ? `<p style="margin:10px 0 0;font-size:14px;color:var(--mut)">Як цей запис лягає в книгу гуртка (аркуш «${esc(K.arkush)}») — <a href="../knyha/#arkush-${esc(String(K.arkush).toLowerCase().replace(/\s+/g, '-'))}">докладніше</a></p>` : ''}</details>`);   // посилання прямо на аркуш у «Книзі гуртка» (14.12)
+  if (K.yak) $('z-polia').insertAdjacentHTML('beforebegin', `<details class="yak"><summary>Як заповнювати<small>коротко, за випадками</small></summary><dl>${K.yak.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></details>`);
   if (K.auto) { $('z-auto').hidden = false; $('z-auto').querySelector('span').textContent = K.auto; }
 
   let kod = '', imena = [];
