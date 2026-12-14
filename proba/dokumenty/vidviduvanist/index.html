@@ -1113,11 +1113,11 @@ var Khto = (function () {
     if (!rad) {
       var st = document.createElement('style');
       st.textContent = '.khto-r{margin:0 0 10px;font-size:15px;color:var(--mut)}.khto-r b{color:var(--ink);font-weight:700}' +
-        '.khto-z{display:block;margin:14px auto 0;background:none;border:0;padding:2px 6px;font:inherit;font-size:13px;color:var(--mut);opacity:.8;cursor:pointer}' +
-        '.khto-z:hover{text-decoration:underline;opacity:1}';
+        '.khto-z{display:block;width:100%;margin:2px 0 0;background:none;border:0;padding:0;font:inherit;font-size:15px;color:var(--mut);text-align:center;cursor:pointer}' +
+        '.khto-z:hover{color:var(--body)}';   // як продовження сірої підказки під кнопкою — не вирізняється
       document.head.appendChild(st);
       rad = document.createElement('p'); rad.className = 'khto-r'; rad.hidden = true; rad.innerHTML = 'Записує: <b></b>';
-      zm = document.createElement('button'); zm.type = 'button'; zm.className = 'khto-z'; zm.hidden = true; zm.textContent = 'змінити ім\'я';
+      zm = document.createElement('button'); zm.type = 'button'; zm.className = 'khto-z'; zm.hidden = true; zm.textContent = 'Записує не та людина — змінити ім\'я.';
       // «Записує: …» — одразу над «Надіслати»; «змінити» — у самому низу форми, під повідомленням (власник 14.12)
       var fm = sel.closest('form, .card') || document.body, kn = fm.querySelector('#z-send'), kin = null;
       ['#z-send', '#z-msg'].forEach(function (q) { var e = fm.querySelector(q); if (e && (!kin || (kin.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING))) kin = e; });
