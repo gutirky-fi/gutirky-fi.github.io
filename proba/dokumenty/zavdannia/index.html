@@ -3209,10 +3209,15 @@ window.Nazvy = (function () {
   }
 })();
 </script>
-<style>header.top{position:sticky;top:0;z-index:30;background:var(--bg);will-change:transform}</style>
-<script>(function(){var h=document.querySelector('header.top');if(!h)return;var y0=scrollY,o=0,t=0;
-/* шапка їде за пальцем, як шапка Chrome: униз — ховається на стільки, на скільки прогорнули, угору — так само виїжджає (власник 14.12) */
+<!-- Шапка їде за прокруткою, як шапка Chrome (власник 14.12): униз — ховається на стільки, на скільки прогорнули, угору — так само виїжджає.
+     Спільне для «Документів», головної й бібліотеки (вставляють збирачі; ігри, пульт і проєктор — без неї). -->
+<style>header.top{position:sticky;top:0;z-index:30;will-change:transform}</style>
+<script>(function(){var h=document.querySelector('header.top');if(!h)return;
+var e=h,bg='';while(e&&e!==document.documentElement){var c=getComputedStyle(e).backgroundColor;if(c&&c!=='transparent'&&!/rgba\(.*,\s*0\)$/.test(c)){bg=c;break;}e=e.parentElement;}
+h.style.background=bg||getComputedStyle(document.body).backgroundColor||'#181a1d';
+var y0=scrollY,o=0,t=0;
 addEventListener('scroll',function(){if(t)return;t=requestAnimationFrame(function(){t=0;var y=Math.max(0,scrollY),H=h.offsetHeight;o=Math.min(H,Math.max(0,o+(y-y0)));if(y<=0)o=0;y0=y;h.style.transform=o?'translateY(-'+o+'px)':'';});},{passive:true});})();</script>
+
 <script>/* Підказки під полем — СПІЛЬНІ для всіх полів з list="dl-…" у «Документах» (13.12.2026).
    Навіщо: вбудований список браузера на телефоні шукає лише з початку рядка («гутірка «Кер…»), тож «кер» чи «впор» нічого не знаходили.
    Тепер: свій список, як пошук на головній — спершу назви, що починаються з введеного, далі збіг з початком слова, далі будь-де;
