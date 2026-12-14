@@ -1753,5 +1753,11 @@ var y0=scrollY,o=0,t=0;
 function krok(){t=0;var y=Math.max(0,scrollY),H=h.offsetHeight;o=Math.min(H,Math.max(0,o+(y-y0)));if(y<=0)o=0;y0=y;h.style.transform=o?'translateY(-'+o+'px)':'';}
 addEventListener('scroll',function(){if(!t)t=requestAnimationFrame(krok);},{passive:true});})();</script>
 
+<script>/* Стрілка «назад» (a.back, #nazad): прийшли з нашого сайту — повертає туди ж, звідки прийшли (як в іграх і гутірках);
+   відкрили з QR чи посилання — веде, куди вказано в посиланні. Власник 14.12: «щоб зручно ходити по сайту й вертатись куди треба». */
+(function(){var rf;try{rf=document.referrer&&new URL(document.referrer);}catch(x){}
+if(!(rf&&rf.origin===location.origin&&rf.pathname!==location.pathname&&history.length>1))return;
+document.querySelectorAll('a.back, a#nazad').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();history.back();});});})();</script>
+
 </body>
 </html>

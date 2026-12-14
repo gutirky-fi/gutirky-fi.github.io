@@ -3286,5 +3286,14 @@ addEventListener('hashchange', route); route();
 })();
 
 </script>
+<script>/* «Назад» зі сторінки гутірки чи матеріалів: прийшли з нашого сайту — повертає туди ж, звідки прийшли (як в іграх);
+   відкрили з QR чи посилання — у розділ за замовчуванням (Виховники / Юнацтво). Власник 14.12: з матеріалів виховника → «що побачать юнаки» → назад до матеріалів. */
+(function(){var rf;try{rf=document.referrer&&new URL(document.referrer);}catch(x){}
+if(!(rf&&rf.origin===location.origin&&rf.pathname!==location.pathname&&history.length>1))return;
+var holovna=rf.pathname==='/'||rf.pathname==='/index.html';
+['#home-back','#plan > .back','#yunakam > .back'].forEach(function(s){var b=document.querySelector(s);if(!b)return;
+ if(!holovna)b.textContent='← Назад';
+ b.addEventListener('click',function(e){e.preventDefault();history.back();});});})();</script>
+
 </body>
 </html>
