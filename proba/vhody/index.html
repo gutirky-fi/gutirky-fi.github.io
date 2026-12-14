@@ -306,11 +306,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tl-grid small{display:block;margin-top:5px;color:var(--mut);font-weight:600;font-size:14px;line-height:1.35}
 .tl-grid .go{margin-left:auto;padding-left:8px;font-style:normal;font-weight:700;font-size:24px;color:#62cf93}
 @media (max-width:480px){.tl-grid{grid-template-columns:1fr}}
-/* «Мій гурток» на сторінці «Юнацтво» — смужка до «Документів гуртка» одразу під заголовком (21.11) */
+/* «Мій гурток» на сторінці «Юнацтво» — смужка до «Діловодства гуртка» одразу під заголовком (21.11) */
 .ybar{display:flex;align-items:center;gap:14px;margin:0 0 28px;padding:14px 20px;border-radius:var(--s-r-plytka,18px);border:1px solid var(--ln);border-left:5px solid #c8284a;background:var(--card);color:var(--ink);text-decoration:none;transition:border-color .15s,background .15s}
 .ybar svg{width:26px;height:26px;color:#ff7d99;flex:none}.ybar b{display:block;font:600 19px/1.1 var(--disp);letter-spacing:.04em;text-transform:uppercase}.ybar span{display:block;color:var(--mut);font-size:14.5px;margin-top:3px}.ybar i{margin-left:auto;font-style:normal;font-size:22px;color:#ff7d99}
 .ybar:hover,.ybar:focus-visible{border-color:#c8284a;background:rgba(200,40,74,.1)}
-/* «Вхід виховника» — пряма кнопка до записів гуртка (Документи гуртка), поруч із вкладками; зелена, як усе виховницьке */
+/* «Вхід виховника» — пряма кнопка до записів гуртка (Діловодство гуртка), поруч із вкладками; зелена, як усе виховницьке */
 .vright{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .vdoor{display:inline-flex;align-items:center;gap:9px;min-height:var(--s-h,50px);padding:0 18px;border-radius:var(--s-r-pil,99px);border:1px solid var(--vyh);background:rgba(61,175,110,.12);color:var(--vyh-t);font:700 16px var(--txt);text-decoration:none;transition:background .15s}
 .vdoor svg{width:19px;height:19px;flex:none}
@@ -1410,7 +1410,7 @@ const ALSO = [
   ['#yun', 'Усе для юнацтва', 'Вмілості, «Вивчай сам», «Перевір себе» — те саме, що бачать юнаки.', 'Відкрити', COL.yun],
   ['#vsi', 'Для всіх', 'Підказки, співаник, цікаве.', 'Відкрити', COL.vsi],
   ['skob', 'Гра «Потужний СКОБ!»', 'Вікторина з телефонів юнаків — є наприкінці кожної гутірки.', 'Як це працює', COL.vyh],
-  ['/proba/dokumenty/?demo', 'Документи гуртка', 'Бланки, форми й звіти для діловодів: відвідуваність, каса, проби, вмілості. У розробці.', 'Відкрити', COL.vyh],
+  ['/proba/dokumenty/?demo', 'Діловодство гуртка', 'Бланки, форми й звіти для діловодів: відвідуваність, каса, проби, вмілості. У розробці.', 'Відкрити', COL.vyh],
   ['bingo/', 'Пластове бінго', 'Кульки на екрані, картки на телефонах або папері. Числа чи слова з «Кераміки України».', 'Грати', '#ffc247']
 ];
 const isIn = () => store.get(K_CODE) === true || UNLOCK;
