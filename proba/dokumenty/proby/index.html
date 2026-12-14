@@ -1237,33 +1237,35 @@ window.Tochky = (function () {
    Виховник (свій код) — завжди «виховник», поле сховане, рядка немає.
    Khto.init(select, {vykh}) — після того, як у select з'явились імена; Khto.mal() — якщо value змінили з коду. */
 var Khto = (function () {
-  var KL = 'dokumenty:khto', sel = null, rad = null;
+  var KL = 'dokumenty:khto', sel = null, rad = null, zm = null;   // rad — «Записує: …» над «Надіслати»; zm — «змінити» в самому низу
   function pam() { try { return localStorage.getItem(KL) || ''; } catch (x) { return ''; } }
   function zber(v) { try { localStorage.setItem(KL, v); } catch (x) {} }
   function lbl() { return sel.closest('label'); }
   function ye(v) { return [].some.call(sel.options, function (o) { return o.value === v; }); }
   function mal() {
     if (!sel || !rad) return;
-    if (sel.dataset.vykh === '1') { lbl().style.display = 'none'; rad.hidden = true; return; }
+    if (sel.dataset.vykh === '1') { lbl().style.display = 'none'; rad.hidden = true; zm.hidden = true; return; }
     var skh = !!sel.value && sel.dataset.vidkryto !== '1';
     lbl().style.display = skh ? 'none' : '';
-    rad.hidden = !skh;
+    rad.hidden = !skh; zm.hidden = !skh;
     if (skh) rad.querySelector('b').textContent = sel.value;
   }
   function init(el, o) {
     sel = el;
     if (!rad) {
       var st = document.createElement('style');
-      st.textContent = '.khto-r{margin:10px 0 0;font-size:12px;color:var(--mut)}.khto-r b{font-weight:600}' +
-        '.khto-r button{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}';
+      st.textContent = '.khto-r{margin:0 0 10px;font-size:15px;color:var(--mut)}.khto-r b{color:var(--ink);font-weight:700}' +
+        '.khto-z{display:block;margin:14px auto 0;background:none;border:0;padding:2px 6px;font:inherit;font-size:13px;color:var(--mut);opacity:.8;cursor:pointer}' +
+        '.khto-z:hover{text-decoration:underline;opacity:1}';
       document.head.appendChild(st);
-      rad = document.createElement('p'); rad.className = 'khto-r'; rad.hidden = true;
-      rad.innerHTML = 'Записує: <b></b> · <button type="button">змінити</button>';
-      // у самому низу форми — під кнопкою «Надіслати» і повідомленням під нею (власник 14.12)
-      var fm = sel.closest('form, .card') || document.body, kin = null;
+      rad = document.createElement('p'); rad.className = 'khto-r'; rad.hidden = true; rad.innerHTML = 'Записує: <b></b>';
+      zm = document.createElement('button'); zm.type = 'button'; zm.className = 'khto-z'; zm.hidden = true; zm.textContent = 'змінити ім\'я';
+      // «Записує: …» — одразу над «Надіслати»; «змінити» — у самому низу форми, під повідомленням (власник 14.12)
+      var fm = sel.closest('form, .card') || document.body, kn = fm.querySelector('#z-send'), kin = null;
       ['#z-send', '#z-msg'].forEach(function (q) { var e = fm.querySelector(q); if (e && (!kin || (kin.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING))) kin = e; });
-      if (kin) kin.after(rad); else lbl().after(rad);
-      rad.querySelector('button').addEventListener('click', function () { sel.dataset.vidkryto = '1'; mal(); sel.focus(); });
+      if (kn) kn.before(rad); else lbl().after(rad);
+      (kin || rad).after(zm);
+      zm.addEventListener('click', function () { sel.dataset.vidkryto = '1'; mal(); sel.focus(); });
       sel.addEventListener('change', function () {
         if (sel.value && sel.dataset.vykh !== '1') { zber(sel.value); sel.dataset.vidkryto = ''; }
         mal();
