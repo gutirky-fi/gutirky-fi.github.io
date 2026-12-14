@@ -1409,7 +1409,9 @@ var Khto = (function () {
   }
 })();
 </script>
-<style>header.top{position:sticky;top:0;z-index:30;background:var(--bg);transition:transform .25s ease}header.top.skh{transform:translateY(-105%)}</style>
-<script>(function(){var h=document.querySelector('header.top');if(!h)return;var y0=scrollY,t=0;addEventListener('scroll',function(){if(t)return;t=requestAnimationFrame(function(){t=0;var y=scrollY,d=y-y0;if(Math.abs(d)<6)return;h.classList.toggle('skh',d>0&&y>h.offsetHeight);y0=y;});},{passive:true});})();</script>
+<style>header.top{position:sticky;top:0;z-index:30;background:var(--bg);will-change:transform}</style>
+<script>(function(){var h=document.querySelector('header.top');if(!h)return;var y0=scrollY,o=0,t=0;
+/* шапка їде за пальцем, як шапка Chrome: униз — ховається на стільки, на скільки прогорнули, угору — так само виїжджає (власник 14.12) */
+addEventListener('scroll',function(){if(t)return;t=requestAnimationFrame(function(){t=0;var y=Math.max(0,scrollY),H=h.offsetHeight;o=Math.min(H,Math.max(0,o+(y-y0)));if(y<=0)o=0;y0=y;h.style.transform=o?'translateY(-'+o+'px)':'';});},{passive:true});})();</script>
 </body>
 </html>
