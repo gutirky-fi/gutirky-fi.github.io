@@ -587,7 +587,7 @@ html.r-old .tabs a[data-r=vsi][aria-current=page]{background:linear-gradient(var
       <h1>Юнацтво</h1>
       <p class="hand">вивчай, перевіряй себе, збирай нашивки</p>
     </section>
-    <a class="ybar" href="/dokumenty/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><div><b>Мій гурток</b><span>Діловодам: записати сходини, касу, проби й вмілості</span></div><i aria-hidden="true">→</i></a>
+    <a class="ybar" href="/proba/dokumenty/?demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><div><b>Мій гурток</b><span>Діловодам: записати сходини, касу, проби й вмілості</span></div><i aria-hidden="true">→</i></a>
     <section class="sec" aria-labelledby="h-mat">
       <h2 id="h-mat">Є матеріали<small>вивчити самому й перевірити себе</small></h2>
       <div id="mat"></div>
@@ -633,7 +633,7 @@ html.r-old .tabs a[data-r=vsi][aria-current=page]{background:linear-gradient(var
           <button type="button" role="tab" id="t-t" aria-controls="p-t" aria-selected="false" tabindex="-1">Інструменти</button>
         </div>
         <div class="vright">
-          <a class="vdoor" href="/dokumenty/vykhovnyk/" title="Записи гуртка: сходини, каса, проби, вмілості"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6v2.5H9zM9 12l1.7 1.7L14.5 10M9 17h6"/></svg><span>Вхід виховника<small> · записи гуртка</small></span><i aria-hidden="true">→</i></a>
+          <a class="vdoor" href="/proba/dokumenty/vykhovnyk/?demo" title="Записи гуртка: сходини, каса, проби, вмілості"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6v2.5H9zM9 12l1.7 1.7L14.5 10M9 17h6"/></svg><span>Вхід виховника<small> · записи гуртка</small></span><i aria-hidden="true">→</i></a>
           <button class="leave" type="button" id="leave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Вийти</button>
         </div>
       </div>
@@ -1410,7 +1410,7 @@ const ALSO = [
   ['#yun', 'Усе для юнацтва', 'Вмілості, «Вивчай сам», «Перевір себе» — те саме, що бачать юнаки.', 'Відкрити', COL.yun],
   ['#vsi', 'Для всіх', 'Підказки, співаник, цікаве.', 'Відкрити', COL.vsi],
   ['skob', 'Гра «Потужний СКОБ!»', 'Вікторина з телефонів юнаків — є наприкінці кожної гутірки.', 'Як це працює', COL.vyh],
-  ['/dokumenty/', 'Документи гуртка', 'Бланки, форми й звіти для діловодів: відвідуваність, каса, проби, вмілості. У розробці.', 'Відкрити', COL.vyh],
+  ['/proba/dokumenty/?demo', 'Документи гуртка', 'Бланки, форми й звіти для діловодів: відвідуваність, каса, проби, вмілості. У розробці.', 'Відкрити', COL.vyh],
   ['bingo/', 'Пластове бінго', 'Кульки на екрані, картки на телефонах або папері. Числа чи слова з «Кераміки України».', 'Грати', '#ffc247']
 ];
 const isIn = () => store.get(K_CODE) === true || UNLOCK;
