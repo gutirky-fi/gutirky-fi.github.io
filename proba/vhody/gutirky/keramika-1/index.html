@@ -3439,7 +3439,8 @@ addEventListener('hashchange', route); route();
    відкрили з QR чи посилання — веде, куди вказано в посиланні. Звідки прийшли — пам'ятаємо в межах вкладки (sessionStorage),
    бо «Документи» навмисно не передають адресу (захист посилання книги). Гутірки: «← Назад» замість назви розділу, коли прийшли не з головної. */
 (function(){var K='sait:ostannia',prev='';try{prev=sessionStorage.getItem(K)||'';}catch(x){}
-function zap(){try{sessionStorage.setItem(K,location.href);}catch(x){}}
+var prevT='';try{prevT=sessionStorage.getItem(K+'_t')||'';}catch(x){}
+function zap(){try{sessionStorage.setItem(K,location.href);sessionStorage.setItem(K+'_t',document.title);}catch(x){}}
 zap();addEventListener('pageshow',zap);
 var zvidky=null,st=history.state||{};
 /* звідки прийшли на ЦЮ сторінку — пам'ятаємо в самій історії: повернулись сюди стрілкою чи «назад» — те саме «звідки», навіть якщо сторінка відкрилась заново */
@@ -3447,6 +3448,19 @@ if(st.zvidky){try{zvidky=new URL(st.zvidky);}catch(x){}}
 else{[prev,document.referrer].some(function(a){try{var u=new URL(a);if(u.origin===location.origin&&u.pathname!==location.pathname){zvidky=u;return true;}}catch(x){}return false;});
  try{history.replaceState(Object.assign({},st,{zvidky:zvidky?zvidky.href:''}),'');}catch(x){}}
 if(!zvidky||history.length<2)return;
+if(!st.zvidkyT&&prevT){st=Object.assign({},history.state||{},{zvidkyT:prevT});try{history.replaceState(st,'');}catch(x){}}
+/* посилання на конкретний пункт (…#novyi-rik) з іншої нашої сторінки: пункт — на середину екрана з рамкою «Сюди вело посилання»,
+   унизу — «← Повернутися: …» (туди ж, на те саме місце сторінки). Власник 14.12, 22:59 — для всіх таких уточнень на сайті */
+if(location.hash.length>1){var ціль=null;try{ціль=document.getElementById(decodeURIComponent(location.hash.slice(1)));}catch(x){}
+ if(ціль){var css=document.createElement('style');css.textContent='.vidsylka{position:relative;outline:3px solid var(--d,#c8284a);outline-offset:6px;border-radius:10px;transition:outline-color 1s}'+
+  '.vidsylka-m{position:absolute;top:-14px;right:14px;z-index:2;font:700 12px/1 system-ui,sans-serif;letter-spacing:.03em;padding:6px 10px;border-radius:99px;background:var(--d,#c8284a);color:#fff;transition:opacity 1s}'+
+  '.vidsylka.zgasa{outline-color:transparent}.vidsylka.zgasa .vidsylka-m{opacity:0}'+
+  '.povern{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:inline-flex;align-items:center;gap:8px;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:99px;border:1px solid rgba(255,255,255,.25);background:#2a2f35;color:#fff;font:700 15px/1.2 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
+  document.head.appendChild(css);
+  var pokaz=function(){ціль.classList.add('vidsylka');var m=document.createElement('span');m.className='vidsylka-m';m.textContent='Сюди вело посилання';ціль.appendChild(m);ціль.scrollIntoView({block:'center'});setTimeout(function(){ціль.classList.add('zgasa');},7000);};
+  if(document.readyState==='complete')setTimeout(pokaz,150);else addEventListener('load',function(){setTimeout(pokaz,150);});
+  var nz=(st.zvidkyT||'').split(' — ')[0]||'назад',bt=document.createElement('button');bt.type='button';bt.className='povern';bt.textContent='← Повернутися: '+nz;
+  bt.addEventListener('click',function(){history.back();});document.body.appendChild(bt);}}
 var holovna=/^\/(proba\/vhody\/)?(index\.html)?$/.test(zvidky.pathname);
 function nazad(b,nova){if(!b||b.dataset.nazad)return;b.dataset.nazad='1';if(nova&&!holovna)b.textContent='← Назад';
  b.addEventListener('click',function(e){e.preventDefault();history.back();});}
