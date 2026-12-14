@@ -278,6 +278,8 @@ td.m.p{color:#16633a}td.m.v{color:#8a5a00}td.m.x{color:#a01d3a}
 html.vykh{--d:#3daf6e;--d-t:#62cf93}
 html.vykh .back span{display:inline!important}
 html.vykh .btn.main{background:var(--d);border-color:var(--d);color:#0e1f15}html.vykh .btn.main:hover{background:#4cc07f}
+.mij{margin:0 0 14px;padding:10px 12px;border:1px solid var(--ln);border-radius:var(--s-r,12px);background:var(--card2)}
+.mij .os{padding:0;border:0}
 .red .hint2{margin:4px 0 0;font-size:13px;color:var(--mut)}
 #z-tt.mozhna .t.ye{cursor:pointer}
 #z-tt .t.ye.ed{background:rgba(240,192,96,.16);border-color:#f0c060;box-shadow:0 0 0 1px #f0c060 inset}
@@ -481,6 +483,7 @@ html.pv-touch #b-print,html.pv-touch #z-druk,html.pv-touch [data-vtd],html.pv-to
           <div class="prb" id="z-pr" role="group" aria-label="Проба"></div>
           <div class="lbl"><span class="n"><i>2</i>Хто виконав</span><button class="all" type="button" id="z-vsi">Усі</button></div>
           <ul class="chips" id="z-im"></ul>
+          <div class="oh mij" id="z-mij" hidden></div>
           <div class="lbl"><span class="n"><i>3</i>Які точки підписано</span><small id="z-ttn"></small></div>
           <div id="z-tt" class="tkv"></div>
           <div class="red" id="z-tred" data-red="f"></div>
@@ -1487,6 +1490,7 @@ window.Tochky = (function () {
       $('z-tt').querySelectorAll('.t.ye').forEach(b => { b.classList.toggle('ed', vyb.has(b.dataset.t)); b.removeAttribute('aria-disabled'); });
       $('z-tt').classList.add('mozhna'); redMal('f'); tredMistse();
     } else { delete RED.f; $('z-tt').classList.remove('mozhna'); TRED.innerHTML = ''; $('z-tt').after(TRED); }
+    malMij();
   }
   function plan() {   // що справді піде в книгу
     const nove = [], vzhe = [];
@@ -1504,6 +1508,29 @@ window.Tochky = (function () {
   const slovo = (n, a, b, c) => { const k = n % 100, o = n % 10; return k > 10 && k < 20 ? c : o === 1 ? a : o >= 2 && o <= 4 ? b : c; };
 
   /* ---------- огляд «хто на якій пробі» ---------- */
+  // один вибраний юнак — його прогрес одразу над точками (на телефоні огляд гуртка далеко внизу), 14.12
+  function malMij() {
+    const box = $('z-mij'), vybr = [...S.im];
+    if (vybr.length !== 1) { box.hidden = true; box.innerHTML = ''; Object.keys(RED).forEach(k => { if (k.startsWith('m:')) delete RED[k]; }); return; }
+    const im = vybr[0], pr = S.pr, vsi = tochky(pr).map(x => x.t), N = vsi.length, m = maie(im, pr), p = posv(im, pr), brak = vsi.filter(t => !m.has(t)), mid = 'm:' + im;
+    Object.keys(RED).forEach(k => { if (k.startsWith('m:') && k !== mid) delete RED[k]; });
+    let h = `<div class="os"><div class="on">${esc(im)}<small>${p ? '' : N ? m.size + ' з ' + N : m.size + ' точок'}</small></div>`;
+    if (p) h += `<div class="zd">✓ Проба здобута ${esc(dd(p.d))}</div>`;
+    else {
+      if (N) h += `<div class="barp"><span style="width:${Math.round(100 * m.size / N)}%"></span></div>`;
+      if (N && !brak.length) h += `<div class="zd">Усі точки підписано — можна приймати пробу.</div>`;
+      else if (N && brak.length <= 3) h += `<div class="mz">Майже: бракує ${esc(brak.join(', '))}</div>`;
+      else if (N) h += `<div class="br">Бракує: ${esc(stysno(brak))}</div>`;
+    }
+    if (m.size || p) h += `<button class="lnkb" type="button" data-mdt="1">${RED[mid] ? 'сховати' : 'по днях: хто й коли підписав'}</button>`;
+    if (RED[mid]) h += `<div class="red" data-red="${esc(mid)}">${redHtml(mid)}</div>`;
+    box.innerHTML = h + '</div>'; box.hidden = false;
+  }
+  $('z-mij').addEventListener('click', e => {
+    if (e.target.closest('[data-mdt]')) { const im = [...S.im][0], mid = 'm:' + im; if (RED[mid]) delete RED[mid]; else RED[mid] = {rows: redRows(im), sel: new Set()}; return malMij(); }
+    redKlik(e);
+  });
+
   function malOhliad() {
     const box = $('z-oh'), pr = S.pr, vsi = tochky(pr).map(x => x.t), N = vsi.length;
     const lyudy = imena.filter(im => zarazPr(im) === pr || maie(im, pr).size || posv(im, pr));
@@ -1642,7 +1669,7 @@ window.Tochky = (function () {
     if (R.msg) h += `<p class="fs ${R.msg[0]}">${esc(R.msg[1])}</p>`;
     return h;
   }
-  function redBox(id) { return id === 'ost' ? $('z-red') : id === 'f' ? TRED : $('z-oh').querySelector(`.red[data-red="${CSS.escape(id)}"]`); }
+  function redBox(id) { return id === 'ost' ? $('z-red') : id === 'f' ? TRED : document.querySelector(`.red[data-red="${CSS.escape(id)}"]`); }
   function redMal(id) { const b = redBox(id); if (b && RED[id]) { b.innerHTML = redHtml(id); b.dataset.red = id; } }
   function redZapyt(R, vyb) {
     const kv = vyb.filter(x => x.kv).map(x => x.kv);
@@ -1676,7 +1703,7 @@ window.Tochky = (function () {
       if (id === 'f') { R.rows = redRows(R.im); malTochky(); malSvod(); }
       else if (id !== 'ost') R.rows = redRows(id.slice(2));
       if (id === 'ost' && !R.rows.length) $('z-sum').textContent = 'Усе надіслане прибрано — у книзі цього вже немає.';
-      malOhliad(); redMal(id);
+      malOhliad(); malMij(); redMal(id);
     } catch (x) { R.msg = ['bad', merezha(x, 'Немає зв\'язку — спробуйте ще раз.')]; R.conf = false; redMal(id); }
   }
   function redKlik(e) {
