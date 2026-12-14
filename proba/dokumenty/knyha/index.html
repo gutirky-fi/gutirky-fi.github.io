@@ -346,7 +346,7 @@ button{cursor:pointer}
       <li><b>Початок року</b><p>Виховник вписує учасників (ім'я й прізвище) і посади. Імена ставить над стовпцями відвідуваності.</p></li>
       <li><b>Щосходин</b><p>Діловоди записують своє: заступник — присутність, писар — протокол, скарбник — внески. Видно, хто й коли записав.</p></li>
       <li><b>Протягом року</b><p>Таблиця рахує сама:</p><ul><li>присутність кожного;</li><li>точки проб і вмілості;</li><li>залишок у касі;</li><li>прострочені завдання;</li><li>скільки нашивок дозамовити.</li></ul></li>
-      <li class="end"><b>«Новий рік»</b><p>Виховник натискає в меню Таблиці <i>Книга гуртка → Новий рік</i>:</p><ul><li>повна копія книги — в архів на Диску;</li><li>підсумок року — в «Роки», підсумок кожного — в «Історію учасників»;</li><li>журнали року чистяться; у касі лишається «Залишок з минулого року», із завдань — лише незроблені.</li></ul></li>
+      <li class="end"><b>Новий пластовий рік</b><p>Виховник натискає в меню Таблиці <i>Книга гуртка → Новий рік</i>:</p><ul><li>повна копія книги — в архів на Диску;</li><li>підсумок року — в «Роки», підсумок кожного — в «Історію учасників»;</li><li>журнали року чистяться; у касі лишається «Залишок з минулого року», із завдань — лише незроблені.</li></ul></li>
     </ol>
   </section>
 
@@ -383,9 +383,9 @@ button{cursor:pointer}
   <section class="sec" aria-labelledby="h-zhyva">
     <div class="other">
       <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg></div>
-      <div><h3 id="h-zhyva">Жива книга гуртка — це інше</h3>
-        <p>Паперова хроніка: фото, тексти від руки, розповіді про мандрівки. Дописує її весь гурток, береже хронікар. У Таблиці лишається тільки короткий запис про подію (аркуш «Мандрівки»).</p>
-        <p>Сторінки й поради для живої книги — готуються.</p></div>
+      <div><h3 id="h-zhyva">Книга хроніки гуртка — це інше</h3>
+        <p>Книгу хроніки діяльності гуртка провадить гуртковий хронікар (Правильник УПЮ ч. I, п. 3.4.6): фото, тексти від руки, розповіді про мандрівки. У Таблиці лишається тільки короткий запис про подію (аркуш «Мандрівки»).</p>
+        <p>Сторінки й поради для книги хроніки — готуються.</p></div>
     </div>
   </section>
 
@@ -452,19 +452,26 @@ var y0=scrollY,o=0,t=0;
 function krok(){t=0;var y=Math.max(0,scrollY),H=h.offsetHeight;o=Math.min(H,Math.max(0,o+(y-y0)));if(y<=0)o=0;y0=y;h.style.transform=o?'translateY(-'+o+'px)':'';}
 addEventListener('scroll',function(){if(!t)t=requestAnimationFrame(krok);},{passive:true});})();</script>
 
-<script>/* «Назад» по сайту (власник 14.12): прийшли з наших сторінок — стрілка повертає туди ж, звідки прийшли, крок за кроком;
+<script>/* «Назад» по сайту (власник 14.12): стрілка з назвою місця веде туди, що написано (а якщо щойно звідти — на те саме місце, з тією ж вкладкою);
    відкрили з QR чи посилання — веде, куди вказано в посиланні. Звідки прийшли — пам'ятаємо в межах вкладки (sessionStorage),
    бо «Документи» навмисно не передають адресу (захист посилання книги). Гутірки: «← Назад» замість назви розділу, коли прийшли не з головної. */
 (function(){var K='sait:ostannia',prev='';try{prev=sessionStorage.getItem(K)||'';}catch(x){}
 function zap(){try{sessionStorage.setItem(K,location.href);}catch(x){}}
 zap();addEventListener('pageshow',zap);
-var zvidky=null;[prev,document.referrer].some(function(a){try{var u=new URL(a);if(u.origin===location.origin&&u.pathname!==location.pathname){zvidky=u;return true;}}catch(x){}return false;});
+var zvidky=null,st=history.state||{};
+/* звідки прийшли на ЦЮ сторінку — пам'ятаємо в самій історії: повернулись сюди стрілкою чи «назад» — те саме «звідки», навіть якщо сторінка відкрилась заново */
+if(st.zvidky){try{zvidky=new URL(st.zvidky);}catch(x){}}
+else{[prev,document.referrer].some(function(a){try{var u=new URL(a);if(u.origin===location.origin&&u.pathname!==location.pathname){zvidky=u;return true;}}catch(x){}return false;});
+ try{history.replaceState(Object.assign({},st,{zvidky:zvidky?zvidky.href:''}),'');}catch(x){}}
 if(!zvidky||history.length<2)return;
 var holovna=/^\/(proba\/vhody\/)?(index\.html)?$/.test(zvidky.pathname);
 function nazad(b,nova){if(!b||b.dataset.nazad)return;b.dataset.nazad='1';if(nova&&!holovna)b.textContent='← Назад';
  b.addEventListener('click',function(e){e.preventDefault();history.back();});}
 ['#home-back','#plan > .back','#yunakam > .back'].forEach(function(s){nazad(document.querySelector(s),true);});
-document.querySelectorAll('a.back, a#nazad').forEach(function(b){nazad(b,false);});})();</script>
+/* стрілка з назвою місця (a.back, #nazad) веде туди, що на ній написано: щойно були саме там — повертає на те саме місце (history.back),
+   прийшли з іншої сторінки (напр. «Кінець року» → «Книга гуртка») — іде за посиланням (власник 14.12, 22:40) */
+document.querySelectorAll('a.back, a#nazad').forEach(function(b){var t;try{t=new URL(b.getAttribute('href'),location.href);}catch(x){}
+ if(t&&t.pathname===zvidky.pathname)nazad(b,false);});})();</script>
 
 </body>
 </html>

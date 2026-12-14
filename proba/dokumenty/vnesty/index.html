@@ -282,19 +282,26 @@ button{cursor:pointer}
   });
 })();
 </script>
-<script>/* «Назад» по сайту (власник 14.12): прийшли з наших сторінок — стрілка повертає туди ж, звідки прийшли, крок за кроком;
+<script>/* «Назад» по сайту (власник 14.12): стрілка з назвою місця веде туди, що написано (а якщо щойно звідти — на те саме місце, з тією ж вкладкою);
    відкрили з QR чи посилання — веде, куди вказано в посиланні. Звідки прийшли — пам'ятаємо в межах вкладки (sessionStorage),
    бо «Документи» навмисно не передають адресу (захист посилання книги). Гутірки: «← Назад» замість назви розділу, коли прийшли не з головної. */
 (function(){var K='sait:ostannia',prev='';try{prev=sessionStorage.getItem(K)||'';}catch(x){}
 function zap(){try{sessionStorage.setItem(K,location.href);}catch(x){}}
 zap();addEventListener('pageshow',zap);
-var zvidky=null;[prev,document.referrer].some(function(a){try{var u=new URL(a);if(u.origin===location.origin&&u.pathname!==location.pathname){zvidky=u;return true;}}catch(x){}return false;});
+var zvidky=null,st=history.state||{};
+/* звідки прийшли на ЦЮ сторінку — пам'ятаємо в самій історії: повернулись сюди стрілкою чи «назад» — те саме «звідки», навіть якщо сторінка відкрилась заново */
+if(st.zvidky){try{zvidky=new URL(st.zvidky);}catch(x){}}
+else{[prev,document.referrer].some(function(a){try{var u=new URL(a);if(u.origin===location.origin&&u.pathname!==location.pathname){zvidky=u;return true;}}catch(x){}return false;});
+ try{history.replaceState(Object.assign({},st,{zvidky:zvidky?zvidky.href:''}),'');}catch(x){}}
 if(!zvidky||history.length<2)return;
 var holovna=/^\/(proba\/vhody\/)?(index\.html)?$/.test(zvidky.pathname);
 function nazad(b,nova){if(!b||b.dataset.nazad)return;b.dataset.nazad='1';if(nova&&!holovna)b.textContent='← Назад';
  b.addEventListener('click',function(e){e.preventDefault();history.back();});}
 ['#home-back','#plan > .back','#yunakam > .back'].forEach(function(s){nazad(document.querySelector(s),true);});
-document.querySelectorAll('a.back, a#nazad').forEach(function(b){nazad(b,false);});})();</script>
+/* стрілка з назвою місця (a.back, #nazad) веде туди, що на ній написано: щойно були саме там — повертає на те саме місце (history.back),
+   прийшли з іншої сторінки (напр. «Кінець року» → «Книга гуртка») — іде за посиланням (власник 14.12, 22:40) */
+document.querySelectorAll('a.back, a#nazad').forEach(function(b){var t;try{t=new URL(b.getAttribute('href'),location.href);}catch(x){}
+ if(t&&t.pathname===zvidky.pathname)nazad(b,false);});})();</script>
 
 </body>
 </html>
