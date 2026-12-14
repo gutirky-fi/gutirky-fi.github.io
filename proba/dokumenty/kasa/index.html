@@ -1392,12 +1392,15 @@ var Khto = (function () {
     sel = el;
     if (!rad) {
       var st = document.createElement('style');
-      st.textContent = '.khto-r{margin:-4px 0 12px;font-size:12px;color:var(--mut)}.khto-r b{font-weight:600}' +
+      st.textContent = '.khto-r{margin:10px 0 0;font-size:12px;color:var(--mut)}.khto-r b{font-weight:600}' +
         '.khto-r button{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}';
       document.head.appendChild(st);
       rad = document.createElement('p'); rad.className = 'khto-r'; rad.hidden = true;
       rad.innerHTML = 'Записує: <b></b> · <button type="button">змінити</button>';
-      lbl().after(rad);
+      // у самому низу форми — під кнопкою «Надіслати» і повідомленням під нею (власник 14.12)
+      var fm = sel.closest('form, .card') || document.body, kin = null;
+      ['#z-send', '#z-msg'].forEach(function (q) { var e = fm.querySelector(q); if (e && (!kin || (kin.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING))) kin = e; });
+      if (kin) kin.after(rad); else lbl().after(rad);
       rad.querySelector('button').addEventListener('click', function () { sel.dataset.vidkryto = '1'; mal(); sel.focus(); });
       sel.addEventListener('change', function () {
         if (sel.value && sel.dataset.vykh !== '1') { zber(sel.value); sel.dataset.vidkryto = ''; }
