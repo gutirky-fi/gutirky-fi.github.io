@@ -1928,7 +1928,10 @@ if(location.hash.length>1){var ціль=null;try{ціль=document.getElementByI
   var pokaz=function(){ціль.classList.add('vidsylka');var m=document.createElement('span');m.className='vidsylka-m';m.textContent='Сюди вело посилання';ціль.appendChild(m);ціль.scrollIntoView({block:'center'});setTimeout(function(){ціль.classList.add('zgasa');},7000);};
   if(document.readyState==='complete')setTimeout(pokaz,150);else addEventListener('load',function(){setTimeout(pokaz,150);});
   var nz=(st.zvidkyT||'').split(' — ')[0]||'назад',bt=document.createElement('button');bt.type='button';bt.className='povern';bt.textContent='← Повернутися: '+nz;
-  bt.addEventListener('click',function(){history.back();});document.body.appendChild(bt);}}
+  bt.addEventListener('click',function(){history.back();});document.body.appendChild(bt);
+  /* прийшли за посиланням на пункт — верхня стрілка теж «← Назад» туди ж (на телефоні в неї немає підпису; щоб обидві вели однаково) */
+  document.querySelectorAll('a.back, a#nazad').forEach(function(b){b.dataset.nazad='1';var sp=b.querySelector('span');if(sp)sp.textContent='Назад';else b.textContent='← Назад';
+   b.addEventListener('click',function(e){e.preventDefault();history.back();});});}}
 var holovna=/^\/(proba\/vhody\/)?(index\.html)?$/.test(zvidky.pathname);
 function nazad(b,nova){if(!b||b.dataset.nazad)return;b.dataset.nazad='1';if(nova&&!holovna)b.textContent='← Назад';
  b.addEventListener('click',function(e){e.preventDefault();history.back();});}
