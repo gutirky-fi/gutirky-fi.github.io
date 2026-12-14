@@ -490,9 +490,9 @@ html.pv-touch #b-print,html.pv-touch #z-druk,html.pv-touch [data-vtd],html.pv-to
           <div class="lbl"><span class="n"><i>3</i>Коли й хто підписав</span></div>
           <div class="row2">
             <label class="f"><span>Дата підпису</span><input class="in" id="z-data" type="date"></label>
-            <label class="f"><span>Хто підписав</span><input class="in" id="z-pidtv" list="dl-pidtv" maxlength="40" placeholder="напр. впорядник Тарас"></label>
+            <label class="f"><span>Хто підписав</span><input class="in" id="z-pidtv" list="dl-pidtv" maxlength="40" placeholder="напр. Тарас К."></label>
           </div>
-          <datalist id="dl-pidtv"><option value="впорядник"></datalist>
+          <datalist id="dl-pidtv"></datalist>
           <div class="lbl"><span class="n"><i>4</i>Які точки — з цією датою</span><small id="z-ttn"></small></div>
           <div id="z-tt" class="tkv"></div>
           <div class="red" id="z-tred" data-red="f"></div>
@@ -523,7 +523,7 @@ html.pv-touch #b-print,html.pv-touch #z-druk,html.pv-touch [data-vtd],html.pv-to
           <p class="stan ye" id="z-posw" hidden></p>
           <div class="row2">
             <label class="f"><span>Дата посвідки</span><input class="in" id="z-posd" type="date"></label>
-            <label class="f"><span>Хто підписав посвідку</span><input class="in" id="z-posp" list="dl-pidtv" maxlength="60"></label>
+            <label class="f"><span>Хто підписав посвідку</span><input class="in" id="z-posp" list="dl-pidtv" maxlength="60" placeholder="напр. Тарас К."></label>
           </div>
           <label class="f"><span id="z-posml">Примітка (якщо треба)</span><input class="in" id="z-posm" maxlength="200"></label>
           <label class="f"><span>Хто записав</span><select class="in" id="z-poskh"></select></label>
@@ -1373,7 +1373,7 @@ window.Tochky = (function () {
   const DEMO_IM = ['Олесь', 'Мирося', 'Дана', 'Ярко', 'Соломія', 'Остап', 'Зоряна'];
   const DDB = [];
   if (DEMO) {
-    const r = (im, pr, t, d, st) => DDB.push({im, pr, t, st: st || 'виконано', d, ryadok: 4 + DDB.length, zt: d < '2026-10-10', kp: false, pt: 'впорядник Тарас'});
+    const r = (im, pr, t, d, st) => DDB.push({im, pr, t, st: st || 'виконано', d, ryadok: 4 + DDB.length, zt: d < '2026-10-10', kp: false, pt: 'Тарас К.'});
     const vsi1 = tochky('1-ша проба').map(x => x.t);
     DEMO_IM.slice(0, 6).forEach(im => { for (let t = 1; t <= 11; t++) r(im, 'прихильник', String(t), '2026-09-' + String(5 + (t % 4) * 7).padStart(2, '0')); r(im, 'прихильник', 'посвідка', '2026-10-03', 'здобуто'); });
     for (let t = 1; t <= 11; t++) r('Зоряна', 'прихильник', String(t), t < 7 ? '2026-10-24' : '2026-11-07');
@@ -1447,7 +1447,7 @@ window.Tochky = (function () {
     // підказки «Хто підписав» — ті, хто вже підписував у книзі, найчастіший першим (14.12)
     const n = {}; RR.forEach(x => { const k = String(x.pt || '').trim(); if (k) n[k] = (n[k] || 0) + 1; });
     const hto = Object.keys(n).sort((a, b) => n[b] - n[a]);
-    $('dl-pidtv').innerHTML = (hto.length ? hto : ['впорядник']).map(x => `<option value="${esc(x)}">`).join('');
+    $('dl-pidtv').innerHTML = hto.map(x => `<option value="${esc(x)}">`).join('');
   }
 
   /* ---------- що в кого є ---------- */
