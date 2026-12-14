@@ -280,6 +280,8 @@ html.vykh .back span{display:inline!important}
 html.vykh .btn.main{background:var(--d);border-color:var(--d);color:#0e1f15}html.vykh .btn.main:hover{background:#4cc07f}
 .mij{margin:0 0 14px;padding:10px 12px;border:1px solid var(--ln);border-radius:var(--s-r,12px);background:var(--card2)}
 .mij .os{padding:0;border:0}
+#z-kil[aria-pressed=true]{background:var(--d);border-color:var(--d);color:#fff}
+#z-vsi{margin-left:6px}
 .red .hint2{margin:4px 0 0;font-size:13px;color:var(--mut)}
 #z-tt.mozhna .t.ye{cursor:pointer}
 #z-tt .t.ye.ed{background:rgba(240,192,96,.16);border-color:#f0c060;box-shadow:0 0 0 1px #f0c060 inset}
@@ -481,7 +483,7 @@ html.pv-touch #b-print,html.pv-touch #z-druk,html.pv-touch [data-vtd],html.pv-to
           <details class="yakp"><summary>Як заповнювати<small>коротко, за випадками</small></summary><dl><dt>Впорядник підписав точку на бланку юнака</dt><dd>На сходинах юнак показує бланк заступникові. Тут: проба → хто виконав → які точки → дата підпису й хто підписав → «Надіслати в книгу».</dd><dt>Кілька юнаків чи кілька точок</dt><dd>Виберіть усіх і всі точки — одним «Надіслати». Кожна точка кожного юнака — окремий рядок у книзі.</dd><dt>Точка вже є в книзі</dt><dd>Сайт пропустить її сам: перед «Надіслати» видно, що буде записано, а що вже є. Для одного юнака виконана точка зелена й неклікабельна.</dd><dt>Помилилися</dt><dd>На екрані «Записано» — «Скасувати щойно надіслане».</dd><dt>Усі точки є — проба здобута</dt><dd>У картці «Хто на якій пробі» (праворуч, на телефоні — під формою) біля юнака — «Проба здобута →»: дата посвідки, хто підписав і, за бажанням, <i class="ik ik-kop"></i>копія бланка.</dd><dt>Перейшов з іншого гуртка з уже здобутою пробою</dt><dd>У тій самій картці внизу виберіть його й натисніть «Проба здобута» — з приміткою, звідки.</dd><dt>Бланка проби в книзі немає (напр. 3-тя)</dt><dd>Впишіть точку так, як на бланку, і натисніть «Додати».</dd></dl></details>
           <div class="lbl"><span class="n"><i>1</i>Яка проба</span></div>
           <div class="prb" id="z-pr" role="group" aria-label="Проба"></div>
-          <div class="lbl"><span class="n"><i>2</i>Хто виконав</span><button class="all" type="button" id="z-vsi">Усі</button></div>
+          <div class="lbl"><span class="n"><i>2</i>Хто виконав</span><button class="all" type="button" id="z-kil" aria-pressed="false">кілька одразу</button><button class="all" type="button" id="z-vsi" hidden>Усі</button></div>
           <ul class="chips" id="z-im"></ul>
           <div class="oh mij" id="z-mij" hidden></div>
           <div class="lbl"><span class="n"><i>3</i>Які точки підписано</span><small id="z-ttn"></small></div>
@@ -497,7 +499,7 @@ html.pv-touch #b-print,html.pv-touch #z-druk,html.pv-touch [data-vtd],html.pv-to
           <p class="hint2" style="margin:-8px 0 14px;font-size:13px;color:var(--mut)">Не обов'язково. Лише якщо є щось, про що треба пам'ятати.</p>
           <p class="svod" id="z-svod">Виберіть, хто виконав, і які точки.</p>
           <label class="f"><span>Хто записав</span><select class="in" id="z-khto"></select></label>
-          <button class="btn main" type="button" id="z-send" style="width:100%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>Надіслати в книгу</button>
+          <button class="btn main" type="button" id="z-send" style="width:100%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg><span id="z-sendt">Надіслати в книгу</span></button>
           <p class="msg" id="z-msg">Кожна точка кожного юнака — окремий рядок у книзі. Що вже є — сайт пропустить сам.</p>
         </div>
 
@@ -1363,7 +1365,7 @@ window.Tochky = (function () {
   if (/podaty/.test(location.hash) || hm) show(1);
 
   let kod = '', imena = [], RR = [], ROL = 'd';   // RR — рядки «Проб» з книги: {im, pr, t, st, d, ryadok, zt, kp}
-  const S = {pr: '', im: new Set(), tt: new Set()};
+  const S = {pr: '', im: new Set(), tt: new Set(), kilka: false};   // kilka — свідомо вибрано «кілька юнаків одразу» (14.12)
   let pidtvPam = '';   // «Хто підписав» — пам'ятаємо, поки сторінка відкрита
 
   /* ---------- проба без мережі ---------- */
@@ -1453,7 +1455,7 @@ window.Tochky = (function () {
   }
 
   function formaChysta() {
-    S.im.clear(); S.tt.clear();
+    S.im.clear(); S.tt.clear(); S.kilka = false; malKilka();
     $('z-data').value = den(); $('z-data').max = den(); $('z-pidtv').value = pidtvPam; $('z-prym').value = '';
     if (ROL === 'v') $('z-khto').value = 'виховник';
     $('z-msg').style.color = ''; $('z-msg').textContent = 'Кожна точка кожного юнака — окремий рядок у книзі. Що вже є — сайт пропустить сам.';
@@ -1498,10 +1500,12 @@ window.Tochky = (function () {
     return {nove, vzhe};
   }
   function malSvod() {
-    const b = $('z-svod');
+    const b = $('z-svod'); let h0;
+    $('z-sendt').textContent = S.im.size > 1 ? `Надіслати: ${S.im.size} юнакам` : S.im.size === 1 ? `Надіслати: ${[...S.im][0]}` : 'Надіслати в книгу';
     if (!S.im.size || !S.tt.size) { b.innerHTML = !S.im.size && !S.tt.size ? 'Виберіть, хто виконав, і які точки.' : !S.im.size ? 'Виберіть, хто виконав.' : 'Виберіть, які точки підписано.'; return; }
     const {nove, vzhe} = plan();
-    let h = `Буде записано: <b>${nove.length} ${slovo(nove.length, 'точку', 'точки', 'точок')}</b> (${S.im.size} × ${S.tt.size}) · ${esc(nazvaPr(S.pr))}`;
+    if (S.im.size > 1) h0 = `Для <b>${S.im.size} юнаків</b>: ${esc([...S.im].join(', '))}<br>`; else h0 = '';
+    let h = h0 + `Буде записано: <b>${nove.length} ${slovo(nove.length, 'точку', 'точки', 'точок')}</b> (${S.im.size} × ${S.tt.size}) · ${esc(nazvaPr(S.pr))}`;
     if (vzhe.length) h += `<span class="mut">Уже є в книзі — пропущу: ${esc(vzhe.slice(0, 6).map(x => x[0] + ' ' + x[1]).join(', '))}${vzhe.length > 6 ? ' …' : ''}</span>`;
     b.innerHTML = h;
   }
@@ -1571,8 +1575,15 @@ window.Tochky = (function () {
   $('z-pr').addEventListener('click', e => { const b = e.target.closest('[data-pr]'); if (!b || b.dataset.pr === S.pr) return; S.pr = b.dataset.pr; S.tt.clear(); Object.keys(RED).forEach(k => { if (k !== 'ost') delete RED[k]; }); malVse(); });
   $('z-im').addEventListener('click', e => {
     const b = e.target.closest('[data-i]'); if (!b) return; const im = imena[+b.dataset.i];
-    if (S.im.has(im)) S.im.delete(im); else S.im.add(im);
+    if (S.kilka) { if (S.im.has(im)) S.im.delete(im); else S.im.add(im); }
+    else if (S.im.has(im)) S.im.clear(); else { S.im.clear(); S.im.add(im); }   // звичайно — лише один: торкнувся іншого — перемкнулись
     malImena(); malTochky(); malSvod();
+  });
+  function malKilka() { $('z-kil').setAttribute('aria-pressed', String(S.kilka)); $('z-vsi').hidden = !S.kilka; }
+  $('z-kil').addEventListener('click', () => {
+    S.kilka = !S.kilka;
+    if (!S.kilka && S.im.size > 1) { const p = [...S.im][0]; S.im.clear(); S.im.add(p); }
+    malKilka(); malImena(); malTochky(); malSvod();
   });
   $('z-vsi').addEventListener('click', () => { if (S.im.size === imena.length) S.im.clear(); else imena.forEach(im => { if (!posv(im, S.pr)) S.im.add(im); }); malImena(); malTochky(); malSvod(); });
   $('z-tt').addEventListener('click', e => {
@@ -1621,7 +1632,7 @@ window.Tochky = (function () {
     finally { b.disabled = false; }
   });
   $('z-again').addEventListener('click', () => {   // той самий юнак і проба лишаються — зручно вносити картку частинами з різними датами (14.12)
-    const im = new Set(S.im); $('z-done').hidden = true; formaChysta(); im.forEach(x => S.im.add(x)); malVse(); $('z-form').hidden = false;
+    const im = new Set(S.im); $('z-done').hidden = true; formaChysta(); im.forEach(x => S.im.add(x)); S.kilka = im.size > 1; malKilka(); malVse(); $('z-form').hidden = false;
     $('z-form').scrollIntoView({block: 'start', behavior: 'smooth'});
   });
   $('z-undo').addEventListener('click', async () => {
