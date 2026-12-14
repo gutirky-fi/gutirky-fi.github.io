@@ -1521,7 +1521,7 @@ window.Tochky = (function () {
         if (!N || !brak.length) h += `<button class="btn ${N && !brak.length ? 'ok' : ''} pz" type="button" data-pos="${esc(im)}">Проба здобута →</button>`;
       }
       const oid = 'o:' + im;
-      h += `<button class="lnkb" type="button" data-dt="${esc(im)}">${RED[oid] ? 'сховати точки й дати' : 'точки й дати — виправити'}</button>`;
+      h += `<button class="lnkb" type="button" data-dt="${esc(im)}">${RED[oid] ? 'сховати' : 'по днях: хто й коли підписав'}</button>`;
       if (RED[oid]) h += `<div class="red" data-red="${esc(oid)}">${redHtml(oid)}</div>`;
       h += '</div>';
     });
