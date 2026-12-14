@@ -1089,6 +1089,54 @@ window.Stan = (function () {
   return {dd, zapys, den, khto, vnesky, nomery, nomer, pershi, zaDatamy, slovom};
 })();
 </script>
+<script>/* «Хто записав» один раз на телефон (14.12, задум власника «цей телефон — Арсенів»).
+   Юнак раз вибрав своє ім'я в будь-якій формі «Документів» — воно пам'ятається для ВСІХ форм (localStorage, один ключ),
+   поле зникає; ім'я видно вгорі форми біля «Вийти» (натиснув на ім'я — знову список).
+   Виховник (свій код) — завжди «виховник», поле сховане, рядка немає.
+   Khto.init(select, {vykh}) — після того, як у select з'явились імена; Khto.mal() — якщо value змінили з коду. */
+var Khto = (function () {
+  // ім'я — угорі форми, біля «Вийти» (як «хто зайшов» у застосунках; власник 14.12, 19:17); натиснув на ім'я — знову список
+  var KL = 'dokumenty:khto', sel = null, hd = null;
+  function pam() { try { return localStorage.getItem(KL) || ''; } catch (x) { return ''; } }
+  function zber(v) { try { localStorage.setItem(KL, v); } catch (x) {} }
+  function lbl() { return sel.closest('label'); }
+  function ye(v) { return [].some.call(sel.options, function (o) { return o.value === v; }); }
+  function mal() {
+    if (!sel || !hd) return;
+    if (sel.dataset.vykh === '1') { lbl().style.display = 'none'; hd.hidden = true; return; }
+    var skh = !!sel.value && sel.dataset.vidkryto !== '1';
+    lbl().style.display = skh ? 'none' : '';
+    hd.hidden = !sel.value;
+    hd.querySelector('b').textContent = sel.value;
+  }
+  function init(el, o) {
+    sel = el;
+    if (!hd) {
+      var st = document.createElement('style');
+      st.textContent = '.khto-g{display:inline-flex;align-items:center;gap:8px;flex:none}' +
+        '.khto-h{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:4px 2px;font:inherit;font-size:14px;color:var(--mut);cursor:pointer}' +
+        '.khto-h b{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ln)}' +
+        '.khto-h svg{width:16px;height:16px;flex:none}';
+      document.head.appendChild(st);
+      hd = document.createElement('button'); hd.type = 'button'; hd.className = 'khto-h'; hd.hidden = true; hd.title = 'Хто записує — натисніть, щоб змінити';
+      hd.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><b></b>';
+      var fm = sel.closest('form, .card') || document, out = fm.querySelector('#z-out') || document.getElementById('z-out');
+      if (out) { var g = document.createElement('span'); g.className = 'khto-g'; out.before(g); g.appendChild(hd); g.appendChild(out); }
+      else lbl().before(hd);
+      hd.addEventListener('click', function () { sel.dataset.vidkryto = '1'; mal(); lbl().scrollIntoView({block: 'center', behavior: 'smooth'}); setTimeout(function () { sel.focus(); }, 300); });
+      sel.addEventListener('change', function () {
+        if (sel.value && sel.dataset.vykh !== '1') { zber(sel.value); sel.dataset.vidkryto = ''; }
+        mal();
+      });
+    }
+    sel.dataset.vykh = o && o.vykh ? '1' : '';
+    if (o && o.vykh) { if (ye('виховник')) sel.value = 'виховник'; }
+    else if (!sel.value) { var p = pam(); if (p && ye(p)) sel.value = p; }
+    mal();
+  }
+  return {init: init, mal: mal};
+})();
+</script>
 <script>
 (function () {
   'use strict';
@@ -1275,7 +1323,7 @@ window.Stan = (function () {
     $('z-names').innerHTML = imena.map((im, i) => `<li data-i="${i}"><span class="nm">${esc(im)}</span><span class="tri" role="group" aria-label="${esc(im)}">
       <button type="button" data-m="+" aria-pressed="false">+<small>був</small></button><button type="button" data-m="−" aria-pressed="false">−<small>не був</small></button><button type="button" data-m="в" aria-pressed="false">в<small>поважна</small></button></span></li>`).join('')
       || '<li><span class="nm" style="color:var(--mut)">У книзі ще немає учасників (аркуш «Учасники»).</span></li>';
-    $('z-khto').innerHTML = '<option value="">— виберіть —</option>' + imena.map(im => `<option>${esc(im)}</option>`).join('') + '<option>виховник</option>';
+    $('z-khto').innerHTML = '<option value="">— виберіть —</option>' + imena.map(im => `<option>${esc(im)}</option>`).join(''); Khto.init($('z-khto'), {});
     NRS = null; pokazNr(); lichba(); $('z-msg').textContent = 'Одні сходини — один запис: якщо ця дата вже записана, ви побачите це вище й зможете виправити.';
     zatv = false; zamok(false); $('z-stan').hidden = true; if (kod) setTimeout(perevirStan, 0);
   }
@@ -1361,5 +1409,9 @@ window.Stan = (function () {
   }
 })();
 </script>
+<style>header.top{position:sticky;top:0;z-index:30;background:var(--bg);will-change:transform}</style>
+<script>(function(){var h=document.querySelector('header.top');if(!h)return;var y0=scrollY,o=0,t=0;
+/* шапка їде за пальцем, як шапка Chrome: униз — ховається на стільки, на скільки прогорнули, угору — так само виїжджає (власник 14.12) */
+addEventListener('scroll',function(){if(t)return;t=requestAnimationFrame(function(){t=0;var y=Math.max(0,scrollY),H=h.offsetHeight;o=Math.min(H,Math.max(0,o+(y-y0)));if(y<=0)o=0;y0=y;h.style.transform=o?'translateY(-'+o+'px)':'';});},{passive:true});})();</script>
 </body>
 </html>
