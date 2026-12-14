@@ -1409,5 +1409,7 @@ var Khto = (function () {
   }
 })();
 </script>
+<style>header.top{position:sticky;top:0;z-index:30;background:var(--bg);transition:transform .25s ease}header.top.skh{transform:translateY(-105%)}</style>
+<script>(function(){var h=document.querySelector('header.top');if(!h)return;var y0=scrollY,t=0;addEventListener('scroll',function(){if(t)return;t=requestAnimationFrame(function(){t=0;var y=scrollY,d=y-y0;if(Math.abs(d)<6)return;h.classList.toggle('skh',d>0&&y>h.offsetHeight);y0=y;});},{passive:true});})();</script>
 </body>
 </html>
