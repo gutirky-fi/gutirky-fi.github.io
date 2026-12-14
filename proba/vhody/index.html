@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-<script>try{if(/[?&]vkl=a\b/.test(location.search))document.documentElement.classList.add('vkl-a');}catch(e){}</script>
+<script>try{var m=/[?&]vkl=([ag])\b/.exec(location.search);document.documentElement.classList.add('vkl-'+(m?m[1]:'v'));}catch(e){}</script>
 <script>/* Проєктор (вбудований браузер Android без дотику): головна завжди відкриває версію для проєктора /tv/ (пульт + QR для телефона). ?tv=0 — звичайний сайт. */try{var u=navigator.userAgent;if(window.top===window&&(/PlastTV/.test(u)||/; wv\)/.test(u)&&!navigator.maxTouchPoints)&&!/[?&]tv=0/.test(location.search)&&location.pathname==="/"&&!/^#(vsi|yun|vyh)/.test(location.hash)){location.replace("/tv/");}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -505,16 +505,24 @@ html.r-old .tabs a[data-r=vsi][aria-current=page]{background:linear-gradient(var
 .ybar.vy:hover,.ybar.vy:focus-visible{border-color:var(--vyh,#3daf6e);background:rgba(61,175,110,.1)}
 .vyw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px;color:var(--mut);font-size:14px}
 /* вкладки: В — підкреслення (як «Виховники» в шапці); А — в один ряд (?vkl=a) */
-html:not(.vkl-a) .vtabs{display:flex!important;flex-wrap:nowrap;overflow-x:auto;gap:0;padding:0;border:0;border-bottom:1px solid var(--ln);border-radius:0;background:none}
-html:not(.vkl-a) .vtabs button{flex:1 0 auto;min-height:48px;padding:0 10px;border-radius:0;background:none;color:var(--mut);font-size:15px;border-bottom:3px solid transparent;margin-bottom:-1px;justify-content:center}
-html:not(.vkl-a) .vtabs button[aria-selected=true]{background:none;color:var(--ink);border-bottom-color:var(--vyh,#3daf6e)}
-html:not(.vkl-a) .vtabs .n,html:not(.vkl-a) .vtabs button[aria-selected=true] .n{background:none;padding:0;font-size:13px;color:var(--mut)}
+html.vkl-v .vtabs{display:flex!important;flex-wrap:nowrap;overflow-x:auto;gap:0;padding:0;border:0;border-bottom:1px solid var(--ln);border-radius:0;background:none}
+html.vkl-v .vtabs button{flex:1 0 auto;min-height:48px;padding:0 10px;border-radius:0;background:none;color:var(--mut);font-size:15px;border-bottom:3px solid transparent;margin-bottom:-1px;justify-content:center}
+html.vkl-v .vtabs button[aria-selected=true]{background:none;color:var(--ink);border-bottom-color:var(--vyh,#3daf6e)}
+html.vkl-v .vtabs .n,html.vkl-v .vtabs button[aria-selected=true] .n{background:none;padding:0;font-size:13px;color:var(--mut)}
 html.vkl-a .vtabs{display:grid!important;grid-template-columns:repeat(4,1fr);border-radius:var(--s-r-plytka,18px);padding:4px;gap:2px}
 html.vkl-a .vtabs button{flex-direction:column;gap:2px;min-height:58px;padding:6px 2px;font-size:14px;border-radius:var(--s-r,12px);justify-content:center}
 html.vkl-a .vtabs .n{background:none!important;padding:0;font-size:12.5px;opacity:.8}
 html.vkl-a .vtabs .wd{display:none}
-html:not(.vkl-a) .vtabs{width:100%}
-@media (min-width:561px){html:not(.vkl-a) .vtabs button{flex:0 0 auto;padding:0 18px}}
+html.vkl-v .vtabs{width:100%}
+@media (min-width:561px){html.vkl-v .vtabs button{flex:0 0 auto;padding:0 18px}}
+html.vkl-v .vtabs{scrollbar-width:none}html.vkl-v .vtabs::-webkit-scrollbar{display:none}
+/* Г — як вкладки в шапці сайту (Для всіх · Юнацтво · Виховники): та сама «таблетка», вибрана — темніша з кольоровою смужкою знизу */
+html.vkl-g .vtabs{display:grid!important;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:var(--s-r-pil,99px);background:#14171a;border:1px solid var(--ln)}
+html.vkl-g .vtabs button{min-height:0;justify-content:center;gap:6px;padding:9px 4px;border-radius:var(--s-r-pil,99px);border:1px solid transparent;background:none;color:var(--mut);font:700 15px var(--txt)}
+html.vkl-g .vtabs button[aria-selected=true]{color:var(--ink);background:linear-gradient(var(--card2),var(--card2)) padding-box,linear-gradient(var(--vyh,#3daf6e),var(--vyh,#3daf6e)) bottom/100% 3px no-repeat border-box,linear-gradient(var(--ln),var(--ln)) border-box;border:1px solid transparent;border-bottom-width:3px}
+html.vkl-g .vtabs .n,html.vkl-g .vtabs button[aria-selected=true] .n{background:none;padding:0;font-size:13px;color:var(--mut)}
+html.vkl-g .vtabs .wd{display:none}
+@media (max-width:560px){html.vkl-g .vtabs button{font-size:14px}html.vkl-g .vtabs .n{display:none}}
 </style>
 <style>html.ld body{visibility:hidden}.search{position:relative}.sug{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:var(--card,#22262b);border:1px solid var(--ln,#383d44);border-radius:var(--s-r,12px);overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.45)}.sug[hidden]{display:none}.sug button{display:flex;align-items:baseline;gap:10px;width:100%;min-height:48px;padding:10px 14px;border:0;background:none;color:var(--ink,#f2f4f6);font:600 16px/1.3 var(--txt,'Source Sans 3',sans-serif);text-align:left;cursor:pointer}.sug button+button{border-top:1px solid var(--ln,#383d44)}.sug button:hover,.sug button:focus-visible{background:rgba(255,255,255,.06);outline:none}.sug small{margin-left:auto;color:var(--mut,#a0a8b2);font-weight:400;font-size:14px;white-space:nowrap}.sug mark{background:none;color:var(--a);font-weight:700}.sug p{margin:0;padding:12px 14px;color:var(--mut,#a0a8b2);font-size:15px}</style><script>document.documentElement.classList.add('ld');setTimeout(function(){document.documentElement.classList.remove('ld')},2000)</script>   <!-- «Оновити»: не блимати головною, поки сторінка стає на місце -->
 </head>
