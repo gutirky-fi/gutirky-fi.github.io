@@ -282,5 +282,19 @@ button{cursor:pointer}
   });
 })();
 </script>
+<script>/* «Назад» по сайту (власник 14.12): прийшли з наших сторінок — стрілка повертає туди ж, звідки прийшли, крок за кроком;
+   відкрили з QR чи посилання — веде, куди вказано в посиланні. Звідки прийшли — пам'ятаємо в межах вкладки (sessionStorage),
+   бо «Документи» навмисно не передають адресу (захист посилання книги). Гутірки: «← Назад» замість назви розділу, коли прийшли не з головної. */
+(function(){var K='sait:ostannia',prev='';try{prev=sessionStorage.getItem(K)||'';}catch(x){}
+function zap(){try{sessionStorage.setItem(K,location.href);}catch(x){}}
+zap();addEventListener('pageshow',zap);
+var zvidky=null;[prev,document.referrer].some(function(a){try{var u=new URL(a);if(u.origin===location.origin&&u.pathname!==location.pathname){zvidky=u;return true;}}catch(x){}return false;});
+if(!zvidky||history.length<2)return;
+var holovna=/^\/(proba\/vhody\/)?(index\.html)?$/.test(zvidky.pathname);
+function nazad(b,nova){if(!b||b.dataset.nazad)return;b.dataset.nazad='1';if(nova&&!holovna)b.textContent='← Назад';
+ b.addEventListener('click',function(e){e.preventDefault();history.back();});}
+['#home-back','#plan > .back','#yunakam > .back'].forEach(function(s){nazad(document.querySelector(s),true);});
+document.querySelectorAll('a.back, a#nazad').forEach(function(b){nazad(b,false);});})();</script>
+
 </body>
 </html>
