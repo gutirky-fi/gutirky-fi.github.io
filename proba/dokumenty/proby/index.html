@@ -1874,21 +1874,18 @@ var Khto = (function () {
 })();
 </script>
 <!-- Шапка їде за прокруткою, як шапка Chrome (власник 14.12): униз — ховається на стільки, на скільки прогорнули, угору — так само виїжджає.
-     Посеред сторінки — смужка на всю ширину екрана (а не «цеглинка» ширини вмісту). Нічого не вилазить за край екрана (overflow-x: clip — не ламає sticky).
+     Фон шапки — на всю ширину екрана (а не «цеглинка» ширини вмісту); декоративна лінія під шапкою — своя, як була (власник 14.12). Нічого не вилазить за край екрана (overflow-x: clip — не ламає sticky).
      Спільне для «Документів», головної й бібліотеки (вставляють збирачі; ігри, пульт і проєктор — без неї). -->
 <style>
 html,body{overflow-x:clip}
 header.top{position:sticky;top:0;z-index:30;will-change:transform}
-header.top::before{content:"";position:absolute;top:0;bottom:-1px;left:calc(50% - 50vw);width:100vw;background:var(--shapka-bg,#1b1d21);border-bottom:1px solid transparent;z-index:-1;pointer-events:none}
-header.top.plav{border-bottom-color:transparent}
-header.top.plav::before{border-bottom-color:var(--shapka-ln,rgba(255,255,255,.12))}
+header.top::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);width:100vw;background:var(--shapka-bg,#1b1d21);z-index:-1;pointer-events:none}
 </style>
 <script>(function(){var h=document.querySelector('header.top');if(!h)return;
 var cs=getComputedStyle(h),e=h,bg='';while(e&&e!==document.documentElement){var c=getComputedStyle(e).backgroundColor;if(c&&c!=='transparent'&&!/rgba\(.*,\s*0\)$/.test(c)){bg=c;break;}e=e.parentElement;}
 h.style.setProperty('--shapka-bg',bg||getComputedStyle(document.body).backgroundColor||'#1b1d21');
-if(cs.borderBottomStyle!=='none'&&parseFloat(cs.borderBottomWidth))h.style.setProperty('--shapka-ln',cs.borderBottomColor);
 var y0=scrollY,o=0,t=0;
-function krok(){t=0;var y=Math.max(0,scrollY),H=h.offsetHeight;o=Math.min(H,Math.max(0,o+(y-y0)));if(y<=0)o=0;y0=y;h.style.transform=o?'translateY(-'+o+'px)':'';h.classList.toggle('plav',y>2);}
+function krok(){t=0;var y=Math.max(0,scrollY),H=h.offsetHeight;o=Math.min(H,Math.max(0,o+(y-y0)));if(y<=0)o=0;y0=y;h.style.transform=o?'translateY(-'+o+'px)':'';}
 addEventListener('scroll',function(){if(!t)t=requestAnimationFrame(krok);},{passive:true});})();</script>
 
 <script>/* Підказки під полем — СПІЛЬНІ для всіх полів з list="dl-…" у «Документах» (13.12.2026).
