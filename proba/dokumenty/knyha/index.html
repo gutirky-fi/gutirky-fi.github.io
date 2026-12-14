@@ -459,6 +459,30 @@ addEventListener('scroll',function(){if(!t)t=requestAnimationFrame(krok);},{pass
    відкрили з QR чи посилання — веде, куди вказано в посиланні. Звідки прийшли — пам'ятаємо в межах вкладки (sessionStorage),
    бо «Документи» навмисно не передають адресу (захист посилання книги). Гутірки: «← Назад» замість назви розділу, коли прийшли не з головної. */
 (function(){
+/* «Довідка» (власник 14.12, 23:54): посилання з data-dovidka на пункт іншої сторінки не перекидає, а показує цей пункт у картці знизу
+   («З «Книги гуртка»» · текст пункту · «Закрити» / «Відкрити всю сторінку»). Нічого не прокручується, повертатись не треба.
+   Не вдалося дістати пункт — звичайний перехід (з «← Повернутися»). */
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-dovidka]');if(!a||e.ctrlKey||e.metaKey)return;
+ var u;try{u=new URL(a.href,location.href);}catch(x){return;}var id=decodeURIComponent(u.hash.slice(1));if(!id)return;e.preventDefault();
+ fetch(u.pathname+u.search,{cache:'no-store'}).then(function(r){return r.text();}).then(function(h){
+  var d=new DOMParser().parseFromString(h,'text/html'),el=d.getElementById(id);if(!el){location.href=a.href;return;}
+  var zv=(d.title||'').split(' — ')[0]||'іншої сторінки';el.querySelectorAll('script,style').forEach(function(x){x.remove();});
+  var st=document.getElementById('dov-css');if(!st){st=document.createElement('style');st.id='dov-css';st.textContent=
+   '.dov-t{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55)}'+
+   '.dov{position:fixed;left:0;right:0;bottom:0;z-index:71;max-height:80vh;overflow:auto;padding:14px 18px max(18px,env(safe-area-inset-bottom));border-radius:18px 18px 0 0;background:var(--card,#22262b);color:var(--body,#d6dbe1);box-shadow:0 -8px 30px rgba(0,0,0,.5);animation:dov .2s ease-out}'+
+   '@keyframes dov{from{transform:translateY(30px);opacity:0}}'+
+   '.dov .dz{margin:0 0 10px;font-size:13px;color:var(--mut,#9aa3ad);letter-spacing:.02em}.dov .dz b{color:var(--ink,#fff)}'+
+   '.dov .dt{list-style:none;margin:0;padding:0}.dov .dt>*{margin:0}.dov .dt :is(b,h3){display:block;font-size:18px;color:var(--ink,#fff);margin:0 0 6px}'+
+   '.dov .dk{display:flex;gap:10px;margin-top:16px}.dov .dk>*{flex:1;text-align:center;padding:12px;border-radius:12px;font:700 15px system-ui,sans-serif;border:1px solid rgba(255,255,255,.2);background:#2a2f35;color:#fff;text-decoration:none;cursor:pointer}'+
+   '@media(min-width:760px){.dov{left:50%;right:auto;width:640px;transform:translateX(-50%);bottom:24px;border-radius:18px}@keyframes dov{from{opacity:0}}}';document.head.appendChild(st);}
+  var t=document.createElement('div');t.className='dov-t';var k=document.createElement('div');k.className='dov';k.setAttribute('role','dialog');
+  k.innerHTML='<p class="dz">З «<b></b>»</p><ul class="dt"></ul><div class="dk"><button type="button">Закрити</button><a>Відкрити всю сторінку</a></div>';
+  k.querySelector('.dz b').textContent=zv;var li=document.createElement('li');li.innerHTML=el.innerHTML;k.querySelector('.dt').appendChild(li);
+  var ap=k.querySelector('.dk a');ap.href=a.href;
+  function zakr(){t.remove();k.remove();removeEventListener('keydown',esc);}function esc(ev){if(ev.key==='Escape')zakr();}
+  t.addEventListener('click',zakr);k.querySelector('.dk button').addEventListener('click',zakr);addEventListener('keydown',esc);
+  document.body.appendChild(t);document.body.appendChild(k);k.querySelector('.dk button').focus();
+ }).catch(function(){location.href=a.href;});},true);
 /* перед переходом за посиланням на іншу сторінку — запам'ятати місце й розгорнуті «Як заповнювати» тощо; після повернення поставити як було
    (на телефоні браузер часто робить це сам; це — запас, коли сторінка відкривається заново й будується не одразу) */
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u;try{u=new URL(a.href,location.href);}catch(x){return;}
