@@ -440,7 +440,9 @@ html.r-old .tabs a[data-r=vsi][aria-current=page]{background:linear-gradient(var
 #cmpk b{align-self:center;padding:0 8px 0 10px;font:600 14px var(--txt);color:var(--mut)}
 #cmpk button{padding:8px 14px;border-radius:var(--s-r-pil,99px);border:0;background:none;color:var(--mut);font:700 14px var(--txt);cursor:pointer}
 #cmpk button[aria-pressed=true]{background:var(--card2);color:var(--ink)}
-/*PG*/
+/* 15.12: мітка «готується» біля заголовка розділу (як «готується» в «Діловодстві» й «Правильниках») — розділи, які ще не опрацьовано з власником */
+.sec>h2 .gotuy{align-self:center;font:600 14px var(--txt);letter-spacing:0;text-transform:none;padding:1px 10px;border-radius:var(--s-r-pil,99px);border:1px solid var(--ln);color:var(--mut)}
+/* «Правильники й порадники» — вкладка виховників (у пробі з посиланнями; на сайті — «готується», 15.12) */
 .pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 @media (max-width:720px){.pg{grid-template-columns:1fr}}
 .pg section{padding:18px 18px 14px;border-radius:var(--s-r-plytka,18px);background:var(--card);border:1px solid var(--ln)}
@@ -455,6 +457,11 @@ html.r-old .tabs a[data-r=vsi][aria-current=page]{background:linear-gradient(var
 .pg a small{display:block;color:var(--mut);font-size:14px;line-height:1.35;margin-top:2px}
 .pg a i{flex:none;margin-left:auto;margin-top:2px;font-style:normal;font-size:14px;font-weight:700;color:var(--vyh-t);border:1px solid var(--ln);border-radius:var(--s-r-mitka,6px);padding:1px 6px}
 .pgsrc{margin:12px 2px 0;color:var(--mut);font-size:14px}
+.pg .gt{display:flex;gap:10px;align-items:flex-start;padding:10px 0;color:var(--mut)}
+.pg .gt b{display:block;font-weight:700;line-height:1.25;color:var(--body)}
+.pg .gt small{display:block;color:var(--mut);font-size:14px;line-height:1.35;margin-top:2px}
+.pg .gt i{flex:none;margin-left:auto;margin-top:2px;font-style:normal;font-size:14px;font-weight:600;padding:1px 9px;border-radius:var(--s-r-pil,99px);border:1px solid var(--ln);color:var(--mut)}
+/*PG*/
 .lvx{border-top:1px solid var(--ln)}
 .lvx details{border-bottom:1px solid var(--ln)}
 .lvx summary{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 2px;cursor:pointer;font-weight:700;list-style:none}
@@ -615,7 +622,7 @@ html.vkl-g .vtabs .wd{display:none}
             <!--IG--><div class="tiles gm"><a class="tile" href="../zmag/?dyz=3" style="--a:#ffc247;--ab:#ffc247"><b><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#ffc247" stroke-width="2.4"><rect x="1.2" y="1.2" width="10.6" height="10.6" rx="2.6"/><rect x="14.7" y="1.2" width="10.6" height="10.6" rx="2.6"/><rect x="28.2" y="1.2" width="10.6" height="10.6" rx="2.6"/><rect x="1.2" y="14.7" width="10.6" height="10.6" rx="2.6"/><rect x="28.2" y="14.7" width="10.6" height="10.6" rx="2.6"/><rect x="1.2" y="28.2" width="10.6" height="10.6" rx="2.6"/><rect x="14.7" y="28.2" width="10.6" height="10.6" rx="2.6"/><rect x="28.2" y="28.2" width="10.6" height="10.6" rx="2.6"/></g><rect x="13.5" y="13.5" width="13" height="13" rx="3" fill="#ffc247"/></svg>Інтелектуальний змаг</b><span>Табло з темами й балами, команди відповідають з телефонів. Свої питання — або приклад.</span><span class="go">Грати</span></a><a class="tile" href="../bingo/?dyz=3" style="--a:#ffc247;--ab:#ffc247"><b><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#ffc247"/><circle cx="20" cy="20" r="11.5" fill="#fff"/><path d="M16.2 14.6h7.6v1.9l-4.3 10.3h-2.6l4.2-9.9h-4.9z" fill="#1d1606"/></svg>Пластове бінго</b><span>Ведучий тягне кульки на великому екрані, гравці — з телефонів або паперових карток. Числа або слова з гутірки.</span><span class="go">Грати</span></a><a class="tile" href="../skob-hra/?dyz=3" style="--a:#ffc247;--ab:#ffc247"><b><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="18.5" height="18.5" rx="4" fill="#d64541"/><rect x="21.5" width="18.5" height="18.5" rx="4" fill="#2f6fd0"/><rect y="21.5" width="18.5" height="18.5" rx="4" fill="#e8a321"/><rect x="21.5" y="21.5" width="18.5" height="18.5" rx="4" fill="#2e8f55"/></svg>Потужний СКОБ!</b><span>Вікторина: питання на екрані, відповіді з телефонів. Склади свою — або візьми готову з гутірки.</span><span class="go">Грати</span></a><a class="tile" href="../vgadai-hto/?dyz=3" style="--a:#ffc247;--ab:#ffc247"><b><svg viewBox="0 0 40 40" aria-hidden="true"><g transform="translate(20 11.5) scale(1.05) translate(-20 -10.8)"><path d="M1.5 6.5C6 2 14 2 20 6.5 26 2 34 2 38.5 6.5 38 15 33 19.5 27 19.5 23.5 19.5 21.5 17.5 20 15.5 18.5 17.5 16.5 19.5 13 19.5 7 19.5 2 15 1.5 6.5z" fill="#ffc247"/><path d="M7 10.5Q11.5 6.5 16 10.5Q11.5 13.5 7 10.5z" fill="#1b1d21"/><path d="M24 10.5Q28.5 6.5 33 10.5Q28.5 13.5 24 10.5z" fill="#1b1d21"/></g><path d="M16.2 25.4a3.8 3.8 0 1 1 5.8 3.2c-1.1.6-2 1.3-2 2.8" fill="none" stroke="#2fd2c0" stroke-width="4.2" stroke-linecap="round"/><circle cx="20" cy="36.6" r="2.77" fill="#2fd2c0"/><g opacity=".85"><path d="M5.4 28.4a2.6 2.6 0 1 1 3.9 2.2c-.8.4-1.3.9-1.3 1.9" fill="none" stroke="#2fd2c0" stroke-width="3.15" stroke-linecap="round"/><circle cx="8" cy="36" r="2.1" fill="#2fd2c0"/><path d="M29.4 28.4a2.6 2.6 0 1 1 3.9 2.2c-.8.4-1.3.9-1.3 1.9" fill="none" stroke="#2fd2c0" stroke-width="3.15" stroke-linecap="round"/><circle cx="32" cy="36" r="2.1" fill="#2fd2c0"/></g></svg>Вгадай, хто?</b><span>Знайомство гуртка: вгадуємо, чий факт, або голосуємо в «Хто з нас…» — і всі отримують титули. Грають усі з телефонів.</span><span class="go">Грати</span></a></div><!--/IG-->
     </section>
     <section class="sec" aria-labelledby="h-tips">
-      <h2 id="h-tips">Швидкі підказки<small>натисни — і бачиш, як робити</small></h2>
+      <h2 id="h-tips">Швидкі підказки<i class="gotuy">готується</i><small>натисни — і бачиш, як робити</small></h2>
       <div class="tiles" id="tips"></div>
     </section>
     <section class="sec" aria-labelledby="h-songs">
@@ -623,7 +630,7 @@ html.vkl-g .vtabs .wd{display:none}
       <div class="songs" id="songs"></div>
     </section>
     <section class="sec" aria-labelledby="h-facts">
-      <h2 id="h-facts">Цікаве</h2>
+      <h2 id="h-facts">Цікаве<i class="gotuy">готується</i></h2>
       <div class="facts" id="facts"></div>
     </section>
   </main>
@@ -1037,7 +1044,7 @@ const SKILL_LEVEL_IMG = {"30-littya-plastu-v-polshhi":"2026/03/30-littya-plastu-
 #vh .btn.scan svg{width:22px;height:22px}
 #vh .cam{position:relative;margin-top:12px;border-radius:var(--s-r,12px);overflow:hidden;background:#000;aspect-ratio:1}
 #vh .cam video{width:100%;height:100%;object-fit:cover;display:block}
-#vh .cam:after{content:"";position:absolute;inset:18%;border:3px solid var(--s-ihry,#ffc247);border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+#vh .cam:after{content:"";position:absolute;inset:18%;border:3px solid var(--s-ihry,#ffc247);border-radius:var(--s-r-plytka,18px);box-shadow:0 0 0 999px rgba(0,0,0,.35)}
 #vh .tip{margin:16px 0 0;padding:10px 12px;border-radius:var(--s-r,12px);background:var(--s-card2,#2a2f35);color:var(--s-mut,#a0a8b2);font:500 14px/1.4 var(--s-txt,system-ui)}
 #vh .tip b{color:var(--s-body,#cfd5dc)}
 @media (max-width:560px){#vh{align-items:flex-end;padding:0}#vh .pn{width:100%;border-radius:var(--s-r-karta,20px) var(--s-r-karta,20px) 0 0;padding-bottom:max(22px,env(safe-area-inset-bottom))}}
