@@ -1873,7 +1873,7 @@ addEventListener('hashchange', route); route();
     document.querySelectorAll('.hero .wm').forEach(function (wm) {
       var hero = wm.parentNode, lc = document.createElement('canvas'), lx = lc.getContext('2d');
       lc.className = 'zy-lily'; lc.setAttribute('aria-hidden', 'true'); hero.appendChild(lc);
-      var PT = 160, PS = 24, PB = 220, W = 0, H = 0, ldpr = Math.min(window.devicePixelRatio || 1, 2);
+      var PT = 160, PS = 24, PB = 24, W = 0, H = 0, ldpr = Math.min(window.devicePixelRatio || 1, 2);
       var y0 = [], hh = [], cap = [], fl = [], parts = [], shaking = 0, last2 = 0, acc = 0, sinceShake = 0;
       function prep() {
         W = wm.offsetWidth; H = wm.offsetHeight; if (!W || !H) return;
@@ -1941,10 +1941,10 @@ addEventListener('hashchange', route); route();
           if (!ok && open !== false) { lx.lineTo(px, py); for (var b = x - 1; b >= open; b--) lx.lineTo(b, y0[b] + 1); lx.closePath(); open = false; }
         }
         lx.fill();
-        for (var i = parts.length - 1; i >= 0; i--) { var q = parts[i]; q.vy += .16; q.x += q.vx; q.y += q.vy; q.o -= .006;
+        for (var i = parts.length - 1; i >= 0; i--) { var q = parts[i]; q.vy += .16; q.x += q.vx; q.y += q.vy; q.o -= .01;
           if (q.o <= 0 || q.y > H + PB) { parts.splice(i, 1); continue; }
-          /* 15.12: грудочки летять нижче й тануть плавно, а не обрізаються краєм */
-          lx.fillStyle = 'rgba(255,255,255,' + (q.o * Math.max(0, Math.min(1, (H + PB - q.y) / 120))) + ')'; lx.beginPath(); lx.arc(q.x, q.y, q.r, 0, 6.283); lx.fill(); }
+          /* 15.12: там, де грудочки зникають, — без різкої межі: останні 60px тануть */
+          lx.fillStyle = 'rgba(255,255,255,' + (q.o * Math.max(0, Math.min(1, (H + PB - q.y) / 60))) + ')'; lx.beginPath(); lx.arc(q.x, q.y, q.r, 0, 6.283); lx.fill(); }
       }
       if (still) { var stl = function () { prep(); for (var x = 0; x < W; x++) hh[x] = cap[x] * .6; draw(); }; setTimeout(stl, 300); addEventListener('hashchange', function () { setTimeout(stl, 60); }); return; }
       function loop(now) {
