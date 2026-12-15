@@ -1832,11 +1832,14 @@ addEventListener('hashchange', route); route();
                '<ellipse cx="' + cx + '" cy="26" rx="13" ry="15" fill="' + c + '" opacity=".18"/></g>';
         }
         g.innerHTML = '<svg viewBox="0 0 ' + W / k + ' 46" width="' + W + '" height="' + 46 * k + '"><path d="' + wire + '" fill="none" stroke="#3a4250" stroke-width="2"/>' + s + '</svg>';
+        if (hd) { hd.style.paddingTop = ''; hd.style.paddingTop = (parseFloat(getComputedStyle(hd).paddingTop) + Math.round(36 * k)) + 'px'; }   /* 15.12: місце під гірлянду — щоб лампочки не лягали на логотип (власник: «вирівняти») */
+        /* на шапці: рівно від лівого до правого краю вікна (без смуги прокрутки), хоч шапка й вужча */
+        if (hd) { g.style.left = -(hd.getBoundingClientRect().left + (parseFloat(getComputedStyle(hd).borderLeftWidth) || 0)) + 'px'; g.style.width = W + 'px'; }
         g.style.top = hd ? '0px' : (rb ? rb.getBoundingClientRect().bottom + scrollY : 0) + 'px';
       }
       /* 15.12: шапка їде за прокруткою — гірлянда висить на шапці й їде разом з нею (власник) */
       var hd = document.querySelector('header.top');
-      if (hd) { g.style.marginTop = '0'; g.style.left = '50%'; g.style.right = 'auto'; g.style.width = '100vw'; g.style.transform = 'translateX(-50%)'; hd.prepend(g); }
+      if (hd) { g.style.marginTop = '0'; g.style.right = 'auto'; hd.prepend(g); }
       else { document.body.style.position = document.body.style.position || 'relative'; document.body.prepend(g); }
       draw();
       var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(draw, 150); });
@@ -1870,13 +1873,13 @@ addEventListener('hashchange', route); route();
     document.querySelectorAll('.hero .wm').forEach(function (wm) {
       var hero = wm.parentNode, lc = document.createElement('canvas'), lx = lc.getContext('2d');
       lc.className = 'zy-lily'; lc.setAttribute('aria-hidden', 'true'); hero.appendChild(lc);
-      var PT = 160, PS = 24, W = 0, H = 0, ldpr = Math.min(window.devicePixelRatio || 1, 2);
+      var PT = 160, PS = 24, PB = 220, W = 0, H = 0, ldpr = Math.min(window.devicePixelRatio || 1, 2);
       var y0 = [], hh = [], cap = [], fl = [], parts = [], shaking = 0, last2 = 0, acc = 0, sinceShake = 0;
       function prep() {
         W = wm.offsetWidth; H = wm.offsetHeight; if (!W || !H) return;
         lc.style.left = (wm.offsetLeft - PS) + 'px'; lc.style.top = (wm.offsetTop - PT) + 'px';
-        lc.style.width = (W + 2 * PS) + 'px'; lc.style.height = (H + PT + PS) + 'px';
-        lc.width = (W + 2 * PS) * ldpr; lc.height = (H + PT + PS) * ldpr; lx.setTransform(ldpr, 0, 0, ldpr, PS * ldpr, PT * ldpr);
+        lc.style.width = (W + 2 * PS) + 'px'; lc.style.height = (H + PT + PB) + 'px';
+        lc.width = (W + 2 * PS) * ldpr; lc.height = (H + PT + PB) * ldpr; lx.setTransform(ldpr, 0, 0, ldpr, PS * ldpr, PT * ldpr);
         var o = document.createElement('canvas'); o.width = W; o.height = H; var ox = o.getContext('2d');
         ox.drawImage(wm, 0, 0, W, H); var a;
         try { a = ox.getImageData(0, 0, W, H).data; } catch (e) { return; }
@@ -1926,7 +1929,7 @@ addEventListener('hashchange', route); route();
           if (Math.random() < .35) parts.push({ x: x + (Math.random() - .5) * 2, y: y0[x] - hh[x], r: .9 + Math.random() * 1.5, vx: (Math.random() - .5) * .5, vy: Math.random() * .4, o: .95 }); }
       }
       function draw() {
-        lx.clearRect(-PS, -PT, W + 2 * PS, H + PT + PS);
+        lx.clearRect(-PS, -PT, W + 2 * PS, H + PT + PB);
         var sm = []; for (var x = 0; x < W; x++) { var su = 0, cn = 0;
           for (var d = -7; d <= 7; d++) { var j = x + d; if (j >= 0 && j < W && y0[j] >= 0 && Math.abs(y0[j] - y0[x]) < 8) { su += hh[j]; cn++; } }
           sm[x] = cn ? Math.min(su / cn, hh[x] + 1.5) : 0; }
@@ -1938,9 +1941,10 @@ addEventListener('hashchange', route); route();
           if (!ok && open !== false) { lx.lineTo(px, py); for (var b = x - 1; b >= open; b--) lx.lineTo(b, y0[b] + 1); lx.closePath(); open = false; }
         }
         lx.fill();
-        for (var i = parts.length - 1; i >= 0; i--) { var q = parts[i]; q.vy += .16; q.x += q.vx; q.y += q.vy; q.o -= .01;
-          if (q.o <= 0 || q.y > H + PS) { parts.splice(i, 1); continue; }
-          lx.fillStyle = 'rgba(255,255,255,' + q.o + ')'; lx.beginPath(); lx.arc(q.x, q.y, q.r, 0, 6.283); lx.fill(); }
+        for (var i = parts.length - 1; i >= 0; i--) { var q = parts[i]; q.vy += .16; q.x += q.vx; q.y += q.vy; q.o -= .006;
+          if (q.o <= 0 || q.y > H + PB) { parts.splice(i, 1); continue; }
+          /* 15.12: грудочки летять нижче й тануть плавно, а не обрізаються краєм */
+          lx.fillStyle = 'rgba(255,255,255,' + (q.o * Math.max(0, Math.min(1, (H + PB - q.y) / 120))) + ')'; lx.beginPath(); lx.arc(q.x, q.y, q.r, 0, 6.283); lx.fill(); }
       }
       if (still) { var stl = function () { prep(); for (var x = 0; x < W; x++) hh[x] = cap[x] * .6; draw(); }; setTimeout(stl, 300); addEventListener('hashchange', function () { setTimeout(stl, 60); }); return; }
       function loop(now) {
