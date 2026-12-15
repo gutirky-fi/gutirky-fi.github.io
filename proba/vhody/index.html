@@ -528,6 +528,8 @@ html.vkl-v .vtabs .n{font:600 14px var(--txt);letter-spacing:0;align-self:flex-s
 html.vkl-v #p-k>h2,html.vkl-v #p-d>h2,html.vkl-v #p-t>h2{font-size:0;gap:0;margin:6px 0 20px}
 html.vkl-v .sec>h2 small{font-size:15px}
 @media (max-width:560px){html.vkl-v .vtabs{justify-content:space-between}html.vkl-v .vtabs button{font-size:13.5px;letter-spacing:.02em;margin-right:0;padding:0}html.vkl-v .vtabs .n{display:none}}
+/* 15.12, 02:32: числа у вкладках прибрано — вони вже є великими над вкладками і в самому розділі (власник) */
+html.vkl-v .vtabs .n{display:none!important}
 html.vkl-v .vtabs{scrollbar-width:none}html.vkl-v .vtabs::-webkit-scrollbar{display:none}
 /* Г — як вкладки в шапці сайту (Для всіх · Юнацтво · Виховники): та сама «таблетка», вибрана — темніша з кольоровою смужкою знизу */
 html.vkl-g .vtabs{display:grid!important;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:var(--s-r-pil,99px);background:#14171a;border:1px solid var(--ln)}
