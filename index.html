@@ -441,6 +441,25 @@ html.r-old .tabs a[data-r=vsi][aria-current=page]{background:linear-gradient(var
 #cmpk b{align-self:center;padding:0 8px 0 10px;font:600 14px var(--txt);color:var(--mut)}
 #cmpk button{padding:8px 14px;border-radius:var(--s-r-pil,99px);border:0;background:none;color:var(--mut);font:700 14px var(--txt);cursor:pointer}
 #cmpk button[aria-pressed=true]{background:var(--card2);color:var(--ink)}
+/* «Правильники й порадники» — вкладка виховників (у пробі з посиланнями; на сайті — «готується», 15.12) */
+.pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:720px){.pg{grid-template-columns:1fr}}
+.pg section{padding:18px 18px 14px;border-radius:var(--s-r-plytka,18px);background:var(--card);border:1px solid var(--ln)}
+.pg h3{margin:0 0 4px;font:600 20px/1.15 var(--disp);letter-spacing:.03em;text-transform:uppercase}
+.pg .why{margin:0 0 10px;color:var(--mut);font-size:14px}
+.pg ul{list-style:none;margin:0;padding:0}
+.pg li+li{border-top:1px solid var(--ln)}
+.pg a{display:flex;gap:10px;align-items:flex-start;padding:10px 0;color:inherit;text-decoration:none}
+.pg a:hover b{text-decoration:underline;text-decoration-color:var(--vyh)}
+.pg a:focus-visible{outline:3px solid #ffc247;outline-offset:2px;border-radius:var(--s-r-mitka,6px)}
+.pg a b{display:block;font-weight:700;line-height:1.25}
+.pg a small{display:block;color:var(--mut);font-size:14px;line-height:1.35;margin-top:2px}
+.pg a i{flex:none;margin-left:auto;margin-top:2px;font-style:normal;font-size:14px;font-weight:700;color:var(--vyh-t);border:1px solid var(--ln);border-radius:var(--s-r-mitka,6px);padding:1px 6px}
+.pgsrc{margin:12px 2px 0;color:var(--mut);font-size:14px}
+.pg .gt{display:flex;gap:10px;align-items:flex-start;padding:10px 0;color:var(--mut)}
+.pg .gt b{display:block;font-weight:700;line-height:1.25;color:var(--body)}
+.pg .gt small{display:block;color:var(--mut);font-size:14px;line-height:1.35;margin-top:2px}
+.pg .gt i{flex:none;margin-left:auto;margin-top:2px;font-style:normal;font-size:14px;font-weight:600;padding:1px 9px;border-radius:var(--s-r-pil,99px);border:1px solid var(--ln);color:var(--mut)}
 /*IG*/
 /* «Ігри» у виховників (макет 03.11.2026): підготовлені ігри — зашифровані кодом виховників (_robota/ihry-vyh/) */
 .ig-list{display:flex;flex-direction:column;gap:12px;margin:0 0 40px}
@@ -647,7 +666,7 @@ html.vkl-g .vtabs .wd{display:none}
         <div class="vtabs" role="tablist" aria-label="Для виховників">
           <button type="button" role="tab" id="t-g" aria-controls="p-g" aria-selected="true">Гутірки<span class="n" id="t-g-n"></span></button>
           <button type="button" role="tab" id="t-k" aria-controls="p-k" aria-selected="false" tabindex="-1">Вмілості<span class="n" id="t-k-n"></span></button>
-                    <button type="button" role="tab" id="t-t" aria-controls="p-t" aria-selected="false" tabindex="-1">Ігри<span class="wd"> й інструменти</span><!--IG--><span class="n" id="t-i-n" hidden></span><!--/IG--></button>
+                    <button type="button" role="tab" id="t-t" aria-controls="p-t" aria-selected="false" tabindex="-1">Ігри<span class="wd"> й інструменти</span><!--IG--><span class="n" id="t-i-n" hidden></span><!--/IG--></button><button type="button" role="tab" id="t-d" aria-controls="p-d" aria-selected="false" tabindex="-1">Правильники<span class="wd"> й порадники</span></button>
         </div><button class="leave" hidden type="button" id="leave2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Вийти</button>
 
       </div>
@@ -684,6 +703,33 @@ html.vkl-g .vtabs .wd{display:none}
         <div id="ig-box"></div><!--/IG-->
       </section>
       <div id="also" hidden></div>
+      
+      <section class="sec" id="p-d" role="tabpanel" aria-labelledby="t-d" hidden>
+        <h2 id="h-pg">Правильники й порадники<small>готується: скоро тут можна буде читати й друкувати</small></h2>
+        <div class="pg">
+          <section><h3>Правильники</h3><p class="why">Як улаштоване юнацтво: гурток, курінь, проби, вмілості.</p><ul>
+            <li><span class="gt"><span><b>Правильник УПЮ, частина I</b><small>гурток, курінь, членство, відзначення</small></span><i>готується</i></span></li>
+            <li><span class="gt"><span><b>Правильник УПЮ, частина II</b><small>проби й програма</small></span><i>готується</i></span></li>
+            <li><span class="gt"><span><b>Правильник УПЮ, частина III</b><small>вмілості</small></span><i>готується</i></span></li>
+          </ul></section>
+          <section><h3>Безпека</h3><p class="why">Прочитати перед сходинами, мандрівкою чи табором.</p><ul>
+            <li><span class="gt"><span><b>Напрямні Пласту про безпеку</b><small>правила безпеки на заходах</small></span><i>готується</i></span></li>
+            <li><span class="gt"><span><b>Насильство: як запобігти й що робити</b><small>об’ява Головної пластової булави</small></span><i>готується</i></span></li>
+            <li><span class="gt"><span><b>Дискримінація й ворожнеча</b><small>об’ява Головної пластової булави</small></span><i>готується</i></span></li>
+          </ul></section>
+          <section><h3>Як вести гурток</h3><p class="why">Книжки з архіву пластової літератури.</p><ul>
+            <li><span class="gt"><span><b>Основи гурткової системи</b><small>як працює гурток і хто в ньому що робить</small></span><i>готується</i></span></li>
+            <li><span class="gt"><span><b>Посібник організатору й інструктору</b><small>як підготувати й провести вишкіл</small></span><i>готується</i></span></li>
+            <li><span class="gt"><span><b>Як створити пластовий курінь</b><small>Р. Пастух</small></span><i>готується</i></span></li>
+          </ul></section>
+          <section><h3>Вмілості</h3><p class="why">Коли юнак показав вимоги — інструктор підписує посвідку.</p><ul>
+            <li><span class="gt"><span><b>Бланк посвідки вмілості</b><small>надрукувати й заповнити після проби</small></span><i>готується</i></span></li>
+            <li><span class="gt"><span><b>Як здобувають вмілості</b><small>з Правильника УПЮ, частина III</small></span><i>готується</i></span></li>
+          </ul></section>
+        </div>
+        <p class="pgsrc">Матеріали Пласту (plast.global, Пласт у Фінляндії).</p>
+      </section>
+      
     </div>
   </main>
 
