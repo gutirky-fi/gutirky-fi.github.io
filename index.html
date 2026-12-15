@@ -548,12 +548,16 @@ html.vkl-g .vtabs .wd{display:none}
 .ribbon.rb .rb-m{display:none;margin:-6px 0 -6px 4px;padding:6px 8px;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
 .ribbon.rb .rb-d{margin-left:6px;font-weight:600}
 .ribbon.rb .rb-d a{color:inherit;text-decoration:underline;white-space:nowrap}
+.ribbon.rb.zk{position:relative;padding-inline:44px}
+.ribbon.rb .rb-x{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:var(--s-r-pil,99px);background:none;color:inherit;font:700 17px/1 sans-serif;cursor:pointer;opacity:.7}
+.ribbon.rb .rb-x:hover,.ribbon.rb .rb-x:focus-visible{opacity:1;background:rgba(0,0,0,.08)}
 @media (max-width:700px){
   .ribbon.rb .rb-m{display:inline}
   .ribbon.rb .rb-d{display:none;margin:3px 0 0}
   .ribbon.rb.open .rb-d{display:block}
 }
-</style><div class="ribbon rb " role="note"><span class="rb-s">Чернетка сайту.</span><button type="button" class="rb-m" aria-expanded="false">докладніше</button> <span class="rb-d">Сайт поки не відкритий для всіх і може бути перероблений.</span></div><script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.ribbon.rb .rb-m');if(!b)return;var r=b.parentNode,o=r.classList.toggle('open');b.setAttribute('aria-expanded',o);b.textContent=o?'згорнути':'докладніше'})</script>
+</style><div class="ribbon rb  zk" role="note"><span class="rb-s">Чернетка сайту.</span><button type="button" class="rb-m" aria-expanded="false">докладніше</button> <span class="rb-d">Сайт поки не відкритий для всіх і може бути перероблений.</span><button type="button" class="rb-x" aria-label="Закрити смужку">✕</button></div><script>(function(){var K='sait:smuzhka-zakryta',r=document.currentScript.previousElementSibling;try{if(sessionStorage.getItem(K)){r.hidden=true;return}}catch(e){}
+r.querySelector('.rb-x').addEventListener('click',function(){r.hidden=true;try{sessionStorage.setItem(K,'1')}catch(e){}dispatchEvent(new Event('resize'))})})()</script><script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.ribbon.rb .rb-m');if(!b)return;var r=b.parentNode,o=r.classList.toggle('open');b.setAttribute('aria-expanded',o);b.textContent=o?'згорнути':'докладніше'})</script>
 
 <div class="wrap">
   <header class="top">
