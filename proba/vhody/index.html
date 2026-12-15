@@ -500,10 +500,13 @@ html.r-old .tabs a[data-r=vsi][aria-current=page]{background:linear-gradient(var
 .tiles.gm .tile b{display:flex;align-items:center;gap:10px}.tiles.gm .tile b svg{width:28px;height:28px;flex:none}
 /*/IG*/
 
+/* 15.12, 02:55: на ноутбуці числа — по центру лілії (знак: right 20px, top 14px, 281×340 → центр 160px від правого краю, 184px від верху) */
+@media (min-width:900px){#v-vyh .hero .vsrow{position:absolute;right:160px;top:184px;transform:translate(50%,-50%)}#v-vyh .hero .vsrow .stats{margin:0}}
 /* 15.12, 02:45: на ноутбуці «Вийти» — праворуч у рядку вкладок (як у Діловодстві: заголовок робочої частини + «Вийти» праворуч); на телефоні — праворуч від чисел */
 #leave2{flex:none}
 @media (min-width:900px){.vsrow .leave{display:none!important}.vbar{flex-wrap:nowrap!important;align-items:center}html.vkl-v .vtabs{width:auto;flex:1}}
 @media (max-width:899px){#leave2{display:none!important}}
+@media (min-width:900px) and (max-width:1150px){html.vkl-v .vtabs .wd{display:none}}
 /* 15.12, 02:30: «Вийти» — праворуч у рядку з числами (як у «Вході виховника»: справа від заголовка), без окремого рядка */
 .vsrow{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}.vsrow .leave{margin-bottom:6px}.vsrow .leave[hidden]{display:none}
 /* 15.12 (проба): вхід у Діловодство — смужка як «Мій гурток» у «Юнацтві», лише зелена; «Вийти» окремо */
