@@ -346,6 +346,12 @@ button{cursor:pointer}
 .dtxt .vb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .dtxt .vm{margin:8px 0 0;color:var(--ok-t);font-size:14px}
 
+.nolink{margin:0 0 16px;padding:16px 16px 18px;border-radius:var(--s-r,12px);border:1px solid rgba(61,175,110,.55);background:rgba(61,175,110,.10)}
+.nolink[hidden]{display:none}
+.nolink h3{margin:0 0 8px;font-size:18px}
+.nolink p{margin:0 0 10px;color:var(--body,#c9cfd6);font-size:15px;line-height:1.45}
+.nolink .btn{width:100%;margin-top:4px}
+@media (max-width:900px){.podaty{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:980px){.rz{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:620px){.rz{grid-template-columns:1fr 1fr}.rz small{display:none}.desk{padding:10px}}
 @media print{
@@ -431,6 +437,9 @@ html.pv-touch #b-print,html.pv-touch #z-druk,html.pv-touch [data-vtd],html.pv-to
 .ribbon.rb .rb-m{display:none;margin:-6px 0 -6px 4px;padding:6px 8px;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
 .ribbon.rb .rb-d{margin-left:6px;font-weight:600}
 .ribbon.rb .rb-d a{color:inherit;text-decoration:underline;white-space:nowrap}
+.ribbon.rb.zk{position:relative;padding-inline:44px}
+.ribbon.rb .rb-x{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:var(--s-r-pil,99px);background:none;color:inherit;font:700 17px/1 sans-serif;cursor:pointer;opacity:.7}
+.ribbon.rb .rb-x:hover,.ribbon.rb .rb-x:focus-visible{opacity:1;background:rgba(0,0,0,.08)}
 @media (max-width:700px){
   .ribbon.rb .rb-m{display:inline}
   .ribbon.rb .rb-d{display:none;margin:3px 0 0}
@@ -456,10 +465,15 @@ html.pv-touch #b-print,html.pv-touch #z-druk,html.pv-touch [data-vtd],html.pv-to
     <form class="card lock" id="z-lock" autocomplete="off">
       <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
       <h2>Код виховника</h2>
-      <p class="note" style="margin-bottom:16px">Звіти бачить лише виховник: у них усі записи гуртка. Сторінка не зберігає ні коду, ні даних.</p>
-      <p class="err" id="z-noaddr" hidden>Цю сторінку треба відкрити з <b>вашого посилання</b> — у ньому адреса книги гуртка.</p>
+      <p class="note" style="margin-bottom:10px"><b>Код виховника до книги гуртка — 6 цифр.</b> Звіти бачить лише виховник: у них усі записи гуртка. Сторінка не зберігає ні коду, ні даних.</p>
+      <div class="nolink" id="z-noaddr" hidden>
+        <h3>Ще немає вашого посилання?</h3>
+        <p>Звіти можна відкрити лише з <b>особистого посилання (QR) вашого гуртка</b> — у ньому адреса книги гуртка. Його дає той, хто завів книгу.</p>
+        <p>Подивитися, які бувають звіти, можна вже зараз: на вигаданому гуртку, без коду.</p>
+        <a class="btn main" href="?demo">Спробувати на прикладі <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
       <p class="err" id="z-err" hidden></p>
-      <label class="f"><span>Код виховника</span><input class="in codein" id="z-kod" type="password" autocomplete="off" maxlength="40" placeholder="• • • •"></label>
+      <label class="f"><span>Код виховника до книги</span><input class="in codein" id="z-kod" type="password" autocomplete="off" maxlength="40" placeholder="• • • • • •"></label>
       <button class="btn main" type="submit" id="z-in" style="width:100%">Увійти</button>
     </form>
     <aside class="side">
@@ -1185,7 +1199,7 @@ window.Stan = (function () {
     if (/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)) { addr = u; try { localStorage.setItem(KEY, u); } catch (x) {} }
     history.replaceState(null, '', location.pathname + location.search);
   }
-  if (!addr && !DEMO) $('z-noaddr').hidden = false;
+  if (!addr && !DEMO) { $('z-noaddr').hidden = false; $('z-kod').disabled = true; $('z-in').disabled = true; }
 
   async function zapyt(t) {
     if (DEMO) {
