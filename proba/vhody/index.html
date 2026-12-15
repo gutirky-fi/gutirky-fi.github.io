@@ -1832,10 +1832,13 @@ addEventListener('hashchange', route); route();
                '<ellipse cx="' + cx + '" cy="26" rx="13" ry="15" fill="' + c + '" opacity=".18"/></g>';
         }
         g.innerHTML = '<svg viewBox="0 0 ' + W / k + ' 46" width="' + W + '" height="' + 46 * k + '"><path d="' + wire + '" fill="none" stroke="#3a4250" stroke-width="2"/>' + s + '</svg>';
-        g.style.top = (rb ? rb.getBoundingClientRect().bottom + scrollY : 0) + 'px';
+        g.style.top = hd ? '0px' : (rb ? rb.getBoundingClientRect().bottom + scrollY : 0) + 'px';
       }
-      document.body.style.position = document.body.style.position || 'relative';
-      document.body.prepend(g); draw();
+      /* 15.12: шапка їде за прокруткою — гірлянда висить на шапці й їде разом з нею (власник) */
+      var hd = document.querySelector('header.top');
+      if (hd) { g.style.marginTop = '0'; g.style.left = '50%'; g.style.right = 'auto'; g.style.width = '100vw'; g.style.transform = 'translateX(-50%)'; hd.prepend(g); }
+      else { document.body.style.position = document.body.style.position || 'relative'; document.body.prepend(g); }
+      draw();
       var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(draw, 150); });
       if (rb) rb.addEventListener('click', function () { setTimeout(draw, 50); });
     }
