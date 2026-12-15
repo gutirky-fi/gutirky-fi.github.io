@@ -500,6 +500,10 @@ html.r-old .tabs a[data-r=vsi][aria-current=page]{background:linear-gradient(var
 .tiles.gm .tile b{display:flex;align-items:center;gap:10px}.tiles.gm .tile b svg{width:28px;height:28px;flex:none}
 /*/IG*/
 
+/* 15.12, 02:45: на ноутбуці «Вийти» — праворуч у рядку вкладок (як у Діловодстві: заголовок робочої частини + «Вийти» праворуч); на телефоні — праворуч від чисел */
+#leave2{flex:none}
+@media (min-width:900px){.vsrow .leave{display:none!important}.vbar{flex-wrap:nowrap!important;align-items:center}html.vkl-v .vtabs{width:auto;flex:1}}
+@media (max-width:899px){#leave2{display:none!important}}
 /* 15.12, 02:30: «Вийти» — праворуч у рядку з числами (як у «Вході виховника»: справа від заголовка), без окремого рядка */
 .vsrow{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}.vsrow .leave{margin-bottom:6px}.vsrow .leave[hidden]{display:none}
 /* 15.12 (проба): вхід у Діловодство — смужка як «Мій гурток» у «Юнацтві», лише зелена; «Вийти» окремо */
@@ -673,7 +677,7 @@ html.vkl-g .vtabs .wd{display:none}
           <button type="button" role="tab" id="t-g" aria-controls="p-g" aria-selected="true">Гутірки<span class="n" id="t-g-n"></span></button>
           <button type="button" role="tab" id="t-k" aria-controls="p-k" aria-selected="false" tabindex="-1">Вмілості<span class="n" id="t-k-n"></span></button>
                     <button type="button" role="tab" id="t-t" aria-controls="p-t" aria-selected="false" tabindex="-1">Ігри<span class="wd"> й інструменти</span><!--IG--><span class="n" id="t-i-n" hidden></span><!--/IG--></button><!--PG--><button type="button" role="tab" id="t-d" aria-controls="p-d" aria-selected="false" tabindex="-1">Правильники<span class="wd"> й порадники</span></button><!--/PG-->
-        </div>
+        </div><button class="leave" hidden type="button" id="leave2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Вийти</button>
 
       </div>
       <section class="sec" id="p-g" role="tabpanel" aria-labelledby="t-g">
@@ -1465,7 +1469,7 @@ function backToRow() {
 }
 function renderVyh() {
   const inn = isIn();
-  $('#lockbox').hidden = inn; $('#vyh-in').hidden = !inn; $('#vstats').hidden = !inn; $('#leave').hidden = !inn;
+  $('#lockbox').hidden = inn; $('#vyh-in').hidden = !inn; $('#vstats').hidden = !inn; $('#leave').hidden = !inn; $('#leave2').hidden = !inn;
   if (inn) { $('#t-g-n').textContent = GUT.length; $('#t-k-n').textContent = SKILLS.length; /*IG*/$('#t-i-n').textContent = IHRY.ihry.length + GOT.length;/*/IG*/ }
   $('#lk').innerHTML = inn ? OPEN : LOCK;
   if (!inn) return;
@@ -1711,6 +1715,7 @@ $('#lockbox').addEventListener('submit', async e => {
   if (await kodOk(v)) { UNLOCK = true; store.set(K_CODE, true); /*IG*/store.set(K_KOD, v);/*/IG*/ $('#cerr').hidden = true; $('#code').value = ''; renderVyh(); }
   else { $('#cerr').hidden = false; $('#code').select(); }
 });
+$('#leave2').addEventListener('click', () => $('#leave').click());   /* на ноутбуці «Вийти» праворуч від вкладок (15.12) */
 $('#leave').addEventListener('click', () => { UNLOCK = false; store.del(K_CODE); /*IG*/store.del(K_KOD); IG = null;/*/IG*/ try { history.pushState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; } route(); });   /* вийшов — на головну, не на екран з кодом */
 $('#also').addEventListener('click', e => {
   if (!e.target.closest('[data-also=skob]')) return;
