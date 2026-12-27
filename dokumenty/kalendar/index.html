@@ -244,6 +244,26 @@ i.k.id{background:none;border:2px dashed var(--body)}i.k.off{background:none;bor
   </main>
 </div>
 <div id="o"></div>
+<script>/* Код гуртка — один раз на телефон (вирішено 14.12, зроблено 27.12): увів у «Мій гурток», календарі чи будь-якій формі — решта сторінок заходить сама.
+   Пам'ятається окремо для кожної книги (разом з її адресою); «Вийти» забуває. Код виховника сюди не потрапляє ніколи — він живе лише у вкладці. */
+var Vkhid = (function () {
+  var KL = 'dokumenty:dkod';
+  return {
+    // код уже відомий — заходимо самі: замість картки входу «Відкриваю…»; «Вийти» — лише там, де входили («Мій гурток», «Вхід виховника») (28.12)
+    sam: function () {
+      var l = document.getElementById('z-lock'), h = document.documentElement; if (!l || h.classList.contains('samvh')) return; h.classList.add('samvh');
+      var s = document.createElement('style'); s.textContent = 'html.samvh #z-lock,html.samvh #z-out{display:none!important}'; document.head.appendChild(s);
+      var p = document.createElement('p'); p.id = 'samvh'; p.className = 'note'; p.setAttribute('role', 'status'); p.textContent = 'Відкриваю книгу гуртка…'; l.parentNode.insertBefore(p, l);
+      addEventListener('pageshow', function (e) { if (!e.persisted) return; try { if (!localStorage.getItem(KL) && !sessionStorage.getItem('dokumenty:vkod')) location.reload(); } catch (x) {} });   // вийшли, а потім «назад» — теж вийшли
+    },
+    kinets: function (ok) { var p = document.getElementById('samvh'); if (!p) return; p.remove(); if (!ok) document.documentElement.classList.remove('samvh'); },
+    kod: function (addr) { try { var q = JSON.parse(localStorage.getItem(KL)); return q && addr && q.a === addr ? q.k : ''; } catch (x) { return ''; } },
+    zber: function (addr, k, rol) { if (rol !== 'd' || !addr) return; try { localStorage.setItem(KL, JSON.stringify({a: addr, k: k})); } catch (x) {} },
+    zab: function () { try { localStorage.removeItem(KL); } catch (x) {} },
+    hyba: function (v) { if (v && !v.ok && /Невірний код/.test(v.pomylka || '')) this.zab(); }   // код змінили — старий більше не пробуємо (5 хибних спроб закривають вхід)
+  };
+})();
+</script>
 <script>
 (function () {
   const $ = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -509,8 +529,7 @@ i.k.id{background:none;border:2px dashed var(--body)}i.k.off{background:none;bor
     let k = ''; try { k = sessionStorage.getItem(VKOD) || ''; } catch (x) {}
     if (!k) { try { const q = JSON.parse(ls(DKOD)); if (q && q.a === addr) k = q.k; } catch (x) {} }
     if (!k) return;
-    $('z-in').disabled = true; $('z-in').textContent = 'Відкриваю…';
-    const r = await uviity(k); $('z-in').disabled = false; $('z-in').textContent = 'Увійти';
+    Vkhid.sam(); const r = await uviity(k); Vkhid.kinets(r.ok);
     if (!r.ok) { if (/Невірний код/.test(r.pomylka)) ls(DKOD, null); $('z-err').textContent = r.pomylka; $('z-err').hidden = false; }
   })();
   document.addEventListener('visibilitychange', async () => { if (!document.hidden && kod && !DEMO && !zaniato && !$('o').firstChild) { if ((await onovyty()).ok) mal(); } });

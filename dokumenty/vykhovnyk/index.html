@@ -1028,6 +1028,26 @@ window.Stan = (function () {
   return {dd, zapys, den, khto, vnesky, nomery, nomer, pershi, zaDatamy, slovom};
 })();
 </script>
+<script>/* Код гуртка — один раз на телефон (вирішено 14.12, зроблено 27.12): увів у «Мій гурток», календарі чи будь-якій формі — решта сторінок заходить сама.
+   Пам'ятається окремо для кожної книги (разом з її адресою); «Вийти» забуває. Код виховника сюди не потрапляє ніколи — він живе лише у вкладці. */
+var Vkhid = (function () {
+  var KL = 'dokumenty:dkod';
+  return {
+    // код уже відомий — заходимо самі: замість картки входу «Відкриваю…»; «Вийти» — лише там, де входили («Мій гурток», «Вхід виховника») (28.12)
+    sam: function () {
+      var l = document.getElementById('z-lock'), h = document.documentElement; if (!l || h.classList.contains('samvh')) return; h.classList.add('samvh');
+      var s = document.createElement('style'); s.textContent = 'html.samvh #z-lock,html.samvh #z-out{display:none!important}'; document.head.appendChild(s);
+      var p = document.createElement('p'); p.id = 'samvh'; p.className = 'note'; p.setAttribute('role', 'status'); p.textContent = 'Відкриваю книгу гуртка…'; l.parentNode.insertBefore(p, l);
+      addEventListener('pageshow', function (e) { if (!e.persisted) return; try { if (!localStorage.getItem(KL) && !sessionStorage.getItem('dokumenty:vkod')) location.reload(); } catch (x) {} });   // вийшли, а потім «назад» — теж вийшли
+    },
+    kinets: function (ok) { var p = document.getElementById('samvh'); if (!p) return; p.remove(); if (!ok) document.documentElement.classList.remove('samvh'); },
+    kod: function (addr) { try { var q = JSON.parse(localStorage.getItem(KL)); return q && addr && q.a === addr ? q.k : ''; } catch (x) { return ''; } },
+    zber: function (addr, k, rol) { if (rol !== 'd' || !addr) return; try { localStorage.setItem(KL, JSON.stringify({a: addr, k: k})); } catch (x) {} },
+    zab: function () { try { localStorage.removeItem(KL); } catch (x) {} },
+    hyba: function (v) { if (v && !v.ok && /Невірний код/.test(v.pomylka || '')) this.zab(); }   // код змінили — старий більше не пробуємо (5 хибних спроб закривають вхід)
+  };
+})();
+</script>
 <script>/* Вибір точок проби кнопками — СПІЛЬНЕ для «Проб» (proby.html) і «Вхід виховника → Прийшов, перейшов, пішов → Що вже має» (vykhovnyk.html). 14.11.2026.
    Дані — офіційні бланки КБ УПЮ 2021 (вбудовує zibraty.py з etap2/indeks_prob.json) або аркуш книги «Індекс проб» (приймач віддає його в дії {dija:'proby'} → indeks;
    приймач перевіряє точки саме за ним, тому сторінка бере книжний індекс, коли він є).
@@ -1287,7 +1307,7 @@ window.Tochky = (function () {
       kod = k; imena = (v.imena || []).slice().sort((a, b) => String(a).localeCompare(String(b), 'uk')); $('z-kod').value = ''; hurtokPidkazka(); ekran('v-hub'); posadyZavantazhyty(); try { sessionStorage.setItem(VKOD, k); } catch (x) {}
       if (DOKP) { history.replaceState(null, '', location.pathname + location.search); $('go-kp').click(); }
     } catch (x) { $('z-err').textContent = ludsky(x); $('z-err').hidden = false; }
-    finally { b.disabled = false; b.textContent = 'Увійти'; }
+    finally { b.disabled = false; b.textContent = 'Увійти'; Vkhid.kinets(!!kod); }
   });
   /* хто що веде (21.11): чинні посади з аркуша «Посади» → «Веде: Дана · скарбник» на плитках; старий приймач цієї дії не знає — тоді підписів просто немає */
   let POSADY = null;   // останні чинні посади з книги (для «Змінити посади»)
@@ -1396,7 +1416,7 @@ window.Tochky = (function () {
   $('zp-back').addEventListener('click', () => ekran('v-hub')); $('zp-back2').addEventListener('click', () => ekran('v-hub'));
   $('go-zp').addEventListener('click', () => zpVidkryty());
   const VKOD = 'dokumenty:vkod';   // код — лише в цій вкладці (sessionStorage), щоб «Каса» й «Майно» не питали його вдруге (14.11)
-  function vyity() { kod = ''; imena = []; try { sessionStorage.removeItem(VKOD); } catch (x) {} chysto(); ekran('v-lock-wrap'); }
+  function vyity() { document.documentElement.classList.remove('samvh'); kod = ''; imena = []; try { sessionStorage.removeItem(VKOD); } catch (x) {} chysto(); ekran('v-lock-wrap'); }
   document.querySelectorAll('[data-out]').forEach(b => b.addEventListener('click', vyity));
   window.addEventListener('pagehide', () => { kod = ''; });
   $('go-ps').addEventListener('click', () => { chysto(); ekran('v-ps'); vnZavantazhyty(); perevirStan(); });
@@ -2504,7 +2524,7 @@ window.Tochky = (function () {
   });
 
   addEventListener('pageshow', e => { if (!e.persisted || DEMO) return; let vk = ''; try { vk = sessionStorage.getItem(VKOD) || ''; } catch (x) {} if (!vk && kod) vyity(); });   // вийшли в бланку, повернулись «назад» — теж вийшли
-  if (!DEMO && addr) { let vk = ''; try { vk = sessionStorage.getItem(VKOD) || ''; } catch (x) {} if (vk) { $('z-kod').value = vk; $('z-lock').requestSubmit(); } }   // повернулись із «Каси» чи «Майна» — без коду
+  if (!DEMO && addr) { let vk = ''; try { vk = sessionStorage.getItem(VKOD) || ''; } catch (x) {} if (vk) { Vkhid.sam(); $('z-kod').value = vk; $('z-lock').requestSubmit(); } }   // повернулись із «Каси» чи «Майна» — без коду
   if (DEMO) {
     const n = document.getElementById('rb-t') || {};   // смужка-проба: одна на сторінку (спільний ribbon.py); тут лише докладніше
     n.textContent = 'Вхід — без коду (у справжній роботі — ваш код виховника). «Після сходин»: спробуйте дату 08.11.2026 (уже записали діловоди) і 01.11.2026 (затверджено). Нова дата (напр. 15.11.2026) — № 13 стає сам; впишіть 10 — з\'явиться попередження.';

@@ -1145,6 +1145,14 @@ var Khto = (function () {
 var Vkhid = (function () {
   var KL = 'dokumenty:dkod';
   return {
+    // код уже відомий — заходимо самі: замість картки входу «Відкриваю…»; «Вийти» — лише там, де входили («Мій гурток», «Вхід виховника») (28.12)
+    sam: function () {
+      var l = document.getElementById('z-lock'), h = document.documentElement; if (!l || h.classList.contains('samvh')) return; h.classList.add('samvh');
+      var s = document.createElement('style'); s.textContent = 'html.samvh #z-lock,html.samvh #z-out{display:none!important}'; document.head.appendChild(s);
+      var p = document.createElement('p'); p.id = 'samvh'; p.className = 'note'; p.setAttribute('role', 'status'); p.textContent = 'Відкриваю книгу гуртка…'; l.parentNode.insertBefore(p, l);
+      addEventListener('pageshow', function (e) { if (!e.persisted) return; try { if (!localStorage.getItem(KL) && !sessionStorage.getItem('dokumenty:vkod')) location.reload(); } catch (x) {} });   // вийшли, а потім «назад» — теж вийшли
+    },
+    kinets: function (ok) { var p = document.getElementById('samvh'); if (!p) return; p.remove(); if (!ok) document.documentElement.classList.remove('samvh'); },
     kod: function (addr) { try { var q = JSON.parse(localStorage.getItem(KL)); return q && addr && q.a === addr ? q.k : ''; } catch (x) { return ''; } },
     zber: function (addr, k, rol) { if (rol !== 'd' || !addr) return; try { localStorage.setItem(KL, JSON.stringify({a: addr, k: k})); } catch (x) {} },
     zab: function () { try { localStorage.removeItem(KL); } catch (x) {} },
@@ -1328,7 +1336,7 @@ var Vkhid = (function () {
       $('z-kod').value = ''; $('z-lock').hidden = true; formaChysta(); $('z-form').hidden = false;
     } catch (x) {
       pomylka($('z-err'), x.message && !/fetch|network|JSON/i.test(x.message) ? x.message : 'Немає зв\'язку з книгою гуртка. Перевірте інтернет або попросіть у виховника нове посилання.');
-    } finally { b.disabled = false; b.textContent = 'Увійти'; }
+    } finally { b.disabled = false; b.textContent = 'Увійти'; Vkhid.kinets(!$('z-form').hidden); }
   });
 
   let prys = {};
@@ -1416,7 +1424,7 @@ var Vkhid = (function () {
   $('z-out').addEventListener('click', () => { Vkhid.zab(); kod = ''; imena = []; prys = {}; $('z-names').innerHTML = ''; $('z-form').hidden = true; $('z-done').hidden = true; $('z-lock').hidden = false; });
   window.addEventListener('pagehide', () => { kod = ''; prys = {}; });
 
-  if (!DEMO) { const k = Vkhid.kod(addr); if (k) { show(1); $('z-kod').value = k; $('z-lock').requestSubmit(); } }   // код уже вводили на цьому телефоні
+  if (!DEMO) { const k = Vkhid.kod(addr); if (k) { show(1); Vkhid.sam(); $('z-kod').value = k; $('z-lock').requestSubmit(); } }   // код уже вводили на цьому телефоні
   if (DEMO) {
     const n = document.getElementById('rb-t') || {};   // смужка-проба: одна на сторінку (спільний ribbon.py); тут лише докладніше
     n.textContent = 'Вхід — без коду (у справжній роботі код гуртка потрібен). Спробуйте дати 05.11.2026 (уже записано) і 01.11.2026 (затверджено).';

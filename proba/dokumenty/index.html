@@ -254,6 +254,14 @@ a{color:inherit}
 var Vkhid = (function () {
   var KL = 'dokumenty:dkod';
   return {
+    // код уже відомий — заходимо самі: замість картки входу «Відкриваю…»; «Вийти» — лише там, де входили («Мій гурток», «Вхід виховника») (28.12)
+    sam: function () {
+      var l = document.getElementById('z-lock'), h = document.documentElement; if (!l || h.classList.contains('samvh')) return; h.classList.add('samvh');
+      var s = document.createElement('style'); s.textContent = 'html.samvh #z-lock,html.samvh #z-out{display:none!important}'; document.head.appendChild(s);
+      var p = document.createElement('p'); p.id = 'samvh'; p.className = 'note'; p.setAttribute('role', 'status'); p.textContent = 'Відкриваю книгу гуртка…'; l.parentNode.insertBefore(p, l);
+      addEventListener('pageshow', function (e) { if (!e.persisted) return; try { if (!localStorage.getItem(KL) && !sessionStorage.getItem('dokumenty:vkod')) location.reload(); } catch (x) {} });   // вийшли, а потім «назад» — теж вийшли
+    },
+    kinets: function (ok) { var p = document.getElementById('samvh'); if (!p) return; p.remove(); if (!ok) document.documentElement.classList.remove('samvh'); },
     kod: function (addr) { try { var q = JSON.parse(localStorage.getItem(KL)); return q && addr && q.a === addr ? q.k : ''; } catch (x) { return ''; } },
     zber: function (addr, k, rol) { if (rol !== 'd' || !addr) return; try { localStorage.setItem(KL, JSON.stringify({a: addr, k: k})); } catch (x) {} },
     zab: function () { try { localStorage.removeItem(KL); } catch (x) {} },

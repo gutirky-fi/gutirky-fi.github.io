@@ -1426,6 +1426,14 @@ var Khto = (function () {
 var Vkhid = (function () {
   var KL = 'dokumenty:dkod';
   return {
+    // код уже відомий — заходимо самі: замість картки входу «Відкриваю…»; «Вийти» — лише там, де входили («Мій гурток», «Вхід виховника») (28.12)
+    sam: function () {
+      var l = document.getElementById('z-lock'), h = document.documentElement; if (!l || h.classList.contains('samvh')) return; h.classList.add('samvh');
+      var s = document.createElement('style'); s.textContent = 'html.samvh #z-lock,html.samvh #z-out{display:none!important}'; document.head.appendChild(s);
+      var p = document.createElement('p'); p.id = 'samvh'; p.className = 'note'; p.setAttribute('role', 'status'); p.textContent = 'Відкриваю книгу гуртка…'; l.parentNode.insertBefore(p, l);
+      addEventListener('pageshow', function (e) { if (!e.persisted) return; try { if (!localStorage.getItem(KL) && !sessionStorage.getItem('dokumenty:vkod')) location.reload(); } catch (x) {} });   // вийшли, а потім «назад» — теж вийшли
+    },
+    kinets: function (ok) { var p = document.getElementById('samvh'); if (!p) return; p.remove(); if (!ok) document.documentElement.classList.remove('samvh'); },
     kod: function (addr) { try { var q = JSON.parse(localStorage.getItem(KL)); return q && addr && q.a === addr ? q.k : ''; } catch (x) { return ''; } },
     zber: function (addr, k, rol) { if (rol !== 'd' || !addr) return; try { localStorage.setItem(KL, JSON.stringify({a: addr, k: k})); } catch (x) {} },
     zab: function () { try { localStorage.removeItem(KL); } catch (x) {} },
@@ -1939,7 +1947,7 @@ window.Nazvy = (function () {
       dlZavantazhyty(); dlNazvyZavantazhyty(); ohZavantazhyty();
     } catch (x) {
       pomylka($('z-err'), merezha(x, 'Немає зв\'язку з книгою гуртка. Перевірте інтернет або попросіть у виховника нове посилання.'));
-    } finally { b.disabled = false; b.textContent = 'Увійти'; }
+    } finally { b.disabled = false; b.textContent = 'Увійти'; Vkhid.kinets(!$('z-form').hidden); }
   });
 
   // K.polia: {h: заголовок аркуша, typ: text|area|date|num|imya|spysok, req, ph, opt, pidk, dl, para, w (на всю ширину в рядку), pust (дата без «сьогодні»)}
@@ -3243,8 +3251,8 @@ window.Nazvy = (function () {
     $('z-sum').textContent = 'Очищено ' + n + ' ' + ryadkiv(n) + ' у книзі. Виховник бачить у «Змінах», що їх скасовано.';
   }
 
-  if (VYKH && !DEMO) { let vk = ''; try { vk = sessionStorage.getItem(VKOD) || ''; } catch (x) {} if (vk) { show(1); $('z-kod').value = vk; $('z-lock').requestSubmit(); } }
-  if (!VYKH && !DEMO) { const k = Vkhid.kod(addr); if (k) { show(1); $('z-kod').value = k; $('z-lock').requestSubmit(); } }   // код уже вводили на цьому телефоні
+  if (VYKH && !DEMO) { let vk = ''; try { vk = sessionStorage.getItem(VKOD) || ''; } catch (x) {} if (vk) { show(1); Vkhid.sam(); $('z-kod').value = vk; $('z-lock').requestSubmit(); } }
+  if (!VYKH && !DEMO) { const k = Vkhid.kod(addr); if (k) { show(1); Vkhid.sam(); $('z-kod').value = k; $('z-lock').requestSubmit(); } }   // код уже вводили на цьому телефоні
   if (DEMO) {
     if (VYKH) show(1);
     const n = document.getElementById('rb-t') || {};   // смужка-проба: одна на сторінку (спільний ribbon.py); тут лише докладніше
