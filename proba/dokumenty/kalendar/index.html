@@ -362,7 +362,7 @@ i.k.id{background:none;border:2px dashed var(--body)}i.k.off{background:none;bor
     return a.filter(x => x.d.startsWith(ym)).sort((x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : (y.sv || 0) - (x.sv || 0));
   }
   /* «Станиця: …» у назві (так і в Таблиці) — подія всієї станиці: бірюзова крапка, без приставки на екрані */
-  const STP = /^станиця\s*:\s*/i, chy = x => STP.test(x.t) ? 't' : 'h', nz = s => { const q = String(s).replace(STP, ''); return q.charAt(0).toUpperCase() + q.slice(1); };
+  const STP = /^(сходини\s*:\s*)?станиця\s*:\s*/i, chy = x => STP.test(x.t) ? 't' : 'h', nz = s => { const q = String(s).replace(STP, ''); return q.charAt(0).toUpperCase() + q.slice(1); };
   const krapka = x => `<i class="k ${x.gh ? 'off' : x.sv ? 's' : x.st === 'ідея' ? 'id' : chy(x)}"></i>`;
   const pid = x => x.sv ? x.n : x.gh || x.zp || x.pl ? (chy(x) === 't' ? 'уся станиця · ' : '') + x.n : [x.st === 'ідея' ? 'ідея' : chy(x) === 't' ? 'уся станиця' : 'наш гурток', x.khto ? (x.st === 'ідея' ? 'пропонує ' : 'готує ') + x.khto : ''].filter(Boolean).join(' · ');
   const ryad = (x, i) => { const d = D(x.d), tag = x.zp ? 'div' : 'button'; return `<${tag} ${x.zp ? '' : `type="button" data-a="podiia" data-id="${esc(x.id)}"`} class="ro ${i ? '' : 'r1'} ${x.gh ? 'no' : ''}"><span class="n">${d.d}<small>${W[d.w]}</small></span><span><b>${krapka(x)}<span>${esc(nz(x.t))}</span></b><small>${esc(pid(x))}</small></span></${tag}>`; };
