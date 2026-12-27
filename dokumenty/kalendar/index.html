@@ -159,14 +159,17 @@ button{cursor:pointer}
 
 /* Календар: свята рахує сторінка, події — з книги гуртка */
 .kwrap{max-width:720px;margin:0 auto 60px}
-.s{--c:var(--s-ihry)}.h{--c:var(--d-t)}
+.s{--c:var(--s-ihry)}.h{--c:var(--s-upyu-t)}
+html.vykh{--d:var(--s-vyh);--d-t:var(--s-vyh-t)}
+html.vykh .back span{display:inline!important}
+html.vykh .btn.main{background:var(--d);border-color:var(--d);color:var(--s-vyh-on)}html.vykh .btn.main:hover{background:#4cc07f}
 i.k{display:inline-block;flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}
 i.k.id{background:none;border:2px dashed var(--body)}i.k.off{background:none;border:2px solid var(--mut)}
 .khead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;min-height:44px}
 .khead b{color:var(--body)}.khead .leave{min-height:44px}
 .ktabs{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:16px}
 .ktabs button{min-height:48px;padding:4px;border:0;border-bottom:4px solid transparent;background:none;color:var(--mut);font:500 17px/1.2 var(--disp);letter-spacing:.03em}
-.ktabs [aria-pressed=true]{color:var(--ink);border-color:var(--ok)}
+.ktabs [aria-pressed=true]{color:var(--ink);border-color:var(--d)}
 .leg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
 .leg button,.rol button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid var(--ln);border-radius:var(--s-r-pil);background:var(--card2);font-weight:700;font-size:15px}
 .leg [aria-pressed=false]{opacity:.5;text-decoration:line-through}
@@ -341,6 +344,8 @@ i.k.id{background:none;border:2px dashed var(--body)}i.k.off{background:none;bor
   function vyity() { kod = rol = ''; imena = []; pod = []; zap = []; TAB = 'k'; ls(DKOD, null); try { sessionStorage.removeItem(VKOD); } catch (x) {} zbii(''); mal(); }
 
   /* ================= ВИГЛЯД ================= */
+  const VYKH = /[?&]v\b/.test(location.search);
+  if (VYKH) { document.documentElement.classList.add('vykh'); const bk = document.querySelector('a.back'); bk.href = '../vykhovnyk/' + (DEMO && /[?&]demo\b/.test(location.search) ? '?demo' : ''); bk.querySelector('span').textContent = 'До вибору'; }   // прийшли зі «Входу виховника» — зелене, як «Каса» й «Проби» звідти
   let TAB = 'k', Y = now.getFullYear(), MI = now.getMonth(), SH = {s: 1, h: 1}, F = null, vidky = null;
   const P = id => pod.find(x => String(x.id) === String(id)), idei = () => pod.filter(x => x.st === 'ідея').sort((a, b) => a.d < b.d ? -1 : 1), bez = () => pod.filter(x => x.st === 'без дати');
   function podii(ym) {
@@ -358,6 +363,7 @@ i.k.id{background:none;border:2px dashed var(--body)}i.k.off{background:none;bor
   const kn = (a, t, o) => `<button type="button" class="btn ${o && o.c || ''}" data-a="${a}" ${o && o.id !== undefined ? `data-id="${esc(o.id)}"` : ''} ${o && o.w ? `data-w="${o.w}"` : ''}>${t}</button>`;
   function mal() {
     const v = !!kod;
+    document.documentElement.classList.toggle('vykh', v ? rol === 'v' : VYKH);
     $('z-lock').hidden = v; $('khead').hidden = $('tabs').hidden = !v;
     if (!v && !addr && !DEMO) { $('z-pr').innerHTML = 'Свята видно всім. Щоб бачити події гуртка, відкрийте <b>посилання або QR-код від виховника</b>: у ньому адреса книги гуртка.'; $('z-f').hidden = $('z-in').hidden = true; }
     $('khto').textContent = rol === 'v' ? 'Ви увійшли як виховник' : (ls(KHTO) && imena.indexOf(ls(KHTO)) >= 0 ? ls(KHTO) : 'Гурток');
