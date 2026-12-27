@@ -552,6 +552,7 @@ html.pv-touch #b-print,html.pv-touch #z-druk,html.pv-touch [data-vtd],html.pv-to
 .ppr .tb .ok{color:var(--ok)}.ppr .tb .zh{color:var(--zh)}.ppr .tb .no{color:var(--acc)}
 
 /* відкрито з «Входу виховника» (?v): колір виховника, як у vykhovnyk.html (14.11) */
+#z-polia .shche{margin:4px 0 14px}.shche summary::before{content:'+'!important}#z-polia .shche>div{padding:4px 14px 2px}
 html.vykh{--d:#3daf6e;--d-t:#62cf93}
 html.vykh .back span{display:inline!important}
 html.vykh #z-hr,html.vykh #z-vt{display:none!important}   /* у виховника це є в «Перевірці каси» (14.11) */
@@ -1562,6 +1563,7 @@ window.Nazvy = (function () {
 
   /* ================= БЛАНК ================= */
   // K.stovpci: [[заголовок, ширина %, "au" якщо стовпець рахує книга], …] — ті самі, що в аркуші книги
+  const NZ = h => { const p = (K.polia || []).find(q => q.h === h); return p && p.l && /вимог/.test(p.l) ? p.l.replace(' (дата)', '') : h; };   // у «Вмілостях» — «вимоги» (термін Правильника), хоч стовпець Таблиці зветься «…точок» (27.12)
   const B = K.blank, S = K.stovpci || [], PORT = B.vyd === 'storinka';   // storinka — один запис на A4 стоячи (протокол)
   let st = {};
   if (PORT) {
@@ -1580,7 +1582,7 @@ window.Nazvy = (function () {
   function tablytsia(ce, s0, R0) {
     const R = R0 || +$('b-ryad').value, st0 = s0 || st;
     let h = `<table class="grid${B.tisno ? ' tisno' : ''}"><colgroup><col style="width:3.5%">${S.map(s => `<col style="width:${s[1]}%">`).join('')}</colgroup><thead><tr><th style="text-align:center">№</th>`
-      + S.map(s => `<th${s[2] ? ' class="au"' : ''}>${esc(s[0])}</th>`).join('') + `</tr></thead><tbody>`;
+      + S.map(s => `<th${s[2] ? ' class="au"' : ''}>${esc(NZ(s[0]))}</th>`).join('') + `</tr></thead><tbody>`;
     for (let r = 0; r < R; r++) {
       h += `<tr><td class="n">${r + 1}</td>` + S.map((s, c) => `<td data-k="${r}:${c}"${s[2] ? ' class="au"' : ''}${ce}>${esc(st0[r + ':' + c] || '')}</td>`).join('') + `</tr>`;
     }
@@ -1785,7 +1787,7 @@ window.Nazvy = (function () {
   if (K.yak) $('z-polia').insertAdjacentHTML('beforebegin', `<details class="yak"><summary>Як заповнювати<small>коротко, за випадками</small></summary><dl>${K.yak.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></details>`);
   if (K.auto) { $('z-auto').hidden = false; $('z-auto').querySelector('span').textContent = K.auto; }
 
-  let kod = '', imena = [];
+  let kod = '', imena = [], ROL = 'd';
   const KL = K.kliuch || [];
   const isoDd = x => /^\d{4}-\d\d-\d\d$/.test(x || '') ? x.split('-').reverse().join('.') : (x || '');
   const norm = x => String(x == null ? '' : x).trim().toLowerCase();
@@ -1929,7 +1931,7 @@ window.Nazvy = (function () {
     try {
       const v = await zapyt({kod: k, dija: 'imena'});
       Vkhid.hyba(v); if (!v.ok) throw new Error(v.pomylka || 'Не вдалося увійти.');
-      if (!DEMO) Vkhid.zber(addr, k, v.rol); kod = k; imena = (v.imena || []).slice().sort((a, b) => String(a).localeCompare(String(b), 'uk'));
+      if (!DEMO) Vkhid.zber(addr, k, v.rol); ROL = v.rol || (VYKH ? 'v' : 'd'); kod = k; imena = (v.imena || []).slice().sort((a, b) => String(a).localeCompare(String(b), 'uk'));
       $('z-kod').value = ''; $('z-lock').hidden = true; formaChysta(); $('z-form').hidden = false;
       dlZavantazhyty(); dlNazvyZavantazhyty(); ohZavantazhyty();
     } catch (x) {
@@ -1972,7 +1974,8 @@ window.Nazvy = (function () {
     if (K.kopiia && d[K.kopiia.pole]) t += (t ? ' · ' : '') + 'копія посвідки є';
     return t ? ' <b>' + esc(t) + '.</b>' : '';
   }
-  function chystyNekliuchovi() { K.polia.forEach((p, i) => { const el = $('z-p' + i); if (el && !KL.includes(p.h)) el.value = ''; }); }
+  function shcheLichba() { const e = $('z-shche'); if (!e) return; const n = K.polia.filter((p, i) => p.shche && $('z-p' + i) && $('z-p' + i).value).length; e.textContent = n ? 'заповнено: ' + n : K.shche || 'можна не чіпати'; }
+  function chystyNekliuchovi() { K.polia.forEach((p, i) => { const el = $('z-p' + i); if (el && !KL.includes(p.h)) el.value = ''; }); shcheLichba(); }
   async function perevirStan() {
     if (!KL.length || fixing) return;
     const b = $('z-stan'), kl = {};
@@ -1993,7 +1996,8 @@ window.Nazvy = (function () {
       return;
     }
     if (v.zatverdzheno) {
-      b.className = 'stan zt'; b.innerHTML = `✓ <b>${esc(nm)} — затвердив виховник.</b>${zarazTekst(v.dani)} Змінити запис може лише він.`;
+      b.className = 'stan zt'; b.innerHTML = `✓ <b>${esc(nm)} — ${ROL === 'v' ? 'уже записано й затверджено.' : 'затвердив виховник.'}</b>${zarazTekst(v.dani)} ${ROL === 'v' ? 'Допишіть чи виправте й надішліть — другого запису не буде.' : 'Змінити запис може лише він.'}`;
+      if (ROL === 'v') $('z-send').lastChild.textContent = 'Надіслати виправлення';
     } else {
       b.className = 'stan ye'; b.innerHTML = `<b>${esc(nm)} — уже записано</b>${v.khto ? ' (' + esc(v.khto) + (v.koly ? ', ' + esc(v.koly) : '') + ')' : ''}.${zarazTekst(v.dani)} Нижче — те, що записано. Виправте й надішліть — зміни ляжуть у той самий запис, другого не буде.`;
       $('z-send').lastChild.textContent = 'Надіслати виправлення';
@@ -2005,8 +2009,9 @@ window.Nazvy = (function () {
       el.value = x;
     });
     if (v.khto && !v.zatverdzheno) { const kh = $('z-khto'); if (![...kh.options].some(o => o.value === v.khto)) kh.add(new Option(v.khto, v.khto)); }
-    zapovneno = true; zamok(!!v.zatverdzheno);
+    zapovneno = true; zamok(!!v.zatverdzheno && ROL !== 'v'); shcheLichba();   // виховник доповнює й затверджене (13.12; виправлено 27.12)
   }
+  $('z-polia').addEventListener('change', shcheLichba);
   $('z-polia').addEventListener('change', e => { const f = e.target.closest('.f'); if (f && KL.includes(K.polia[+f.dataset.i].h)) { perevirStan(); if (K.zaDatoiu && K.polia[+f.dataset.i].h === 'Дата') zdZavantazhyty(); else zdPomitka(); } });
   // ---- K.zaDatoiu: «На цю дату вже записано: …» — натиснути → форма підтягує той запис для виправлення (25.11) ----
   let zdN = 0, zdRyadky = [];
@@ -2030,7 +2035,7 @@ window.Nazvy = (function () {
       zdRyadky.map((r, j) => { const x = r.dani || {}, dod = [x['Вид'], x['Місце']].filter(Boolean).join(' · ');
         return `<li class="${r.zatverdzheno ? 'zt' : ''}" data-n="${esc(norm(x['Назва']))}"><div class="dt"><span>${esc(x['Назва'] || '—')}</span></div>${dod ? `<div class="dd">${esc(dod)}</div>` : ''}` +
           (r.zatverdzheno ? '<span class="ztb">✓ затвердив виховник</span>' : r.khto ? `<div class="dd">записав(ла) ${esc(r.khto)}${r.koly ? ', ' + esc(r.koly) : ''}</div>` : '') +
-          `<div class="db"><button type="button" class="btn" data-j="${j}">${r.zatverdzheno ? 'Переглянути' : 'Відкрити й виправити'}</button><span class="zdv" hidden>✎ Відкрито — дані нижче у формі ↓</span></div></li>`; }).join('') + '</ul>';
+          `<div class="db"><button type="button" class="btn" data-j="${j}">${r.zatverdzheno && ROL !== 'v' ? 'Переглянути' : 'Відкрити й виправити'}</button><span class="zdv" hidden>✎ Відкрито — дані нижче у формі ↓</span></div></li>`; }).join('') + '</ul>';
     zdPomitka();
   }
   document.addEventListener('click', e => {
@@ -2050,6 +2055,11 @@ window.Nazvy = (function () {
       <div class="radd"><button type="button" class="btn" id="z-radd">+ Ще рядок</button><button type="button" class="btn" id="z-vsim" hidden>+ Рядок кожному учаснику</button></div>${MN.pidk ? `<small class="rpidk">${esc(MN.pidk)}</small>` : ''}</div>`;
     $('z-polia').before($('z-stan'));   // спершу виносимо повідомлення, щоб не стерти
     $('z-polia').innerHTML = h;
+    if (K.polia.some(p => p.shche || p.nema)) {   // рідкісні поля — згорнуті «Ще, за потреби»; nema — у формі не показуємо, у Таблиці стовпець лишається (27.12)
+      const dt = document.createElement('details'); dt.className = 'yak shche'; dt.innerHTML = '<summary>Ще, за потреби<small id="z-shche"></small></summary><div></div>';
+      document.querySelectorAll('#z-polia .f').forEach(f => { const p = K.polia[+f.dataset.i]; if (!p) return; if (p.nema) f.hidden = true; if (p.shche) dt.lastChild.append(f); });
+      $('z-polia').append(dt); shcheLichba();
+    }
     if (MN) { rN = 0; prybrani = []; dodatyRyad(); ruhVsi(); vsimVydno(); }
     if (K.den) {   // «Уже в касі за …» — одразу під датою
       const df = spilneEl('Дата'), blok = df && (df.closest('.row2') || df.closest('.f'));
@@ -2102,14 +2112,14 @@ window.Nazvy = (function () {
     for (const [p, i] of K.polia.map((p, i) => [p, i])) {
       const x = $('z-p' + i).value.trim();
       if (p.treba && !x && zn(p.treba[0]) === p.treba[1] && !(p.treba[2] && zn(p.treba[2]) === p.treba[3])) return pozn(i, `«${p.l || p.h}» — потрібно, коли «${p.treba[0]}: ${p.treba[1]}».`);
-      if (p.maks && x && zn(p.maks) && chs(x) > chs(zn(p.maks))) return pozn(i, `«${p.l || p.h}» (${x}) більше, ніж «${p.maks}» (${zn(p.maks)}) — перевірте бланк.`);
+      if (p.maks && x && zn(p.maks) && chs(x) > chs(zn(p.maks))) return pozn(i, `«${p.l || p.h}» (${x}) більше, ніж «${NZ(p.maks)}» (${zn(p.maks)}) — перевірте бланк.`);
     }
     if (zSt && zSt.dani && !nazadOk) {
       const nz = K.polia.map((p, i) => [p, i]).filter(([p, i]) => { const x = $('z-p' + i).value.trim(), b = zSt.dani[p.h]; if (!p.ne_nazad || !x || b == null || b === '') return false; return p.typ === 'date' ? x < String(b) : chs(x) < chs(b); });
       if (nz.length) { nazadOk = true; return pozn(nz[0][1], 'У книзі вже більше: ' + nz.map(([p]) => '«' + (p.l || p.h) + '» — ' + (p.typ === 'date' ? isoDd(String(zSt.dani[p.h])) : zSt.dani[p.h])).join(', ') + '. Якщо так і треба (у книзі була помилка) — натисніть «Надіслати» ще раз.'); }
     }
     if (!$('z-khto').value) { msg.textContent = 'Виберіть, хто записав.'; return $('z-khto').focus(); }
-    if (zSt && zSt.zatverdzheno) { msg.textContent = 'Цей запис уже затверджено — змінити може лише виховник.'; return; }
+    if (zSt && zSt.zatverdzheno && ROL !== 'v') { msg.textContent = 'Цей запис уже затверджено — змінити може лише виховник.'; return; }
     const dani = {};
     K.polia.forEach((p, i) => { dani[p.h] = $('z-p' + i).value.trim(); });   // порожнє теж: щоб виправлення могло стерти
     const b = $('z-send'), khto = $('z-khto').value; b.disabled = true; msg.style.color = ''; msg.textContent = 'Надсилаю в книгу…';

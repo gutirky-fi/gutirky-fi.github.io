@@ -1290,7 +1290,7 @@ var Vkhid = (function () {
   }
   if (/podaty/.test(location.hash) || hm) show(1);
 
-  let kod = '', imena = [];
+  let kod = '', imena = [], ROL = 'd';
   const DEMO_IM = ['Олесь', 'Мирося', 'Дана', 'Ярко', 'Соломія', 'Остап', 'Зоряна'];
   // проба: одна дата вже записана, одна — затверджена
   const DDB = {'2026-11-05': {khto: 'Ярко', koly: '05.11.2026 19:30', dani: {'№ сходин': '11', 'Тема': 'Вузли'}, prys: {'Олесь': '+', 'Мирося': '+', 'Дана': '−', 'Ярко': '+', 'Соломія': 'в', 'Остап': '+', 'Зоряна': '+'}},
@@ -1324,7 +1324,7 @@ var Vkhid = (function () {
     try {
       const v = await zapyt({kod: k, dija: 'imena'});
       Vkhid.hyba(v); if (!v.ok) throw new Error(v.pomylka || 'Не вдалося увійти.');
-      if (!DEMO) Vkhid.zber(addr, k, v.rol); kod = k; imena = (v.imena || []).slice().sort((a, b) => String(a).localeCompare(String(b), 'uk'));
+      if (!DEMO) Vkhid.zber(addr, k, v.rol); ROL = v.rol || 'd'; kod = k; imena = (v.imena || []).slice().sort((a, b) => String(a).localeCompare(String(b), 'uk'));
       $('z-kod').value = ''; $('z-lock').hidden = true; formaChysta(); $('z-form').hidden = false;
     } catch (x) {
       pomylka($('z-err'), x.message && !/fetch|network|JSON/i.test(x.message) ? x.message : 'Немає зв\'язку з книгою гуртка. Перевірте інтернет або попросіть у виховника нове посилання.');
@@ -1361,7 +1361,7 @@ var Vkhid = (function () {
     }
     const dd = d.split('-').reverse().join('.');
     prys = Object.assign({}, v.prys || {}); $('z-tema').value = (v.dani || {})['Тема'] || '';
-    lichba(); zapovn = true; zatv = !!v.zatverdzheno; zamok(zatv);
+    lichba(); zapovn = true; zatv = !!v.zatverdzheno && ROL !== 'v'; zamok(zatv);
     if (zatv) { b.className = 'stan zt'; b.innerHTML = `✓ <b>Сходини ${esc(dd)} затвердив виховник.</b> Змінити відвідуваність може лише він.`; }
     else {
       b.className = 'stan ye'; b.innerHTML = `<b>Відвідуваність за ${esc(dd)} уже записано</b>${Stan.khto(v) ? ' (' + esc(Stan.khto(v)) + ')' : ''}. Нижче — що записано. Виправте й надішліть — зміни ляжуть у той самий запис.`;
