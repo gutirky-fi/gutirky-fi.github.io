@@ -159,7 +159,7 @@ button{cursor:pointer}
 
 /* Календар: свята рахує сторінка, події — з книги гуртка */
 .kwrap{max-width:720px;margin:0 auto 60px}
-.s{--c:var(--s-ihry)}.h{--c:var(--s-upyu-t)}
+.s{--c:var(--s-ihry)}.h{--c:var(--s-upyu-t)}.t{--c:var(--s-hand)}
 html.vykh{--d:var(--s-vyh);--d-t:var(--s-vyh-t)}
 html.vykh .back span{display:inline!important}
 html.vykh .btn.main{background:var(--d);border-color:var(--d);color:var(--s-vyh-on)}html.vykh .btn.main:hover{background:#4cc07f}
@@ -170,7 +170,7 @@ i.k.id{background:none;border:2px dashed var(--body)}i.k.off{background:none;bor
 .ktabs{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:16px}
 .ktabs button{min-height:48px;padding:4px;border:0;border-bottom:4px solid transparent;background:none;color:var(--mut);font:500 17px/1.2 var(--disp);letter-spacing:.03em}
 .ktabs [aria-pressed=true]{color:var(--ink);border-color:var(--d)}
-.leg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.leg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
 .leg button,.rol button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid var(--ln);border-radius:var(--s-r-pil);background:var(--card2);font-weight:700;font-size:15px}
 .leg [aria-pressed=false]{opacity:.5;text-decoration:line-through}
 .rol{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;margin-bottom:16px;color:var(--mut);font-size:15px}
@@ -289,10 +289,10 @@ i.k.id{background:none;border:2px dashed var(--body)}i.k.off{background:none;bor
     history.replaceState(null, '', location.pathname + location.search);
   }
   /* проба: вигаданий гурток; записи лишаються в цьому браузері, щоб можна було перевірити «закрив — відкрив» */
-  const DB = 'kalendar:proba-2';
+  const DB = 'kalendar:proba-3';
   const demoZrazok = () => ({nom: 9, p: [
     {id: 1, d: '2027-01-10', t: 'Гурткова Рада', st: 'в плані', khto: 'Олесь'}, {id: 2, d: '2027-02-13', t: 'Скелелазіння', st: 'в плані', khto: 'Ярко'},
-    {id: 3, d: '2027-05-15', t: 'Велопрогулянка', st: 'в плані', khto: 'Мирося'}, {id: 4, d: '2027-02-27', t: 'Нічна гра в лісі', st: 'ідея', khto: 'Дана'},
+    {id: 8, d: '2027-01-17', t: 'Станиця: зимова забава', st: 'в плані'}, {id: 3, d: '2027-05-15', t: 'Велопрогулянка', st: 'в плані', khto: 'Мирося'}, {id: 4, d: '2027-02-27', t: 'Нічна гра в лісі', st: 'ідея', khto: 'Дана'},
     {id: 5, d: '2027-05-29', t: 'Похід із ночівлею', st: 'ідея', khto: 'Олесь'}, {id: 6, d: '', t: 'Поїздка в Нуксіо', st: 'без дати', khto: 'Соломія', why: 'погана погода', bulo: [{d: '2026-12-12', n: 'відкладено: погана погода'}]},
     {id: 7, d: '', t: 'Ковзанка', st: 'без дати', khto: 'Остап', why: 'всі захворіли', bulo: [{d: '2026-12-19', n: 'відкладено: всі захворіли'}]}]});
   let ddb = null;
@@ -348,20 +348,24 @@ i.k.id{background:none;border:2px dashed var(--body)}i.k.off{background:none;bor
   /* ================= ВИГЛЯД ================= */
   const VYKH = /[?&]v\b/.test(location.search);
   if (VYKH) { document.documentElement.classList.add('vykh'); const bk = document.querySelector('a.back'); bk.href = '../vykhovnyk/' + (DEMO && /[?&]demo\b/.test(location.search) ? '?demo' : ''); bk.querySelector('span').textContent = 'До вибору'; }   // прийшли зі «Входу виховника» — зелене, як «Каса» й «Проби» звідти
-  let TAB = 'k', Y = now.getFullYear(), MI = now.getMonth(), SH = {s: 1, h: 1}, F = null, vidky = null;
+  let TAB = 'k', Y = now.getFullYear(), MI = now.getMonth(), SH = {s: 1, t: 1, h: 1}, F = null, vidky = null;
   const P = id => pod.find(x => String(x.id) === String(id)), idei = () => pod.filter(x => x.st === 'ідея').sort((a, b) => a.d < b.d ? -1 : 1), bez = () => pod.filter(x => x.st === 'без дати');
   const zPlanu = (x, i) => ({pl: 1, id: 'p' + i, d: x.d, m: x.m, t: x.t, n: ['план праці', x.khto ? 'готує ' + x.khto : '', x.st === 'зроблено' ? 'зроблено' : ''].filter(Boolean).join(' · ')});
   function podii(ym) {
     let a = SH.s ? sviata(+ym.slice(0, 4)).slice() : [];
-    if (SH.h) {
-      a = a.concat(zap.map(x => ({zp: 1, d: x.d, t: x.t, n: 'записано в книзі гуртка'})), pod.filter(x => x.d && (x.st === 'в плані' || x.st === 'ідея')), plan.map((x, i) => x.d ? zPlanu(x, i) : null).filter(Boolean));
-      pod.forEach(x => (x.bulo || []).forEach(b => a.push({gh: 1, d: b.d, t: x.t, n: b.n, id: x.id})));
+    {
+      let b = [];
+      b = b.concat(zap.map(x => ({zp: 1, d: x.d, t: x.t, n: 'записано в книзі гуртка'})), pod.filter(x => x.d && (x.st === 'в плані' || x.st === 'ідея')), plan.map((x, i) => x.d ? zPlanu(x, i) : null).filter(Boolean));
+      pod.forEach(x => (x.bulo || []).forEach(q => b.push({gh: 1, d: q.d, t: x.t, n: q.n, id: x.id})));
+      a = a.concat(b.filter(x => SH[chy(x)]));
     }
     return a.filter(x => x.d.startsWith(ym)).sort((x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : (y.sv || 0) - (x.sv || 0));
   }
-  const krapka = x => `<i class="k ${x.gh ? 'off' : x.sv ? 's' : x.st === 'ідея' ? 'id' : 'h'}"></i>`;
-  const pid = x => x.sv || x.gh || x.zp || x.pl ? x.n : [x.st === 'ідея' ? 'ідея' : 'наш гурток', x.khto ? (x.st === 'ідея' ? 'пропонує ' : 'готує ') + x.khto : ''].filter(Boolean).join(' · ');
-  const ryad = (x, i) => { const d = D(x.d), tag = x.zp ? 'div' : 'button'; return `<${tag} ${x.zp ? '' : `type="button" data-a="podiia" data-id="${esc(x.id)}"`} class="ro ${i ? '' : 'r1'} ${x.gh ? 'no' : ''}"><span class="n">${d.d}<small>${W[d.w]}</small></span><span><b>${krapka(x)}<span>${esc(x.t)}</span></b><small>${esc(pid(x))}</small></span></${tag}>`; };
+  /* «Станиця: …» у назві (так і в Таблиці) — подія всієї станиці: бірюзова крапка, без приставки на екрані */
+  const STP = /^станиця\s*:\s*/i, chy = x => STP.test(x.t) ? 't' : 'h', nz = s => { const q = String(s).replace(STP, ''); return q.charAt(0).toUpperCase() + q.slice(1); };
+  const krapka = x => `<i class="k ${x.gh ? 'off' : x.sv ? 's' : x.st === 'ідея' ? 'id' : chy(x)}"></i>`;
+  const pid = x => x.sv ? x.n : x.gh || x.zp || x.pl ? (chy(x) === 't' ? 'уся станиця · ' : '') + x.n : [x.st === 'ідея' ? 'ідея' : chy(x) === 't' ? 'уся станиця' : 'наш гурток', x.khto ? (x.st === 'ідея' ? 'пропонує ' : 'готує ') + x.khto : ''].filter(Boolean).join(' · ');
+  const ryad = (x, i) => { const d = D(x.d), tag = x.zp ? 'div' : 'button'; return `<${tag} ${x.zp ? '' : `type="button" data-a="podiia" data-id="${esc(x.id)}"`} class="ro ${i ? '' : 'r1'} ${x.gh ? 'no' : ''}"><span class="n">${d.d}<small>${W[d.w]}</small></span><span><b>${krapka(x)}<span>${esc(nz(x.t))}</span></b><small>${esc(pid(x))}</small></span></${tag}>`; };
   const strilka = l => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${l ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg>`;
   const kn = (a, t, o) => `<button type="button" class="btn ${o && o.c || ''}" data-a="${a}" ${o && o.id !== undefined ? `data-id="${esc(o.id)}"` : ''} ${o && o.w ? `data-w="${o.w}"` : ''}>${t}</button>`;
   function mal() {
@@ -376,22 +380,22 @@ i.k.id{background:none;border:2px dashed var(--body)}i.k.off{background:none;bor
   }
   function malK() {
     const ym = Y + '-' + p2(MI + 1), a = podii(ym), f = (D(ym + '-01').w + 6) % 7, n = D(iso(Y, MI + 1, 0)).d;
-    const bd = SH.h ? plan.map(zPlanu).filter(x => x.m === ym) : [];
+    const bd = plan.map(zPlanu).filter(x => x.m === ym && SH[chy(x)]);
     let g = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд'].map(x => `<em>${x}</em>`).join('') + '<div></div>'.repeat(f);
     for (let i = 1; i <= n; i++) { const s = ym + '-' + p2(i), e = a.filter(x => x.d === s); g += `<button type="button" data-a="den" data-id="${s}" aria-label="${say(s)}, записів: ${e.length}" class="${e.length ? 'e' : ''} ${s === TODAY ? 'td' : ''}">${i}<span>${e.slice(0, 4).map(krapka).join('')}</span></button>`; }
-    return (kod ? `<div class="leg">${[['s', 'Свята'], ['h', 'Гурток']].map(r => `<button type="button" data-a="shar" data-id="${r[0]}" aria-pressed="${!!SH[r[0]]}"><i class="k ${r[0]}"></i>${r[1]}</button>`).join('')}</div>` : '') +
+    return (kod ? `<div class="leg">${[['s', 'Свята'], ['t', 'Станиця'], ['h', 'Гурток']].map(r => `<button type="button" data-a="shar" data-id="${r[0]}" aria-pressed="${!!SH[r[0]]}"><i class="k ${r[0]}"></i>${r[1]}</button>`).join('')}</div>` : '') +
       `<div class="card"><div class="mon"><button type="button" class="kv" data-a="mis" data-id="-1" aria-label="Попередній місяць">${strilka(1)}</button><h2 aria-live="polite">${M[MI]} ${Y}</h2><button type="button" class="kv" data-a="mis" data-id="1" aria-label="Наступний місяць">${strilka()}</button></div><div class="g">${g}</div></div>` +
       (kod ? kn('nova', rol === 'v' ? 'Додати подію' : 'Запропонувати ідею', {c: 'main'}) + '<div style="height:16px"></div>' : '') +
-      `<div class="card"><h2>Цього місяця</h2>${a.map(ryad).join('') || '<p class="note">Поки нічого.</p>'}${bd.length ? `<p class="note" style="margin:14px 0 2px">Ще цього місяця, день не вибрано:</p>${bd.map(x => `<button type="button" data-a="podiia" data-id="${x.id}" class="ro"><span class="n">—</span><span><b><i class="k h"></i><span>${esc(x.t)}</span></b><small>${esc(x.n)}</small></span></button>`).join('')}` : ''}</div>`;
+      `<div class="card"><h2>Цього місяця</h2>${a.map(ryad).join('') || '<p class="note">Поки нічого.</p>'}${bd.length ? `<p class="note" style="margin:14px 0 2px">Ще цього місяця, день не вибрано:</p>${bd.map(x => `<button type="button" data-a="podiia" data-id="${x.id}" class="ro"><span class="n">—</span><span><b><i class="k ${chy(x)}"></i><span>${esc(nz(x.t))}</span></b><small>${esc(x.n)}</small></span></button>`).join('')}` : ''}</div>`;
   }
   function malIdei() {
     const a = idei();
-    return `<p class="note v">${rol === 'v' ? 'Що гурток вибрав, затвердіть. Решту приберіть.' : 'Вибираємо разом на Гуртковій Раді чи сходинах. Потім виховник затверджує.'}</p>` + (a.map(x => `<div class="card pod"><b>${esc(x.t)}</b><p class="note">${say(x.d)}${x.khto ? ' · пропонує ' + esc(x.khto) : ''}</p>${rol === 'v' ? `<div class="bs b2">${kn('zatv', 'Затвердити', {c: 'ok', id: x.id})}${kn('nine', 'Не цього разу', {id: x.id})}</div>` : moia(x) ? `<div class="bs">${kn('zabraty', 'Забрати мою ідею', {id: x.id})}</div>` : ''}</div>`).join('') || '<div class="card">Ідей поки немає.</div>') + (rol === 'v' ? '' : kn('nova', 'Запропонувати ідею', {c: 'main'}));
+    return `<p class="note v">${rol === 'v' ? 'Що гурток вибрав, затвердіть. Решту приберіть.' : 'Вибираємо разом на Гуртковій Раді чи сходинах. Потім виховник затверджує.'}</p>` + (a.map(x => `<div class="card pod"><b>${esc(nz(x.t))}</b><p class="note">${say(x.d)}${x.khto ? ' · пропонує ' + esc(x.khto) : ''}</p>${rol === 'v' ? `<div class="bs b2">${kn('zatv', 'Затвердити', {c: 'ok', id: x.id})}${kn('nine', 'Не цього разу', {id: x.id})}</div>` : moia(x) ? `<div class="bs">${kn('zabraty', 'Забрати мою ідею', {id: x.id})}</div>` : ''}</div>`).join('') || '<div class="card">Ідей поки немає.</div>') + (rol === 'v' ? '' : kn('nova', 'Запропонувати ідею', {c: 'main'}));
   }
   function malBez() {
     const a = bez(), c = pod.filter(x => x.st === 'скасовано');
-    return '<p class="note v">Події, які відклали. На сходинах переглядаєте разом і голосуєте за кожну.</p>' + (a.map(x => `<div class="card pod"><b>${esc(x.t)}</b><p class="note">${esc([x.bulo && x.bulo.length ? 'було ' + say(x.bulo[x.bulo.length - 1].d) : '', x.why, x.n].filter(Boolean).join(' · ') || 'без дати')}</p>${rol === 'v' ? `<div class="bs b3">${kn('zmina', 'Робимо', {c: 'ok', id: x.id, w: 'perenesty'})}${kn('chek', 'Почекає', {id: x.id})}${kn('zmina', 'Не хочемо', {id: x.id, w: 'skasuvaty'})}</div>` : ''}</div>`).join('') || '<div class="card">Список порожній.</div>') +
-      (c.length ? `<div class="card"><h2>Скасовано</h2>${c.map(x => `<div class="pod" style="padding:10px 0"><b>${esc(x.t)}</b>${x.why ? `<p class="note">${esc(x.why)}</p>` : ''}${rol === 'v' ? `<div class="bs">${kn('pov', 'Повернути в «Без дати»', {id: x.id})}</div>` : ''}</div>`).join('')}</div>` : '');
+    return '<p class="note v">Події, які відклали. На сходинах переглядаєте разом і голосуєте за кожну.</p>' + (a.map(x => `<div class="card pod"><b>${esc(nz(x.t))}</b><p class="note">${esc([x.bulo && x.bulo.length ? 'було ' + say(x.bulo[x.bulo.length - 1].d) : '', x.why, x.n].filter(Boolean).join(' · ') || 'без дати')}</p>${rol === 'v' ? `<div class="bs b3">${kn('zmina', 'Робимо', {c: 'ok', id: x.id, w: 'perenesty'})}${kn('chek', 'Почекає', {id: x.id})}${kn('zmina', 'Не хочемо', {id: x.id, w: 'skasuvaty'})}</div>` : ''}</div>`).join('') || '<div class="card">Список порожній.</div>') +
+      (c.length ? `<div class="card"><h2>Скасовано</h2>${c.map(x => `<div class="pod" style="padding:10px 0"><b>${esc(nz(x.t))}</b>${x.why ? `<p class="note">${esc(x.why)}</p>` : ''}${rol === 'v' ? `<div class="bs">${kn('pov', 'Повернути в «Без дати»', {id: x.id})}</div>` : ''}</div>`).join('')}</div>` : '');
   }
 
   /* ================= КАРТКА ================= */
@@ -407,20 +411,20 @@ i.k.id{background:none;border:2px dashed var(--body)}i.k.off{background:none;bor
   function podiia(id) {
     const s = /^s(\d+)-/.exec(id);
     if (s) { const x = sviata(+s[1]).find(y => y.id === id); return karta(`<h2>${esc(x.t)}</h2><p class="note">${say(x.d)} · ${esc(x.n)}</p><p class="txt">Свято вписане наперед. Його ніхто не змінює.</p>`); }
-    if (/^p\d+$/.test(id)) { const x = zPlanu(plan[+id.slice(1)], 0); return karta(`<h2>${esc(x.t)}</h2><p class="note">${esc([x.d ? say(x.d) : '', x.n].filter(Boolean).join(' · '))}</p><p class="txt">Це записано в «Плані праці». Змінили там — зміниться й тут.</p><div class="bs"><a class="btn" href="../plan/${rol === 'v' ? '?v' : ''}">Відкрити «План праці»</a></div>`); }
+    if (/^p\d+$/.test(id)) { const x = zPlanu(plan[+id.slice(1)], 0); return karta(`<h2>${esc(nz(x.t))}</h2><p class="note">${esc([x.d ? say(x.d) : '', x.n].filter(Boolean).join(' · '))}</p><p class="txt">Це записано в «Плані праці». Змінили там — зміниться й тут.</p><div class="bs"><a class="btn" href="../plan/${rol === 'v' ? '?v' : ''}">Відкрити «План праці»</a></div>`); }
     const x = P(id); if (!x) return;
     const zv = {'ідея': 'Це ще ідея. Стане подією, коли гурток її вибере, а виховник затвердить.', 'без дати': 'Подію відклали. Вона чекає у вкладці «Без дати».', 'скасовано': 'Подію скасували.'}[x.st] || (rol === 'v' ? '' : 'Не виходить того дня? Напишіть у чат гуртка або скажіть виховникові.');
     const bt = rol === 'v' ? (x.st === 'ідея' ? `<div class="bs b2">${kn('zatv', 'Затвердити', {c: 'ok', id})}${kn('nine', 'Не цього разу', {id})}</div>` :
       `<div class="bs">${x.st !== 'скасовано' ? kn('zmina', x.d ? 'Перенести на іншу дату' : 'Поставити дату', {id, w: 'perenesty'}) : kn('pov', 'Повернути в «Без дати»', {id})}${x.st === 'в плані' ? kn('zmina', 'Відкласти, дати ще немає', {id, w: 'vidklasty'}) : ''}${x.st !== 'скасовано' ? kn('zmina', 'Скасувати, вже не хочемо', {id, w: 'skasuvaty'}) : ''}${kn('vyd', 'Видалити: записано помилково', {c: 'warn', id})}</div>`) : moia(x) ? `<div class="bs">${kn('zabraty', 'Забрати мою ідею', {id})}</div>` : '';
-    karta(`<h2>${esc(x.t)}</h2><p class="note">${esc([x.d ? say(x.d) : '', x.khto ? (x.st === 'ідея' ? 'пропонує ' : 'готує ') + x.khto : ''].filter(Boolean).join(' · '))}</p>${zv ? `<p class="txt">${zv}</p>` : ''}${(x.bulo || []).length ? `<ul class="slid">${x.bulo.map(b => `<li>${say(b.d)}: ${esc(b.n)}</li>`).join('')}</ul>` : ''}${bt}`);
+    karta(`<h2>${esc(nz(x.t))}</h2><p class="note">${esc([x.d ? say(x.d) : '', chy(x) === 't' ? 'уся станиця' : '', x.khto ? (x.st === 'ідея' ? 'пропонує ' : 'готує ') + x.khto : ''].filter(Boolean).join(' · '))}</p>${zv ? `<p class="txt">${zv}</p>` : ''}${(x.bulo || []).length ? `<ul class="slid">${x.bulo.map(b => `<li>${say(b.d)}: ${esc(b.n)}</li>`).join('')}</ul>` : ''}${bt}`);
   }
   function nova(d) {
     F = {a: 'nova'}; const y = rol === 'd', pam = ls(KHTO) || '';
-    karta(`<h2>${y ? 'Моя ідея' : 'Нова подія'}</h2><label class="f"><span>${y ? 'Що хочеш зробити?' : 'Що робимо?'}</span><input class="in" id="f-t" maxlength="80" autocomplete="off" placeholder="напр. похід із ночівлею"></label><label class="f"><span>Коли?</span><input class="in" type="date" id="f-d" value="${d || ''}"></label>${y ? `<label class="f"><span>Хто пропонує</span><select class="in" id="f-k"><option value="">— виберіть —</option>${imena.map(i => `<option ${i === pam ? 'selected' : ''}>${esc(i)}</option>`).join('')}</select></label>` : ''}<p class="err" id="f-e" role="alert" hidden style="margin-top:14px"></p><div class="bs">${kn('nadis', y ? 'Надіслати ідею' : 'Додати в календар', {c: 'main'})}</div>`);
+    karta(`<h2>${y ? 'Моя ідея' : 'Нова подія'}</h2><label class="f"><span>${y ? 'Що хочеш зробити?' : 'Що робимо?'}</span><input class="in" id="f-t" maxlength="80" autocomplete="off" placeholder="напр. похід із ночівлею"></label><label class="f"><span>Коли?</span><input class="in" type="date" id="f-d" value="${d || ''}"></label>${y ? '' : `<div class="f"><span>Для кого?</span><div class="ch"><button type="button" data-a="dlia" data-id="h" aria-pressed="true">Наш гурток</button><button type="button" data-a="dlia" data-id="t" aria-pressed="false">Уся станиця</button></div></div>`}${y ? `<label class="f"><span>Хто пропонує</span><select class="in" id="f-k"><option value="">— виберіть —</option>${imena.map(i => `<option ${i === pam ? 'selected' : ''}>${esc(i)}</option>`).join('')}</select></label>` : ''}<p class="err" id="f-e" role="alert" hidden style="margin-top:14px"></p><div class="bs">${kn('nadis', y ? 'Надіслати ідею' : 'Додати в календар', {c: 'main'})}</div>`);
   }
   function zmina(id, w) {
-    const x = P(id); if (!x) return; F = {a: 'zmina', id: x.id, v: x.v, w, why: '', t: x.t, bulo: x.st === 'в плані' ? x.d : ''};
-    karta(`<h2>${w === 'perenesty' && !x.d ? 'Поставити дату' : NZ[w]}: ${esc(x.t)}</h2>${w === 'perenesty' ? `<label class="f"><span>Нова дата</span><input class="in" type="date" id="f-d"></label>` : ''}${w === 'perenesty' && !x.d ? '' : `<div class="f"><span>Чому? <span class="note" style="font-weight:400">необов’язково</span></span><div class="ch">${['ніхто не може', 'погана погода', 'всі захворіли', 'вже не цікаво'].map(q => `<button type="button" data-a="chomu" data-id="${q}" aria-pressed="false">${q}</button>`).join('')}</div></div>`}<p class="err" id="f-e" role="alert" hidden style="margin-top:14px"></p><div class="bs">${kn('nadis', 'Зберегти', {c: 'main'})}</div>`);
+    const x = P(id); if (!x) return; F = {a: 'zmina', id: x.id, v: x.v, w, why: '', t: nz(x.t), bulo: x.st === 'в плані' ? x.d : ''};
+    karta(`<h2>${w === 'perenesty' && !x.d ? 'Поставити дату' : NZ[w]}: ${esc(nz(x.t))}</h2>${w === 'perenesty' ? `<label class="f"><span>Нова дата</span><input class="in" type="date" id="f-d"></label>` : ''}${w === 'perenesty' && !x.d ? '' : `<div class="f"><span>Чому? <span class="note" style="font-weight:400">необов’язково</span></span><div class="ch">${['ніхто не може', 'погана погода', 'всі захворіли', 'вже не цікаво'].map(q => `<button type="button" data-a="chomu" data-id="${q}" aria-pressed="false">${q}</button>`).join('')}</div></div>`}<p class="err" id="f-e" role="alert" hidden style="margin-top:14px"></p><div class="bs">${kn('nadis', 'Зберегти', {c: 'main'})}</div>`);
   }
   const hyba = t => { const e = $('f-e'); if (e) { e.textContent = t; e.hidden = !t; } else zbii(t); };
   const chat = (h, m) => karta(`<h2>${h}</h2><p class="note">Готовий текст для чату. Надсилаєте ви самі:</p><p class="txt" id="f-m">${esc(m)}</p><div class="bs">${kn('kop', 'Скопіювати', {c: 'main'})}${kn('zakr', 'Готово')}</div>`);
@@ -442,15 +446,16 @@ i.k.id{background:none;border:2px dashed var(--body)}i.k.off{background:none;bor
     mis(i) { MI += +i; if (MI < 0) { MI = 11; Y--; } if (MI > 11) { MI = 0; Y++; } mal(); const k = document.querySelector(`[data-a=mis][data-id="${i}"]`); if (k) k.focus({preventScroll: true}); },
     den(s) { const a = podii(s.slice(0, 7)).filter(x => x.d === s); karta(`<h2>${say(s)}</h2>${a.map(ryad).join('') || '<p class="note">Цього дня нічого немає.</p>'}${kod ? `<div class="bs">${kn('novad', rol === 'v' ? 'Додати на цей день' : 'Запропонувати на цей день', {c: 'main', id: s})}</div>` : ''}`); },
     novad: nova, zmina: (i, b) => zmina(i, b.dataset.w),
+    dlia(i, b) { F.dl = i; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); },
     chomu(i, b) { F.why = F.why === i ? '' : i; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.id === F.why)); },
     async nadis(i, b) {
       const f = F, d = $('f-d') ? $('f-d').value : ''; hyba('');
       if (f.a === 'nova') {
-        const t = $('f-t').value.trim(), im = $('f-k') ? $('f-k').value : '';
+        const t0 = $('f-t').value.trim(), t = t0 && f.dl === 't' ? 'Станиця: ' + t0.replace(STP, '') : t0, im = $('f-k') ? $('f-k').value : '';
         if (!t) return hyba('Напишіть, що робимо.'); if (!d) return hyba('Виберіть день.'); if (rol === 'd' && !im) return hyba('Виберіть своє ім’я.');
         const r = await posl(b, {dija: 'kalNova', t, d, imya: im}); if (!r) return;
         if (rol === 'd') { ls(KHTO, im); if (r.kvytok) { const q = moi(); q[addr + r.id] = {kv: r.kvytok, t, ch: Date.now()}; ls(MOI, JSON.stringify(q)); } }
-        const x = D(d); Y = x.y; MI = x.m; SH.h = 1; mal();
+        const x = D(d); Y = x.y; MI = x.m; SH.h = SH.t = 1; mal();
         if (rol === 'v') { zakr(); return pokazaty(r.id); }
         return karta(`<h2>Надіслано</h2><p class="txt">Ідею видно всьому гуртку у вкладці «Ідеї». Вибираємо разом на Гуртковій Раді чи сходинах.</p><div class="bs">${kn('zakr', 'Добре', {c: 'main'})}</div>`);
       }
