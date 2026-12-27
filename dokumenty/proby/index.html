@@ -1493,6 +1493,7 @@ var Vkhid = (function () {
     try {
       const v = await zapyt({kod: k, dija: 'imena'});
       Vkhid.hyba(v); if (!v.ok) throw new Error(v.pomylka || 'Не вдалося увійти.');
+      if (VYKH && !DEMO && v.rol === 'd') throw new Error('Це код гуртка, а тут вхід виховника. Введіть код виховника. Юнаки входять через «Мій гурток».');
       if (!DEMO) Vkhid.zber(addr, k, v.rol); kod = k; ROL = v.rol || 'd'; imena = (v.imena || []).slice().sort((a, b) => String(a).localeCompare(String(b), 'uk'));
       await zavantazhyty();
       $('z-kod').value = ''; $('z-lock').hidden = true;
@@ -1877,7 +1878,7 @@ var Vkhid = (function () {
     finally { bb.forEach(b => { b.disabled = false; }); }
   }));
 
-  $('z-out').addEventListener('click', () => { Vkhid.zab(); kod = ''; imena = []; RR = []; S.im.clear(); S.tt.clear(); ['z-form', 'z-done', 'z-pos', 'z-oh'].forEach(id => { $(id).hidden = true; }); $('z-lock').hidden = false; });
+  $('z-out').addEventListener('click', () => { Vkhid.zab(); kod = ''; imena = []; RR = []; S.im.clear(); S.tt.clear(); ['z-form', 'z-done', 'z-pos', 'z-oh'].forEach(id => { $(id).hidden = true; }); $('z-lock').hidden = false; if (VYKH && !DEMO) { try { sessionStorage.removeItem(VKOD); } catch (x) {} location.href = '../vykhovnyk/'; } });
   window.addEventListener('pagehide', () => { kod = ''; RR = []; });
 
   if (VYKH && !DEMO) { let vk = ''; try { vk = sessionStorage.getItem(VKOD) || ''; } catch (x) {} if (vk) { show(1); $('z-kod').value = vk; $('z-lock').requestSubmit(); } }

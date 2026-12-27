@@ -1933,6 +1933,7 @@ window.Nazvy = (function () {
     try {
       const v = await zapyt({kod: k, dija: 'imena'});
       Vkhid.hyba(v); if (!v.ok) throw new Error(v.pomylka || 'Не вдалося увійти.');
+      if (VYKH && !DEMO && v.rol === 'd') throw new Error('Це код гуртка, а тут вхід виховника. Введіть код виховника. Юнаки входять через «Мій гурток».');
       if (!DEMO) Vkhid.zber(addr, k, v.rol); ROL = v.rol || (VYKH ? 'v' : 'd'); kod = k; imena = (v.imena || []).slice().sort((a, b) => String(a).localeCompare(String(b), 'uk'));
       $('z-kod').value = ''; $('z-lock').hidden = true; formaChysta(); $('z-form').hidden = false;
       dlZavantazhyty(); dlNazvyZavantazhyty(); ohZavantazhyty();
@@ -2191,7 +2192,8 @@ window.Nazvy = (function () {
     }
   });
   $('z-again').addEventListener('click', () => { fixing = false; red = null; formaChysta(); $('z-done').hidden = true; $('z-form').hidden = false; });
-  $('z-out').addEventListener('click', () => { Vkhid.zab(); if ($('z-oh')) { $('z-oh').hidden = true; $('z-oh').innerHTML = ''; } if ($('z-hr')) $('z-hr').hidden = true; if ($('z-vt')) { $('z-vt').hidden = true; $('z-vt').innerHTML = ''; delete $('z-vt').dataset.gotovo; VT.im = ''; VT.dani = null; VT.tab = 0; } kod = ''; imena = []; ost = null; ostM = null; fixing = false; red = null; ostData = ''; VN = null; dlSpysok = []; dlNapovnyty(); $('z-polia').innerHTML = ''; $('z-form').hidden = true; $('z-done').hidden = true; $('z-lock').hidden = false; });
+  $('z-out').addEventListener('click', () => { Vkhid.zab(); if ($('z-oh')) { $('z-oh').hidden = true; $('z-oh').innerHTML = ''; } if ($('z-hr')) $('z-hr').hidden = true; if ($('z-vt')) { $('z-vt').hidden = true; $('z-vt').innerHTML = ''; delete $('z-vt').dataset.gotovo; VT.im = ''; VT.dani = null; VT.tab = 0; } kod = ''; imena = []; ost = null; ostM = null; fixing = false; red = null; ostData = ''; VN = null; dlSpysok = []; dlNapovnyty(); $('z-polia').before($('z-stan')); $('z-polia').innerHTML = ''; $('z-form').hidden = true; $('z-done').hidden = true; $('z-lock').hidden = false;
+    if (VYKH && !DEMO) { try { sessionStorage.removeItem(VKOD); } catch (x) {} location.href = '../vykhovnyk/'; } });   // z-stan лежить серед полів — спершу виносимо (28.12: інакше другий вхід не відкривав форму)
   window.addEventListener('pagehide', () => { kod = ''; ost = null; ostM = null; });
 
   /* ---------- підказка з книги: назви вже записаних речей (поле з "dl": "knyha") ---------- */

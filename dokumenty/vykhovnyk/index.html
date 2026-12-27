@@ -2503,6 +2503,7 @@ window.Tochky = (function () {
     chysto(); $('ps-form').hidden = true; $('ps-done').hidden = false;
   });
 
+  addEventListener('pageshow', e => { if (!e.persisted || DEMO) return; let vk = ''; try { vk = sessionStorage.getItem(VKOD) || ''; } catch (x) {} if (!vk && kod) vyity(); });   // вийшли в бланку, повернулись «назад» — теж вийшли
   if (!DEMO && addr) { let vk = ''; try { vk = sessionStorage.getItem(VKOD) || ''; } catch (x) {} if (vk) { $('z-kod').value = vk; $('z-lock').requestSubmit(); } }   // повернулись із «Каси» чи «Майна» — без коду
   if (DEMO) {
     const n = document.getElementById('rb-t') || {};   // смужка-проба: одна на сторінку (спільний ribbon.py); тут лише докладніше
