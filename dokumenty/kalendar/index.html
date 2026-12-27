@@ -184,6 +184,7 @@ i.k.id{background:none;border:2px dashed var(--body)}i.k.off{background:none;bor
 .ro{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;width:100%;padding:11px 0;border:0;border-top:1px solid var(--ln);background:none;text-align:left}
 .ro.r1{border-top:0}.ro .n{font:600 23px/1.1 var(--disp);text-align:center}.ro .n small{display:block;margin-top:2px;font:600 13px var(--txt);color:var(--mut)}
 .ro b{display:flex;align-items:baseline;gap:9px;line-height:1.3;overflow-wrap:anywhere}.ro b+small{display:block;margin-left:19px;color:var(--mut);font-size:15px;line-height:1.4}
+.ro.nove{background:var(--card2);border-radius:var(--s-r)}
 .ro.no b span{text-decoration:line-through;color:var(--mut)}
 .pod b{font-size:18px;overflow-wrap:anywhere}.bs{display:grid;gap:8px;margin-top:12px}.b2{grid-template-columns:1fr 1fr}.b3{grid-template-columns:repeat(3,1fr)}
 .bs .btn{min-height:var(--s-h);padding:8px 12px}.b3 .btn{padding:8px 4px;font-size:15px}
@@ -415,7 +416,7 @@ i.k.id{background:none;border:2px dashed var(--body)}i.k.off{background:none;bor
   }
   function nova(d) {
     F = {a: 'nova'}; const y = rol === 'd', pam = ls(KHTO) || '';
-    karta(`<h2>${y ? 'Моя ідея' : 'Нова подія'}</h2><label class="f"><span>${y ? 'Що хочеш зробити?' : 'Що робимо?'}</span><input class="in" id="f-t" maxlength="80" autocomplete="off" placeholder="напр. похід із ночівлею"></label><label class="f"><span>Коли?</span><input class="in" type="date" id="f-d" value="${d || ''}"></label><label class="f"><span>${y ? 'Хто пропонує' : 'Хто з юнаків це готує? (можна не вибирати)'}</span><select class="in" id="f-k"><option value="">— виберіть —</option>${imena.map(i => `<option ${y && i === pam ? 'selected' : ''}>${esc(i)}</option>`).join('')}</select></label><p class="err" id="f-e" role="alert" hidden style="margin-top:14px"></p><div class="bs">${kn('nadis', y ? 'Надіслати ідею' : 'Додати в календар', {c: 'main'})}</div>`);
+    karta(`<h2>${y ? 'Моя ідея' : 'Нова подія'}</h2><label class="f"><span>${y ? 'Що хочеш зробити?' : 'Що робимо?'}</span><input class="in" id="f-t" maxlength="80" autocomplete="off" placeholder="напр. похід із ночівлею"></label><label class="f"><span>Коли?</span><input class="in" type="date" id="f-d" value="${d || ''}"></label>${y ? `<label class="f"><span>Хто пропонує</span><select class="in" id="f-k"><option value="">— виберіть —</option>${imena.map(i => `<option ${i === pam ? 'selected' : ''}>${esc(i)}</option>`).join('')}</select></label>` : ''}<p class="err" id="f-e" role="alert" hidden style="margin-top:14px"></p><div class="bs">${kn('nadis', y ? 'Надіслати ідею' : 'Додати в календар', {c: 'main'})}</div>`);
   }
   function zmina(id, w) {
     const x = P(id); if (!x) return; F = {a: 'zmina', id: x.id, v: x.v, w, why: '', t: x.t, bulo: x.st === 'в плані' ? x.d : ''};
@@ -424,13 +425,16 @@ i.k.id{background:none;border:2px dashed var(--body)}i.k.off{background:none;bor
   const hyba = t => { const e = $('f-e'); if (e) { e.textContent = t; e.hidden = !t; } else zbii(t); };
   const chat = (h, m) => karta(`<h2>${h}</h2><p class="note">Готовий текст для чату. Надсилаєте ви самі:</p><p class="txt" id="f-m">${esc(m)}</p><div class="bs">${kn('kop', 'Скопіювати', {c: 'main'})}${kn('zakr', 'Готово')}</div>`);
   const tekst = f => f.w === 'perenesty' ? `«${f.t}» ${f.bulo ? 'переносимо з ' + say(f.bulo) + ' на ' : '— ставимо на '}${say(f.d)}${f.why ? ' (' + f.why + ')' : ''}.` : f.w === 'vidklasty' ? `«${f.t}»${f.bulo ? ' ' + say(f.bulo) : ''} не буде${f.why ? ': ' + f.why : ''}. Нову дату виберемо на сходинах.` : f.w === 'skasuvaty' ? `«${f.t}» скасовано${f.why ? ': ' + f.why : ''}.` : `Нова подія: «${f.t}», ${say(f.d)}.`;
+  function pokazaty(id) {   // щойно записане — одразу перед очима, без зайвого віконця
+    const e = document.querySelector(`#m .ro[data-id="${id}"]`); if (!e) return; e.scrollIntoView({block: 'center', behavior: 'smooth'}); e.classList.add('nove'); setTimeout(() => e.classList.remove('nove'), 2500);
+  }
   let zaniato = false;
   async function posl(b, t) {   // один запит за раз; кнопка показує, що працюємо
     if (zaniato) return null; zaniato = true; const nap = b.textContent; b.disabled = true; b.textContent = 'Зберігаю…';
     try {
       const r = await zapyt(t);
       if (!r.ok) { if (r.zastarilo) { await onovyty(); mal(); zakr(); zbii(r.pomylka); } else hyba(r.pomylka || 'Не вдалося зберегти.'); return null; }
-      await onovyty(); mal(); return r;
+      await onovyty(); if (F && F.a === 'nova') TAB = 'k'; mal(); return r;
     } finally { zaniato = false; if (b.isConnected) { b.disabled = false; b.textContent = nap; } }
   }
   const DIJI = {
@@ -442,17 +446,18 @@ i.k.id{background:none;border:2px dashed var(--body)}i.k.off{background:none;bor
     async nadis(i, b) {
       const f = F, d = $('f-d') ? $('f-d').value : ''; hyba('');
       if (f.a === 'nova') {
-        const t = $('f-t').value.trim(), im = $('f-k').value;
+        const t = $('f-t').value.trim(), im = $('f-k') ? $('f-k').value : '';
         if (!t) return hyba('Напишіть, що робимо.'); if (!d) return hyba('Виберіть день.'); if (rol === 'd' && !im) return hyba('Виберіть своє ім’я.');
         const r = await posl(b, {dija: 'kalNova', t, d, imya: im}); if (!r) return;
         if (rol === 'd') { ls(KHTO, im); if (r.kvytok) { const q = moi(); q[addr + r.id] = {kv: r.kvytok, t, ch: Date.now()}; ls(MOI, JSON.stringify(q)); } }
         const x = D(d); Y = x.y; MI = x.m; SH.h = 1; mal();
-        return rol === 'v' ? chat('Записано', tekst({t, d})) : karta(`<h2>Надіслано</h2><p class="txt">Ідею видно всьому гуртку у вкладці «Ідеї». Вибираємо разом на Гуртковій Раді чи сходинах.</p><div class="bs">${kn('zakr', 'Добре', {c: 'main'})}</div>`);
+        if (rol === 'v') { zakr(); return pokazaty(r.id); }
+        return karta(`<h2>Надіслано</h2><p class="txt">Ідею видно всьому гуртку у вкладці «Ідеї». Вибираємо разом на Гуртковій Раді чи сходинах.</p><div class="bs">${kn('zakr', 'Добре', {c: 'main'})}</div>`);
       }
       if (f.w === 'perenesty' && !d) return hyba('Виберіть нову дату.');
       f.d = d; if (await posl(b, {dija: 'kalZmina', id: f.id, v: f.v, shcho: f.w, d, why: f.why})) chat('Готово', tekst(f));
     },
-    async zatv(i, b) { const x = P(i); if (await posl(b, {dija: 'kalZmina', id: x.id, v: x.v, shcho: 'zatverdyty'})) chat('Затверджено', tekst({t: x.t, d: x.d})); },
+    async zatv(i, b) { const x = P(i); if (await posl(b, {dija: 'kalZmina', id: x.id, v: x.v, shcho: 'zatverdyty'})) zakr(); },
     async nine(i, b) { const x = P(i); if (await posl(b, {dija: 'kalZmina', id: x.id, v: x.v, shcho: 'skasuvaty', why: 'не цього разу'})) zakr(); },
     async chek(i, b) { const x = P(i); await posl(b, {dija: 'kalZmina', id: x.id, v: x.v, shcho: 'pochekaie'}); },
     async pov(i, b) { const x = P(i); if (await posl(b, {dija: 'kalZmina', id: x.id, v: x.v, shcho: 'povernuty'})) zakr(); },
