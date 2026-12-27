@@ -351,6 +351,22 @@ i.k.id{background:none;border:2px dashed var(--body)}i.k.off{background:none;bor
   if (VYKH) { document.documentElement.classList.add('vykh'); const bk = document.querySelector('a.back'); bk.href = '../vykhovnyk/' + (DEMO && /[?&]demo\b/.test(location.search) ? '?demo' : ''); bk.querySelector('span').textContent = 'До вибору'; }   // прийшли зі «Входу виховника» — зелене, як «Каса» й «Проби» звідти
   let TAB = 'k', Y = now.getFullYear(), MI = now.getMonth(), SH = {s: 1, t: 1, h: 1}, F = null, vidky = null;
   const P = id => pod.find(x => String(x.id) === String(id)), idei = () => pod.filter(x => x.st === 'ідея').sort((a, b) => a.d < b.d ? -1 : 1), bez = () => pod.filter(x => x.st === 'без дати');
+  /* одна подія — один запис (власник 27.12): того самого дня в календарі, плані й «Мандрівках» вона може зватися трохи по-різному */
+  const ZAIVI = ['свято', 'святк', 'день', 'дня', 'сходи', 'стани', 'мандр', 'гуртк', 'поїзд', 'похід'];
+  const slova = s => [...new Set(nz(s).toLowerCase().replace(/^сходини\s*:/, '').replace(/[’'`]/g, '').split(/[^а-яіїєґa-z0-9]+/).filter(w => w.length > 2).map(w => w.slice(0, 5)).filter(w => ZAIVI.indexOf(w) < 0))];
+  function taSama(x, y) {
+    const c = s => nz(s).toLowerCase().replace(/[^а-яіїєґa-z0-9]+/g, ' ').trim(); if (c(x.t) === c(y.t)) return true;
+    const a = slova(x.t), b = slova(y.t), n = Math.min(a.length, b.length); return n > 0 && a.filter(w => b.indexOf(w) >= 0).length / n > 0.5;
+  }
+  function zlyty(l) {
+    const v = x => x.zp ? 2 : x.pl ? 1 : 0, out = [];
+    l.slice().sort((x, y) => v(x) - v(y)).forEach(x => {
+      const g = x.gh || x.st === 'ідея' ? null : out.find(y => !y.gh && y.st !== 'ідея' && y.d === x.d && v(y) !== v(x) && taSama(x, y));
+      if (!g) return out.push(Object.assign({}, x));
+      if (chy(x) === 't') g.ust = 1; if (x.zp) g.vb = 1;
+    });
+    return out;
+  }
   const zPlanu = (x, i) => ({pl: 1, id: 'p' + i, d: x.d, m: x.m, t: x.t, n: ['план праці', x.khto ? 'готує ' + x.khto : '', x.st === 'зроблено' ? 'зроблено' : ''].filter(Boolean).join(' · ')});
   function podii(ym) {
     let a = SH.s ? sviata(+ym.slice(0, 4)).slice() : [];
@@ -358,14 +374,15 @@ i.k.id{background:none;border:2px dashed var(--body)}i.k.off{background:none;bor
       let b = [];
       b = b.concat(zap.map((x, i) => ({zp: 1, id: 'z' + i, d: x.d, t: x.t, n: 'записано в книзі гуртка'})), pod.filter(x => x.d && (x.st === 'в плані' || x.st === 'ідея')), plan.map((x, i) => x.d ? zPlanu(x, i) : null).filter(Boolean));
       pod.forEach(x => (x.bulo || []).forEach(q => b.push({gh: 1, d: q.d, t: x.t, n: q.n, id: x.id})));
-      a = a.concat(b.filter(x => SH[chy(x)]));
+      a = a.concat(zlyty(b).filter(x => SH[chy(x)]));
     }
     return a.filter(x => x.d.startsWith(ym)).sort((x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : (y.sv || 0) - (x.sv || 0));
   }
   /* «Станиця: …» у назві (так і в Таблиці) — подія всієї станиці: бірюзова крапка, без приставки на екрані */
-  const STP = /^(сходини\s*:\s*)?станиця\s*:\s*/i, chy = x => STP.test(x.t) ? 't' : 'h', nz = s => { const q = String(s).replace(STP, ''); return q.charAt(0).toUpperCase() + q.slice(1); };
+  const STP = /^(сходини\s*:\s*)?станиця\s*:\s*/i, chy = x => x.ust || STP.test(x.t) ? 't' : 'h', nz = s => { const q = String(s).replace(STP, ''); return q.charAt(0).toUpperCase() + q.slice(1); };
   const krapka = x => `<i class="k ${x.gh ? 'off' : x.sv ? 's' : x.st === 'ідея' ? 'id' : chy(x)}"></i>`;
-  const pid = x => x.sv ? x.n : x.gh || x.zp || x.pl ? (chy(x) === 't' ? 'уся станиця · ' : '') + x.n : [x.st === 'ідея' ? 'ідея' : chy(x) === 't' ? 'уся станиця' : 'наш гурток', x.khto ? (x.st === 'ідея' ? 'пропонує ' : 'готує ') + x.khto : ''].filter(Boolean).join(' · ');
+  const pid = x => pid0(x) + (x.vb ? ' · відбулось' : '');
+  const pid0 = x => x.sv ? x.n : x.gh || x.zp || x.pl ? (chy(x) === 't' ? 'уся станиця · ' : '') + x.n : [x.st === 'ідея' ? 'ідея' : chy(x) === 't' ? 'уся станиця' : 'наш гурток', x.khto ? (x.st === 'ідея' ? 'пропонує ' : 'готує ') + x.khto : ''].filter(Boolean).join(' · ');
   const ryad = (x, i) => { const d = D(x.d), tag = 'button'; return `<${tag} type="button" data-a="podiia" data-id="${esc(x.id)}" class="ro ${i ? '' : 'r1'} ${x.gh ? 'no' : ''}"><span class="n">${d.d}<small>${W[d.w]}</small></span><span><b>${krapka(x)}<span>${esc(nz(x.t))}</span></b><small>${esc(pid(x))}</small></span></${tag}>`; };
   const strilka = l => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${l ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg>`;
   const kn = (a, t, o) => `<button type="button" class="btn ${o && o.c || ''}" data-a="${a}" ${o && o.id !== undefined ? `data-id="${esc(o.id)}"` : ''} ${o && o.w ? `data-w="${o.w}"` : ''}>${t}</button>`;
