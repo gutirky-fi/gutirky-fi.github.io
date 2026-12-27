@@ -169,7 +169,7 @@ td.m.p{color:#16633a}td.m.v{color:#8a5a00}td.m.x{color:#a01d3a}
 /* ===== Заповнити й подати ===== */
 .podaty{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:22px;align-items:start}
 .lock{max-width:520px}
-.lock .ico{width:46px;height:46px;display:grid;place-items:center;border-radius:var(--s-r,12px);background:rgba(200,40,74,.16);color:var(--d-t);margin-bottom:14px}
+.lock .ico{width:46px;height:46px;display:grid;place-items:center;border-radius:var(--s-r,12px);background:color-mix(in srgb,var(--d) 16%,transparent);color:var(--d-t);margin-bottom:14px}
 .lock .ico svg{width:22px;height:22px}
 .codein{letter-spacing:.3em;font-size:22px;text-align:center}
 .err{margin:0 0 12px;padding:10px 13px;border-radius:var(--s-r,12px);background:rgba(200,40,74,.14);color:#ffb3c3;font-size:15px}
@@ -1302,7 +1302,9 @@ var Vkhid = (function () {
   /* Відкрито з «Вхід виховника → Проби» (?v, 14.12 — як інші форми): зелений колір виховника, «← До вибору», вхід без повторного коду
      (код лежить лише в sessionStorage цієї вкладки). */
   const VYKH = /[?&](v|demo=v)\b/.test(location.search), VKOD = 'dokumenty:vkod';
-  if (VYKH) {
+  if (VYKH) {   // прийшов із «Входу виховника» — і вхід для виховника, а не для діловода (28.12)
+    const z = document.getElementById('z-lock'), h = z.querySelector('h2'), n = z.querySelector('.note'), l = document.getElementById('z-kod').closest('.f').querySelector('span');
+    h.textContent = 'Вхід виховника'; n.textContent = 'Введіть свій код виховника — той самий, що й у «Вході виховника».'; l.textContent = 'Код виховника';
     document.documentElement.classList.add('vykh');
     const bk = document.querySelector('a.back'); if (bk) { bk.href = '../vykhovnyk/' + (DEMO ? '?demo' : ''); const sp = bk.querySelector('span'); if (sp) sp.textContent = 'До вибору'; }
   }
