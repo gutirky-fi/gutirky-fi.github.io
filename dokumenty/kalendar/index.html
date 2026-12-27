@@ -289,8 +289,8 @@ i.k.id{background:none;border:2px dashed var(--body)}i.k.off{background:none;bor
     history.replaceState(null, '', location.pathname + location.search);
   }
   /* проба: вигаданий гурток; записи лишаються в цьому браузері, щоб можна було перевірити «закрив — відкрив» */
-  const DB = 'kalendar:proba-3';
-  const demoZrazok = () => ({nom: 9, p: [
+  const DB = 'kalendar:proba-4';
+  const demoZrazok = () => ({nom: 9, z: [{d: '2026-12-06', t: 'Свято Миколая', a: 'Мандрівки', r: 4}, {d: '2026-12-13', t: 'Сходини: Пластовий Закон', a: 'Сходини', r: 5}, {d: '2026-12-20', t: 'Сходини: Колядки', a: 'Сходини', r: 6}], p: [
     {id: 1, d: '2027-01-10', t: 'Гурткова Рада', st: 'в плані', khto: 'Олесь'}, {id: 2, d: '2027-02-13', t: 'Скелелазіння', st: 'в плані', khto: 'Ярко'},
     {id: 8, d: '2027-01-17', t: 'Станиця: зимова забава', st: 'в плані'}, {id: 3, d: '2027-05-15', t: 'Велопрогулянка', st: 'в плані', khto: 'Мирося'}, {id: 4, d: '2027-02-27', t: 'Нічна гра в лісі', st: 'ідея', khto: 'Дана'},
     {id: 5, d: '2027-05-29', t: 'Похід із ночівлею', st: 'ідея', khto: 'Олесь'}, {id: 6, d: '', t: 'Поїздка в Нуксіо', st: 'без дати', khto: 'Соломія', why: 'погана погода', bulo: [{d: '2026-12-12', n: 'відкладено: погана погода'}]},
@@ -302,11 +302,12 @@ i.k.id{background:none;border:2px dashed var(--body)}i.k.off{background:none;bor
     if (!ddb) { try { ddb = JSON.parse(ls(DB)); } catch (x) {} if (!ddb || !ddb.p) ddb = demoZrazok(); }
     const zb = o => { ls(DB, JSON.stringify(ddb)); return Object.assign({ok: true}, o); }, v = t.kod === 'v', ne = p => ({ok: false, pomylka: p});
     if (t.dija === 'imena') return {ok: true, rol: v ? 'v' : 'd', imena: ['Олесь', 'Мирося', 'Дана', 'Ярко', 'Соломія', 'Остап', 'Зоряна']};
-    if (t.dija === 'kalendar') return {ok: true, rol: v ? 'v' : 'd', podii: JSON.parse(JSON.stringify(ddb.p)), zapysy: [{d: '2026-12-06', t: 'Сходини: Миколай'}, {d: '2026-12-13', t: 'Сходини: Пластовий Закон'}, {d: '2026-12-20', t: 'Сходини: Колядки'}], plan: [{d: '2027-01-24', t: 'Зимова забава надворі', khto: 'Ярко', st: 'нове'}, {m: '2027-02', t: 'Знайомство з іншим гуртком', khto: 'Мирося', st: 'нове'}], hurtok: 'Лелеки'};
+    if (t.dija === 'kalendar') return {ok: true, rol: v ? 'v' : 'd', podii: JSON.parse(JSON.stringify(ddb.p)).map(x => Object.assign(x, {r: x.id})), zapysy: ddb.z, plan: [{d: '2027-01-24', t: 'Зимова забава надворі', khto: 'Ярко', st: 'нове'}, {m: '2027-02', t: 'Знайомство з іншим гуртком', khto: 'Мирося', st: 'нове'}], hurtok: 'Лелеки'};
     if (t.dija === 'kalNova') {
       if (ddb.p.some(x => x.d === t.d && x.st !== 'скасовано' && x.t.toLowerCase() === t.t.toLowerCase())) return ne('Таке на цей день уже є в календарі.');
       const id = ddb.nom++; ddb.p.push({id, d: t.d, t: t.t, st: v ? 'в плані' : 'ідея', khto: t.imya}); return zb({id, kvytok: v ? null : 'q' + id});
     }
+    if (t.dija === 'kalDlia') { const c = s => (t.dlia === 't' ? 'Станиця: ' : '') + s.replace(/^станиця\s*:\s*/i, ''); if (t.arkush === 'Календар') { const q = ddb.p.find(x => x.id === t.ryadok); q.t = c(q.t); } else { const q = ddb.z.find(x => x.r === t.ryadok && x.a === t.arkush); if (q) q.t = q.a === 'Сходини' ? 'Сходини: ' + c(q.t.replace(/^Сходини:\s*/, '')) : c(q.t); } return zb(); }
     if (t.dija === 'skasuvaty') { ddb.p = ddb.p.filter(x => 'q' + x.id !== t.kvytok); return zb(); }
     const o = ddb.p.find(x => x.id === t.id), w = t.why || ''; if (!o) return ne('Цього запису вже немає.');
     const slid = n => { if (o.d && o.st === 'в плані') (o.bulo = o.bulo || []).push({d: o.d, n}); };
@@ -355,7 +356,7 @@ i.k.id{background:none;border:2px dashed var(--body)}i.k.off{background:none;bor
     let a = SH.s ? sviata(+ym.slice(0, 4)).slice() : [];
     {
       let b = [];
-      b = b.concat(zap.map(x => ({zp: 1, d: x.d, t: x.t, n: 'записано в книзі гуртка'})), pod.filter(x => x.d && (x.st === 'в плані' || x.st === 'ідея')), plan.map((x, i) => x.d ? zPlanu(x, i) : null).filter(Boolean));
+      b = b.concat(zap.map((x, i) => ({zp: 1, id: 'z' + i, d: x.d, t: x.t, n: 'записано в книзі гуртка'})), pod.filter(x => x.d && (x.st === 'в плані' || x.st === 'ідея')), plan.map((x, i) => x.d ? zPlanu(x, i) : null).filter(Boolean));
       pod.forEach(x => (x.bulo || []).forEach(q => b.push({gh: 1, d: q.d, t: x.t, n: q.n, id: x.id})));
       a = a.concat(b.filter(x => SH[chy(x)]));
     }
@@ -365,7 +366,7 @@ i.k.id{background:none;border:2px dashed var(--body)}i.k.off{background:none;bor
   const STP = /^(сходини\s*:\s*)?станиця\s*:\s*/i, chy = x => STP.test(x.t) ? 't' : 'h', nz = s => { const q = String(s).replace(STP, ''); return q.charAt(0).toUpperCase() + q.slice(1); };
   const krapka = x => `<i class="k ${x.gh ? 'off' : x.sv ? 's' : x.st === 'ідея' ? 'id' : chy(x)}"></i>`;
   const pid = x => x.sv ? x.n : x.gh || x.zp || x.pl ? (chy(x) === 't' ? 'уся станиця · ' : '') + x.n : [x.st === 'ідея' ? 'ідея' : chy(x) === 't' ? 'уся станиця' : 'наш гурток', x.khto ? (x.st === 'ідея' ? 'пропонує ' : 'готує ') + x.khto : ''].filter(Boolean).join(' · ');
-  const ryad = (x, i) => { const d = D(x.d), tag = x.zp ? 'div' : 'button'; return `<${tag} ${x.zp ? '' : `type="button" data-a="podiia" data-id="${esc(x.id)}"`} class="ro ${i ? '' : 'r1'} ${x.gh ? 'no' : ''}"><span class="n">${d.d}<small>${W[d.w]}</small></span><span><b>${krapka(x)}<span>${esc(nz(x.t))}</span></b><small>${esc(pid(x))}</small></span></${tag}>`; };
+  const ryad = (x, i) => { const d = D(x.d), tag = 'button'; return `<${tag} type="button" data-a="podiia" data-id="${esc(x.id)}" class="ro ${i ? '' : 'r1'} ${x.gh ? 'no' : ''}"><span class="n">${d.d}<small>${W[d.w]}</small></span><span><b>${krapka(x)}<span>${esc(nz(x.t))}</span></b><small>${esc(pid(x))}</small></span></${tag}>`; };
   const strilka = l => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${l ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg>`;
   const kn = (a, t, o) => `<button type="button" class="btn ${o && o.c || ''}" data-a="${a}" ${o && o.id !== undefined ? `data-id="${esc(o.id)}"` : ''} ${o && o.w ? `data-w="${o.w}"` : ''}>${t}</button>`;
   function mal() {
@@ -408,15 +409,18 @@ i.k.id{background:none;border:2px dashed var(--body)}i.k.off{background:none;bor
   const NZ = {perenesty: 'Перенести', vidklasty: 'Відкласти', skasuvaty: 'Скасувати'};
   const moi = () => { try { return JSON.parse(ls(MOI)) || {}; } catch (x) { return {}; } };
   const moia = x => { const q = moi()[addr + x.id]; return x.st === 'ідея' && q && q.t === x.t && Date.now() - q.ch < 864e5 ? q.kv : ''; };
+  /* чия подія — одним натиском (лише виховник; старий приймач рядка не дає — кнопок немає) */
+  const dliaKoho = (a, r, t) => rol === 'v' && r && t ? `<p class="err" id="f-e" role="alert" hidden style="margin-top:14px"></p><div class="f"><span>Для кого це?</span><div class="ch">${[['h', 'Наш гурток'], ['t', 'Уся станиця']].map(q => `<button type="button" data-a="chyia" data-id="${q[0]}" data-ark="${esc(a)}" data-r="${r}" data-t="${esc(t)}" aria-pressed="${(STP.test(t) ? 't' : 'h') === q[0]}">${q[1]}</button>`).join('')}</div></div>` : '';
   function podiia(id) {
     const s = /^s(\d+)-/.exec(id);
     if (s) { const x = sviata(+s[1]).find(y => y.id === id); return karta(`<h2>${esc(x.t)}</h2><p class="note">${say(x.d)} · ${esc(x.n)}</p><p class="txt">Свято вписане наперед. Його ніхто не змінює.</p>`); }
-    if (/^p\d+$/.test(id)) { const x = zPlanu(plan[+id.slice(1)], 0); return karta(`<h2>${esc(nz(x.t))}</h2><p class="note">${esc([x.d ? say(x.d) : '', x.n].filter(Boolean).join(' · '))}</p><p class="txt">Це записано в «Плані праці». Змінили там — зміниться й тут.</p><div class="bs"><a class="btn" href="../plan/${rol === 'v' ? '?v' : ''}">Відкрити «План праці»</a></div>`); }
+    if (/^z\d+$/.test(id)) { const x = zap[+id.slice(1)]; return karta(`<h2>${esc(nz(x.t))}</h2><p class="note">${say(x.d)} · записано в книзі гуртка</p>${dliaKoho(x.a, x.r, x.a === 'Сходини' ? x.t.replace(/^Сходини:?\s*/, '') : x.t)}`); }
+    if (/^p\d+$/.test(id)) { const x = zPlanu(plan[+id.slice(1)], 0); return karta(`<h2>${esc(nz(x.t))}</h2><p class="note">${esc([x.d ? say(x.d) : '', x.n].filter(Boolean).join(' · '))}</p><p class="txt">Це записано в «Плані праці». Змінили там — зміниться й тут.</p>${dliaKoho('План праці', plan[+id.slice(1)].r, x.t)}<div class="bs"><a class="btn" href="../plan/${rol === 'v' ? '?v' : ''}">Відкрити «План праці»</a></div>`); }
     const x = P(id); if (!x) return;
     const zv = {'ідея': 'Це ще ідея. Стане подією, коли гурток її вибере, а виховник затвердить.', 'без дати': 'Подію відклали. Вона чекає у вкладці «Без дати».', 'скасовано': 'Подію скасували.'}[x.st] || (rol === 'v' ? '' : 'Не виходить того дня? Напишіть у чат гуртка або скажіть виховникові.');
     const bt = rol === 'v' ? (x.st === 'ідея' ? `<div class="bs b2">${kn('zatv', 'Затвердити', {c: 'ok', id})}${kn('nine', 'Не цього разу', {id})}</div>` :
       `<div class="bs">${x.st !== 'скасовано' ? kn('zmina', x.d ? 'Перенести на іншу дату' : 'Поставити дату', {id, w: 'perenesty'}) : kn('pov', 'Повернути в «Без дати»', {id})}${x.st === 'в плані' ? kn('zmina', 'Відкласти, дати ще немає', {id, w: 'vidklasty'}) : ''}${x.st !== 'скасовано' ? kn('zmina', 'Скасувати, вже не хочемо', {id, w: 'skasuvaty'}) : ''}${kn('vyd', 'Видалити: записано помилково', {c: 'warn', id})}</div>`) : moia(x) ? `<div class="bs">${kn('zabraty', 'Забрати мою ідею', {id})}</div>` : '';
-    karta(`<h2>${esc(nz(x.t))}</h2><p class="note">${esc([x.d ? say(x.d) : '', chy(x) === 't' ? 'уся станиця' : '', x.khto ? (x.st === 'ідея' ? 'пропонує ' : 'готує ') + x.khto : ''].filter(Boolean).join(' · '))}</p>${zv ? `<p class="txt">${zv}</p>` : ''}${(x.bulo || []).length ? `<ul class="slid">${x.bulo.map(b => `<li>${say(b.d)}: ${esc(b.n)}</li>`).join('')}</ul>` : ''}${bt}`);
+    karta(`<h2>${esc(nz(x.t))}</h2><p class="note">${esc([x.d ? say(x.d) : '', chy(x) === 't' ? 'уся станиця' : '', x.khto ? (x.st === 'ідея' ? 'пропонує ' : 'готує ') + x.khto : ''].filter(Boolean).join(' · '))}</p>${zv ? `<p class="txt">${zv}</p>` : ''}${(x.bulo || []).length ? `<ul class="slid">${x.bulo.map(b => `<li>${say(b.d)}: ${esc(b.n)}</li>`).join('')}</ul>` : ''}${x.st === 'в плані' ? dliaKoho('Календар', x.r, x.t) : ''}${bt}`);
   }
   function nova(d) {
     F = {a: 'nova'}; const y = rol === 'd', pam = ls(KHTO) || '';
@@ -446,6 +450,7 @@ i.k.id{background:none;border:2px dashed var(--body)}i.k.off{background:none;bor
     mis(i) { MI += +i; if (MI < 0) { MI = 11; Y--; } if (MI > 11) { MI = 0; Y++; } mal(); const k = document.querySelector(`[data-a=mis][data-id="${i}"]`); if (k) k.focus({preventScroll: true}); },
     den(s) { const a = podii(s.slice(0, 7)).filter(x => x.d === s); karta(`<h2>${say(s)}</h2>${a.map(ryad).join('') || '<p class="note">Цього дня нічого немає.</p>'}${kod ? `<div class="bs">${kn('novad', rol === 'v' ? 'Додати на цей день' : 'Запропонувати на цей день', {c: 'main', id: s})}</div>` : ''}`); },
     novad: nova, zmina: (i, b) => zmina(i, b.dataset.w),
+    async chyia(i, b) { if (b.getAttribute('aria-pressed') === 'true') return; hyba(''); if (await posl(b, {dija: 'kalDlia', arkush: b.dataset.ark, ryadok: +b.dataset.r, t: b.dataset.t, dlia: i})) zakr(); },
     dlia(i, b) { F.dl = i; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); },
     chomu(i, b) { F.why = F.why === i ? '' : i; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.id === F.why)); },
     async nadis(i, b) {
