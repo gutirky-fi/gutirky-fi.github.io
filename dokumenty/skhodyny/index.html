@@ -2058,7 +2058,7 @@ window.Nazvy = (function () {
     if (K.polia.some(p => p.shche || p.nema)) {   // рідкісні поля — згорнуті «Ще, за потреби»; nema — у формі не показуємо, у Таблиці стовпець лишається (27.12)
       const dt = document.createElement('details'); dt.className = 'yak shche'; dt.innerHTML = '<summary>Ще, за потреби<small id="z-shche"></small></summary><div></div>';
       document.querySelectorAll('#z-polia .f').forEach(f => { const p = K.polia[+f.dataset.i]; if (!p) return; if (p.nema) f.hidden = true; if (p.shche) dt.lastChild.append(f); });
-      $('z-polia').append(dt); shcheLichba();
+      if (dt.lastChild.children.length) { $('z-polia').append(dt); shcheLichba(); }
     }
     if (MN) { rN = 0; prybrani = []; dodatyRyad(); ruhVsi(); vsimVydno(); }
     if (K.den) {   // «Уже в касі за …» — одразу під датою
