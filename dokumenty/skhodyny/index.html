@@ -1974,7 +1974,20 @@ window.Nazvy = (function () {
     if (K.kopiia && d[K.kopiia.pole]) t += (t ? ' · ' : '') + 'копія посвідки є';
     return t ? ' <b>' + esc(t) + '.</b>' : '';
   }
-  function shcheLichba() { const e = $('z-shche'); if (!e) return; const n = K.polia.filter((p, i) => p.shche && $('z-p' + i) && $('z-p' + i).value).length; e.textContent = n ? 'заповнено: ' + n : K.shche || 'можна не чіпати'; }
+  // p.koly: [поле, значення] — поле видно лише тоді (або коли в ньому вже щось є) (28.12)
+  function kolyVydno() { K.polia.forEach((p, i) => { const el = p.koly && $('z-p' + i); if (el) el.closest('.f').hidden = $('z-p' + idx(p.koly[0])).value !== p.koly[1] && !el.value; }); }
+  // K.usi: виконано всі вимоги → статус «здобуто», дата здобуття = дата останньої вимоги (порожні поля; виправити можна)
+  let usiD = '';   // дату вписала форма — тоді можна й оновити
+  function usiVykonano(h) {
+    const U = K.usi; if (!U || ![U.vyk, U.us, U.ost].includes(h)) return; const e = k => $('z-p' + idx(U[k])), v = +e('vyk').value, u = +e('us').value;
+    const bV = zSt && zSt.dani ? +zSt.dani[U.vyk] || 0 : 0, bO = zSt && zSt.dani ? String(zSt.dani[U.ost] || '') : '';   // нова вимога — нова дата: стару прибираємо
+    if (h === U.vyk && bO) { if (v > bV && e('ost').value === bO) e('ost').value = ''; else if (v === bV && !e('ost').value) e('ost').value = bO; }
+    if (!v || v !== u) return;
+    if (h !== U.ost && ['', 'працює'].includes(e('status').value)) e('status').value = 'здобуто';
+    const o = e('ost').value;
+    if (e('status').value === 'здобуто' && o && (!e('data').value || e('data').value === usiD)) e('data').value = usiD = o;
+  }
+  function shcheLichba() { kolyVydno(); const e = $('z-shche'); if (!e) return; const n = K.polia.filter((p, i) => p.shche && $('z-p' + i) && $('z-p' + i).value).length; e.textContent = n ? 'заповнено: ' + n : K.shche || 'можна не чіпати'; }
   function chystyNekliuchovi() { K.polia.forEach((p, i) => { const el = $('z-p' + i); if (el && !KL.includes(p.h)) el.value = ''; }); shcheLichba(); }
   async function perevirStan() {
     if (!KL.length || fixing) return;
@@ -1995,6 +2008,7 @@ window.Nazvy = (function () {
       $('z-send').lastChild.textContent = 'Надіслати в книгу';
       return;
     }
+    if (v.mozhna) v.zatverdzheno = false;   // вмілість ще триває — затвердження не замикає (28.12)
     if (v.zatverdzheno) {
       b.className = 'stan zt'; b.innerHTML = `✓ <b>${esc(nm)} — ${ROL === 'v' ? 'уже записано й затверджено.' : 'затвердив виховник.'}</b>${zarazTekst(v.dani)} ${ROL === 'v' ? 'Допишіть чи виправте й надішліть — другого запису не буде.' : 'Змінити запис може лише він.'}`;
       if (ROL === 'v') $('z-send').lastChild.textContent = 'Надіслати виправлення';
@@ -2011,7 +2025,7 @@ window.Nazvy = (function () {
     if (v.khto && !v.zatverdzheno) { const kh = $('z-khto'); if (![...kh.options].some(o => o.value === v.khto)) kh.add(new Option(v.khto, v.khto)); }
     zapovneno = true; zamok(!!v.zatverdzheno && ROL !== 'v'); shcheLichba();   // виховник доповнює й затверджене (13.12; виправлено 27.12)
   }
-  $('z-polia').addEventListener('change', shcheLichba);
+  $('z-polia').addEventListener('change', e => { const f = e.target.closest('.f'), p = f && K.polia[+f.dataset.i]; if (p) usiVykonano(p.h); shcheLichba(); });
   $('z-polia').addEventListener('change', e => { const f = e.target.closest('.f'); if (f && KL.includes(K.polia[+f.dataset.i].h)) { perevirStan(); if (K.zaDatoiu && K.polia[+f.dataset.i].h === 'Дата') zdZavantazhyty(); else zdPomitka(); } });
   // ---- K.zaDatoiu: «На цю дату вже записано: …» — натиснути → форма підтягує той запис для виправлення (25.11) ----
   let zdN = 0, zdRyadky = [];
@@ -2060,6 +2074,7 @@ window.Nazvy = (function () {
       document.querySelectorAll('#z-polia .f').forEach(f => { const p = K.polia[+f.dataset.i]; if (!p) return; if (p.nema) f.hidden = true; if (p.shche) dt.lastChild.append(f); });
       if (dt.lastChild.children.length) { $('z-polia').append(dt); shcheLichba(); }
     }
+    kolyVydno();
     if (MN) { rN = 0; prybrani = []; dodatyRyad(); ruhVsi(); vsimVydno(); }
     if (K.den) {   // «Уже в касі за …» — одразу під датою
       const df = spilneEl('Дата'), blok = df && (df.closest('.row2') || df.closest('.f'));
@@ -2114,6 +2129,7 @@ window.Nazvy = (function () {
       if (p.treba && !x && zn(p.treba[0]) === p.treba[1] && !(p.treba[2] && zn(p.treba[2]) === p.treba[3])) return pozn(i, `«${p.l || p.h}» — потрібно, коли «${p.treba[0]}: ${p.treba[1]}».`);
       if (p.maks && x && zn(p.maks) && chs(x) > chs(zn(p.maks))) return pozn(i, `«${p.l || p.h}» (${x}) більше, ніж «${NZ(p.maks)}» (${zn(p.maks)}) — перевірте бланк.`);
     }
+    if (K.usi && +$('z-p' + idx(K.usi.vyk)).value > 0 && !$('z-p' + idx(K.usi.ost)).value) return pozn(idx(K.usi.ost), 'Впишіть дату останньої вимоги — ту, що біля підпису на картці.');
     if (zSt && zSt.dani && !nazadOk) {
       const nz = K.polia.map((p, i) => [p, i]).filter(([p, i]) => { const x = $('z-p' + i).value.trim(), b = zSt.dani[p.h]; if (!p.ne_nazad || !x || b == null || b === '') return false; return p.typ === 'date' ? x < String(b) : chs(x) < chs(b); });
       if (nz.length) { nazadOk = true; return pozn(nz[0][1], 'У книзі вже більше: ' + nz.map(([p]) => '«' + (p.l || p.h) + '» — ' + (p.typ === 'date' ? isoDd(String(zSt.dani[p.h])) : zSt.dani[p.h])).join(', ') + '. Якщо так і треба (у книзі була помилка) — натисніть «Надіслати» ще раз.'); }
