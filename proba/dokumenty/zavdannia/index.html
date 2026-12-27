@@ -1652,7 +1652,7 @@ window.Nazvy = (function () {
     else if (p.typ === 'date' && ddIso(val) !== null) w = `<input ${a} data-d="1" type="date" value="${esc(ddIso(val))}">`;
     else if (p.typ === 'num') w = `<input ${a} inputmode="decimal" maxlength="12" value="${esc(val)}"${ph}>`;
     else if (p.typ === 'spysok' && (p.opt || []).length) {
-      const o = p.opt.includes(val) || !val ? p.opt : p.opt.concat([val]);
+      const pr = p.opt.map(x => Array.isArray(x) ? x[0] : x), o = pr.includes(val) || !val ? pr : pr.concat([val]);   // [значення, підпис] — на бланк іде значення
       w = `<select ${a}><option value="">—</option>${o.map(x => `<option${x === val ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
     } else w = `<input ${a} maxlength="200" value="${esc(val)}"${ph}${p.dl ? ` list="dl-${esc(p.dl)}"` : ''}${p.typ === 'imya' ? ' autocapitalize="words"' : ''}>`;
     return `<label class="f"><span>${L}</span>${w}${p.dl && p.pidk ? `<small>${esc(p.pidk)}</small>` : ''}</label>`;
