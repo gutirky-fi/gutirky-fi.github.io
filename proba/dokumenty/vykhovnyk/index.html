@@ -1296,7 +1296,7 @@ window.Tochky = (function () {
     ekranTak(id);
   }
   addEventListener('popstate', () => { if (!(history.state && history.state.vEk) && $('v-hub') && $('v-hub').hidden && $('v-lock-wrap').hidden) ekranTak('v-hub'); });
-  function ekranTak(id) { if (id === 'v-hub' && kod) { chekajutZavantazhyty(); kasaZavantazhyty(); } ['v-lock-wrap', 'v-hub', 'v-ps', 'v-nv', 'v-kp', 'v-pp', 'v-gm', 'v-zp'].forEach(k => { $(k).hidden = k !== id; }); const bk = document.querySelector('header.top .back'); if (bk) bk.hidden = !(id === 'v-lock-wrap' || id === 'v-hub');   /* усередині — лише свої «Назад» (14.11) */ scrollTo({top: document.querySelector('.hero').offsetTop + document.querySelector('.hero').offsetHeight - 20, behavior: 'smooth'}); }
+  function ekranTak(id) { if (id === 'v-hub' && kod) { if (hubSvizhe) hubSvizhe = false; else { chekajutZavantazhyty(); kasaZavantazhyty(); } } ['v-lock-wrap', 'v-hub', 'v-ps', 'v-nv', 'v-kp', 'v-pp', 'v-gm', 'v-zp'].forEach(k => { $(k).hidden = k !== id; }); const bk = document.querySelector('header.top .back'); if (bk) bk.hidden = !(id === 'v-lock-wrap' || id === 'v-hub');   /* усередині — лише свої «Назад» (14.11) */ scrollTo({top: document.querySelector('.hero').offsetTop + document.querySelector('.hero').offsetHeight - 20, behavior: 'smooth'}); }
   $('z-lock').addEventListener('submit', async e => {
     e.preventDefault();
     const k = $('z-kod').value.trim(); if (!k) return $('z-kod').focus();
@@ -1306,7 +1306,7 @@ window.Tochky = (function () {
       const v = await zapyt({kod: k, dija: 'imena'});
       if (!v.ok) throw new Error(v.pomylka || 'Не вдалося увійти.');
       if (v.rol !== 'v') throw new Error('Це вхід виховника — потрібен код виховника, а не код юнаків.');
-      kod = k; imena = (v.imena || []).slice().sort((a, b) => String(a).localeCompare(String(b), 'uk')); $('z-kod').value = ''; hurtokPidkazka(); ekran('v-hub'); posadyZavantazhyty(); try { sessionStorage.setItem(VKOD, k); } catch (x) {}
+      kod = k; imena = (v.imena || []).slice().sort((a, b) => String(a).localeCompare(String(b), 'uk')); $('z-kod').value = ''; hurtokPidkazka(); try { sessionStorage.setItem(VKOD, k); } catch (x) {} b.textContent = 'Відкриваю…'; await hubHotovyi(); if (kod !== k) return; ekran('v-hub');
       if (DOKP) { history.replaceState(null, '', location.pathname + location.search); $('go-kp').click(); }
     } catch (x) { $('z-err').textContent = ludsky(x); $('z-err').hidden = false; }
     finally { b.disabled = false; b.textContent = 'Увійти'; Vkhid.kinets(!!kod); }
@@ -1350,25 +1350,40 @@ window.Tochky = (function () {
     $('v-hto-t').innerHTML = 'Хто що веде зараз<small>' + (peredano ? 'юнаки ведуть ' + peredano + ' з ' + POSADY_CHYM.length + ' посад' : 'поки все ведете ви') + '</small>';
     d.hidden = false;
   }
-  /* плитка «Що вже записали діловоди» світиться, коли є записи, що чекають ✓ виховника, чи відкриті особливі випадки (21.11) */
+  /* Плитки без стрибків (28.12): спершу все дізнаємось, тоді показуємо; повернулись у цій вкладці — одразу як було, а свіже міняємо тихо.
+     HUB — лише в цій вкладці (sessionStorage), «Вийти» стирає. */
+  const HUBK = 'dokumenty:hub'; let HUB = {}, hubSvizhe = false;
+  function hubZber() { if (DEMO) return; try { sessionStorage.setItem(HUBK, JSON.stringify(Object.assign({a: addr}, HUB))); } catch (x) {} }
+  function hubZnak(id, tekst) {   // «чекає ✓: 3» на плитці; той самий текст — нічого не чіпаємо
+    const t = $(id), e = t.querySelector('i.chek'); if ((e ? e.textContent : '') === tekst) return;
+    if (e) e.remove(); t.classList.toggle('chekaie', !!tekst);
+    if (tekst) { const n = document.createElement('i'); n.className = 'chek'; n.textContent = tekst; t.appendChild(n); }
+  }
+  // плитка «Що вже записали діловоди» — записи, що чекають ✓ виховника, чи відкриті особливі випадки (21.11)
   async function chekajutZavantazhyty() {
-    const t = $('go-nv'); t.querySelectorAll('i.chek').forEach(e => e.remove()); t.classList.remove('chekaie');
     try {
       const v = await zapyt({kod, dija: 'novi'}); if (!v || !v.ok) return;
       const n = v.chekaiut || 0, o = v.vidkryto || 0, ch = [];
       if (n) ch.push('чекає ✓: ' + n); if (o) ch.push('особливих: ' + o);
-      if (!ch.length) return;
-      const e = document.createElement('i'); e.className = 'chek'; e.textContent = ch.join(' · '); t.appendChild(e); t.classList.add('chekaie');
+      HUB.nv = ch.join(' · '); hubZnak('go-nv', HUB.nv); hubZber();
     } catch (x) {}
   }
   async function kasaZavantazhyty() {   // «Перевірка каси»: скільки платежів чекає звірки (дія kasa вже є)
-    const t = $('go-kp'); t.querySelectorAll('i.chek').forEach(e => e.remove()); t.classList.remove('chekaie');
     try {
-      const v = await zapyt({kod, dija: 'kasa'}); if (!v || !v.ok || !(v.ryadky || []).length) return;
-      const e = document.createElement('i'); e.className = 'chek'; e.textContent = 'чекає звірки: ' + v.ryadky.length; t.appendChild(e); t.classList.add('chekaie');
+      const v = await zapyt({kod, dija: 'kasa'}); if (!v || !v.ok) return;
+      HUB.kp = (v.ryadky || []).length ? 'чекає звірки: ' + v.ryadky.length : ''; hubZnak('go-kp', HUB.kp); hubZber();
     } catch (x) {}
   }
-  async function posadyZavantazhyty() { try { const v = await zapyt({kod, dija: 'posady'}); posadyPokazaty(v && v.ok ? v.posady : null); } catch (x) { posadyPokazaty(null); } }
+  async function posadyZavantazhyty() {
+    let v = null; try { v = await zapyt({kod, dija: 'posady'}); } catch (x) {}
+    if (v && v.ok) { posadyPokazaty(v.posady); if (POSADY) { HUB.posady = POSADY; hubZber(); } } else if (!POSADY) posadyPokazaty(null);
+  }
+  async function hubHotovyi() {   // перед першим показом плиток
+    let q = null; if (!DEMO) try { q = JSON.parse(sessionStorage.getItem(HUBK)); } catch (x) {}
+    if (q && q.a === addr && q.posady) { HUB = q; posadyPokazaty(q.posady); hubZnak('go-nv', q.nv || ''); hubZnak('go-kp', q.kp || ''); posadyZavantazhyty(); return; }
+    hubSvizhe = true; const vsi = Promise.all([posadyZavantazhyty(), chekajutZavantazhyty(), kasaZavantazhyty()]);
+    await Promise.race([vsi, new Promise(r => setTimeout(r, 8000))]);   // книга мовчить довго — показуємо як є
+  }
 
   /* «Змінити посади» (21.11): посада → хто → дата + голосування → одним «Записати» (дія posadaZminyty) */
   const ZP_POS = ['гуртковий', 'заступник', 'писар', 'скарбник', 'господар', 'хронікар'];
@@ -1427,7 +1442,7 @@ window.Tochky = (function () {
       const bulo = (v.bulo || []).join(', ');
       $('zp-ok').innerHTML = `<b>Записано.</b> ${esc(zp.pos)}: ${bulo ? esc(bulo) + ' → ' : ''}${zp.im ? esc(zp.im) : 'посада порожня'}, від ${esc(zpData($('zp-vid').value))}.<br><small>У книзі: «Посади» (${bulo ? 'старій — «До», ' : ''}${zp.im ? 'новій — «Від»' : 'посаду закрито'}), «Учасники» → посада, «Протоколи» → рішення Гурткової ради.</small>`;
       if (v.skarb && zp.pos === 'скарбник') { SKARB = v.skarb; skMal('zp-sk1'); }
-      if (Array.isArray(v.posady)) posadyPokazaty(v.posady); else posadyZavantazhyty();
+      if (Array.isArray(v.posady)) { posadyPokazaty(v.posady); HUB.posady = v.posady; hubZber(); } else posadyZavantazhyty();
       $('zp-forma').hidden = true; $('zp-gotovo').hidden = false;
     } catch (x) { err.textContent = ludsky(x); err.hidden = false; }
     finally { b.textContent = 'Записати'; zpMalyuvaty(); }
@@ -1436,7 +1451,7 @@ window.Tochky = (function () {
   $('zp-back').addEventListener('click', () => ekran('v-hub')); $('zp-back2').addEventListener('click', () => ekran('v-hub'));
   $('go-zp').addEventListener('click', () => zpVidkryty());
   const VKOD = 'dokumenty:vkod';   // код — лише в цій вкладці (sessionStorage), щоб «Каса» й «Майно» не питали його вдруге (14.11)
-  function vyity() { document.documentElement.classList.remove('samvh'); kod = ''; imena = []; try { sessionStorage.removeItem(VKOD); } catch (x) {} chysto(); ekran('v-lock-wrap'); }
+  function vyity() { document.documentElement.classList.remove('samvh'); kod = ''; imena = []; HUB = {}; POSADY = null; try { sessionStorage.removeItem(VKOD); sessionStorage.removeItem(HUBK); } catch (x) {} chysto(); ekran('v-lock-wrap'); }
   document.querySelectorAll('[data-out]').forEach(b => b.addEventListener('click', vyity));
   window.addEventListener('pagehide', () => { kod = ''; });
   $('go-ps').addEventListener('click', () => { chysto(); ekran('v-ps'); vnZavantazhyty(); perevirStan(); });

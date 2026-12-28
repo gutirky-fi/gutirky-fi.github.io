@@ -2203,7 +2203,7 @@ window.Nazvy = (function () {
   });
   $('z-again').addEventListener('click', () => { fixing = false; red = null; formaChysta(); $('z-done').hidden = true; $('z-form').hidden = false; });
   $('z-out').addEventListener('click', () => { if (ROL !== 's') Vkhid.zab(); if ($('z-oh')) { $('z-oh').hidden = true; $('z-oh').innerHTML = ''; } if ($('z-hr')) $('z-hr').hidden = true; if ($('z-vt')) { $('z-vt').hidden = true; $('z-vt').innerHTML = ''; delete $('z-vt').dataset.gotovo; VT.im = ''; VT.dani = null; VT.tab = 0; } kod = ''; imena = []; ost = null; ostM = null; fixing = false; red = null; ostData = ''; VN = null; dlSpysok = []; dlNapovnyty(); $('z-polia').before($('z-stan')); $('z-polia').innerHTML = ''; $('z-form').hidden = true; $('z-done').hidden = true; $('z-lock').hidden = false;
-    if (VYKH && !DEMO) { try { sessionStorage.removeItem(VKOD); } catch (x) {} location.href = '../vykhovnyk/'; } });   // z-stan лежить серед полів — спершу виносимо (28.12: інакше другий вхід не відкривав форму)
+    if (VYKH && !DEMO) { try { sessionStorage.removeItem(VKOD); sessionStorage.removeItem('dokumenty:hub'); } catch (x) {} location.href = '../vykhovnyk/'; } });   // z-stan лежить серед полів — спершу виносимо (28.12: інакше другий вхід не відкривав форму)
   window.addEventListener('pagehide', () => { kod = ''; ost = null; ostM = null; });
 
   /* ---------- підказка з книги: назви вже записаних речей (поле з "dl": "knyha") ---------- */
