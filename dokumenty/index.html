@@ -135,6 +135,11 @@ a{color:inherit}
   .role{padding:18px 16px 14px}.role h3{font-size:25px}
 }
 </style>
+<style>html.samvh #z-lock,html.samvh #z-out,html.rano #p-b,html.rano #vh{display:none!important}html.rano .seg{visibility:hidden}#samvh{animation:samvh .2s .45s both}@keyframes samvh{from{opacity:0}to{opacity:1}}</style>
+<script>/* код уже відомий — картку входу й вкладку друку не показуємо ні на мить (28.12); решту робить vkhid.js */
+(function(){try{var s=location.search,p=location.pathname,a=localStorage.getItem('dokumenty:pryimach');if(!a||/[?&]demo\b/.test(s)||/[#&]p=/.test(location.hash)||/\/proba\//.test(p))return;
+var d=null;try{d=JSON.parse(localStorage.getItem('dokumenty:dkod'))}catch(x){}var v=sessionStorage.getItem('dokumenty:vkod'),k=/[?&]v\b/.test(s)||/\/vykhovnyk\//.test(p)?v:/\/kalendar\//.test(p)?(v||(d&&d.a===a&&d.k)):(d&&d.a===a&&d.k);
+if(k)document.documentElement.classList.add('samvh','rano');}catch(x){}})();</script>
 </head>
 <body>
 <style>
@@ -253,7 +258,7 @@ a{color:inherit}
 <script>/* Код гуртка — один раз на телефон (вирішено 14.12, зроблено 27.12): увів у «Мій гурток», календарі чи будь-якій формі — решта сторінок заходить сама.
    Пам'ятається окремо для кожної книги (разом з її адресою); «Вийти» забуває. Код виховника сюди не потрапляє ніколи — він живе лише у вкладці. */
 var Vkhid = (function () {
-  var KL = 'dokumenty:dkod', KZ = 'dokumenty:znak', KP = 'dokumenty:pamiat', VK = 'dokumenty:vkod', MISH = /^(imena|proby)$/, CHAS = {imena: 12 * 36e5, proby: 5 * 6e4};
+  var KL = 'dokumenty:dkod', KZ = 'dokumenty:znak', KP = 'dokumenty:pamiat', VK = 'dokumenty:vkod', MISH = /^(imena|proby|kalendar)$/, CHAS = {imena: 12 * 36e5, proby: 5 * 6e4, kalendar: 0}, SAMO = false, BULO = false;
   var js = function (s, k) { try { return JSON.parse(s.getItem(k)) || null; } catch (x) { return null; } }, pysh = function (s, k, v) { try { v ? s.setItem(k, JSON.stringify(v)) : s.removeItem(k); } catch (x) {} };
   /* Усі запити до книги йдуть тут (28.12): «знак» телефона, що вже входив, — чужі помилки з кодом його не зачиняють;
      імена гуртка пам'ятає ця вкладка — форма відкривається одразу, а книга перевіряє код і свіжий список тим часом. */
@@ -266,7 +271,7 @@ var Vkhid = (function () {
     var knyha = function () { return f0(u, Object.assign({}, o, {body: JSON.stringify(t)})).then(function (r) { return r.clone().json().then(function (v) {
       if (!v) return r; if (v.znak) pysh(localStorage, KZ, {a: u, z: v.znak});
       if (v.vkhidZakryto) dispatchEvent(new CustomEvent('knyha:zakryto'));
-      if (v.ok && MISH.test(t.dija) && (t.dija === 'proby' || v.rol === 'd' || v.rol === 'v')) { var p = chyt() || {a: u, k: t.kod}; p[t.dija] = {t: Date.now(), v: v}; delete p[t.dija].v.znak; delete p[t.dija].v.vkhidZakryto; if (t.dija === 'imena' || p.imena) pysh(sessionStorage, KP, p); }
+      if (v.ok && MISH.test(t.dija) && (t.dija === 'proby' || t.dija === 'kalendar' || v.rol === 'd' || v.rol === 'v')) { var p = chyt() || {a: u, k: t.kod}; p[t.dija] = {t: Date.now(), v: v}; delete p[t.dija].v.znak; delete p[t.dija].v.vkhidZakryto; if (t.dija === 'imena' || p.imena) pysh(sessionStorage, KP, p); }
       if (!v.ok && /Невірний код/.test(v.pomylka || '')) {   // код змінили — старого більше не пробуємо
         var d = js(localStorage, KL); if (d && d.k === t.kod) pysh(localStorage, KL, null); try { if (sessionStorage.getItem(VK) === t.kod) sessionStorage.removeItem(VK); } catch (x) {} if (chyt()) pysh(sessionStorage, KP, null); }
       return r; }, function () { return r; }); }); };
@@ -275,18 +280,19 @@ var Vkhid = (function () {
     if (t.dija === 'imena') knyha().then(function (r) { return r.json(); }).then(function (v) { if (v && !v.ok && /Невірний код/.test(v.pomylka || '')) location.reload(); }).catch(function () {});
     return Promise.resolve(new Response(JSON.stringify(q.v), {headers: {'Content-Type': 'application/json'}}));
   };
+  document.addEventListener('DOMContentLoaded', function () { var c = document.documentElement.classList; c.remove('rano'); if (!BULO) c.remove('samvh'); });   // сторінка сама не ввійшла — вхід показуємо
   return {
     // код уже відомий — заходимо самі: замість картки входу «Відкриваю…»; «Вийти» — лише там, де входили («Мій гурток», «Вхід виховника») (28.12)
     sam: function () {
-      var l = document.getElementById('z-lock'), h = document.documentElement; if (!l || h.classList.contains('samvh')) return; h.classList.add('samvh');
-      var s = document.createElement('style'); s.textContent = 'html.samvh #z-lock,html.samvh #z-out{display:none!important}'; document.head.appendChild(s);
+      var l = document.getElementById('z-lock'), h = document.documentElement; if (!l || SAMO) return; SAMO = BULO = true; h.classList.add('samvh');   // стилі — vkhid-rano.html; напис з'являється, лише коли чекати довше пів секунди
       var p = document.createElement('p'); p.id = 'samvh'; p.className = 'note'; p.setAttribute('role', 'status'); p.textContent = 'Відкриваю книгу гуртка…'; l.parentNode.insertBefore(p, l);
       addEventListener('pageshow', function (e) { if (!e.persisted) return; try { if (!localStorage.getItem(KL) && !sessionStorage.getItem('dokumenty:vkod')) location.reload(); } catch (x) {} });   // вийшли, а потім «назад» — теж вийшли
     },
-    kinets: function (ok) { var p = document.getElementById('samvh'); if (!p) return; p.remove(); if (!ok) document.documentElement.classList.remove('samvh'); },
+    kinets: function (ok) { var p = document.getElementById('samvh'); if (!SAMO) return; SAMO = false; if (p) p.remove(); if (!ok) document.documentElement.classList.remove('samvh'); },
     kod: function (addr) { try { var q = JSON.parse(localStorage.getItem(KL)); return q && addr && q.a === addr ? q.k : ''; } catch (x) { return ''; } },
     zber: function (addr, k, rol) { if (rol !== 'd' || !addr) return; try { localStorage.setItem(KL, JSON.stringify({a: addr, k: k})); } catch (x) {} },
     zab: function () { try { localStorage.removeItem(KL); } catch (x) {} this.chysto(); },
+    pamiat: function (addr, k, dija) { var p = js(sessionStorage, KP); return p && p.a === addr && p.k === k && p[dija] ? p[dija].v : null; },   // останнє відоме — показати одразу, свіже спитати самим
     chysto: function () { try { sessionStorage.removeItem(KP); } catch (x) {} },
     napered: function (addr, k, dija) { var p = js(sessionStorage, KP); if (!addr || !k || (p && p.a === addr && p.k === k && p[dija] && Date.now() - p[dija].t < CHAS[dija])) return; fetch(addr, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({kod: k, dija: dija}), redirect: 'follow', cache: 'no-store', referrerPolicy: 'no-referrer'}).catch(function () {}); },
     hyba: function (v) { if (v && !v.ok && /Невірний код/.test(v.pomylka || '')) this.zab(); }   // код змінили — старий більше не пробуємо (5 хибних спроб закривають вхід)
@@ -324,7 +330,7 @@ var Vkhid = (function () {
     const k = Vkhid.kod(adr()), l = [...document.querySelectorAll('.vede')]; if (!k) return l.forEach(e => { e.hidden = true; });
     let v; try { v = await (await fetch(adr(), {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({kod: k, dija: 'posady'}), redirect: 'follow', cache: 'no-store', referrerPolicy: 'no-referrer'})).json(); } catch (x) { return; }
     if (!v.ok) Vkhid.hyba(v); if (!Vkhid.kod(adr())) return mal(false); if (!v.ok) return;
-    Vkhid.napered(adr(), k, 'imena');   // бланки відкриються одразу
+    Vkhid.napered(adr(), k, 'imena'); Vkhid.napered(adr(), k, 'kalendar');   // бланки й календар відкриються одразу
     l.forEach(e => { const x = (v.posady || []).filter(p => p.posada === e.dataset.pos).map(p => p.imya); e.textContent = x.length ? 'Зараз: ' + x.join(', ') : ''; e.hidden = !x.length; });
   }
   const on = () => { mal(!DEMO && !!Vkhid.kod(adr())); if (!DEMO) vede(); }; on();
