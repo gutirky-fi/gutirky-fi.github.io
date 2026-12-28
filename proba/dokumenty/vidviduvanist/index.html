@@ -1175,7 +1175,7 @@ var Vkhid = (function () {
     // код уже відомий — заходимо самі: замість картки входу «Відкриваю…»; «Вийти» — лише там, де входили («Мій гурток», «Вхід виховника») (28.12)
     sam: function () {
       var l = document.getElementById('z-lock'), h = document.documentElement; if (!l || SAMO) return; SAMO = BULO = true; h.classList.add('samvh');   // стилі — vkhid-rano.html; напис з'являється, лише коли чекати довше пів секунди
-      var p = document.createElement('p'); p.id = 'samvh'; p.className = 'note'; p.setAttribute('role', 'status'); p.textContent = 'Відкриваю книгу гуртка…'; l.parentNode.insertBefore(p, l);
+      var p = document.createElement('p'); p.id = 'samvh'; p.className = 'note'; p.setAttribute('role', 'status'); p.textContent = 'З’єднання з книгою гуртка…'; l.parentNode.insertBefore(p, l);
       addEventListener('pageshow', function (e) { if (!e.persisted) return; try { if (!localStorage.getItem(KL) && !sessionStorage.getItem('dokumenty:vkod')) location.reload(); } catch (x) {} });   // вийшли, а потім «назад» — теж вийшли
     },
     kinets: function (ok) { var p = document.getElementById('samvh'); if (!SAMO) return; SAMO = false; if (p) p.remove(); if (!ok) document.documentElement.classList.remove('samvh'); },
