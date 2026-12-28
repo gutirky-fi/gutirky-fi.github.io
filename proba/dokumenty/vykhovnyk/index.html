@@ -215,6 +215,7 @@ button{cursor:pointer}
 .bad{color:#ffb3c3!important}
 /* плитки подій */
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#ps-back,#nv-back,#kp-back,#gm-back,#zp-back{display:none}.back.vybir span{display:inline!important}html.rozdil header.top{transform:none!important}   /* повернення — одна кнопка в шапці, як у бланках (28.12) */
 .tile{display:flex;flex-direction:column;gap:8px;min-height:150px;padding:20px;border-radius:var(--s-r-plytka,18px);background:var(--card);border:1px solid var(--ln);text-align:left;color:inherit;font:inherit}
 button.tile:hover,a.tile:hover{border-color:#5a6573;transform:translateY(-2px)}
 .tile{transition:border-color .15s,transform .15s}
@@ -516,6 +517,7 @@ textarea.in{resize:vertical;font:inherit;line-height:1.4}
 
   <!-- події -->
   <section id="v-hub" hidden>
+    <div class="vkh" id="v-zakr" hidden style="margin:0 0 16px"><b>Вхід для нових телефонів закрито.</b> Хтось кілька разів помилився кодом. Хто вже входив, працює далі. За годину відкриється сам.<p style="margin:12px 0 0"><button class="btn" type="button" id="v-vidkr">Відкрити зараз</button></p></div>
     <div class="hubhead"><h2>Що записуємо?</h2><button class="leave" type="button" data-out><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Вийти</button></div>
     <div class="vkh"><b>Як тут працювати.</b> Оберіть, що ви хочете записати, — книга сама розкладе запис по своїх аркушах. Були сходини — <b>«Після сходин»</b>. Хтось прийшов, пішов чи перейшов — <b>«Прийшов, перейшов, пішов»</b>. Гроші — <b>«Гроші й майно»</b>.</div>
     <details class="vhto" id="v-hto" hidden><summary><span id="v-hto-t">Хто що веде зараз</span></summary><div class="vhto-b" id="v-hto-b"></div></details>
@@ -1033,7 +1035,28 @@ window.Stan = (function () {
 <script>/* Код гуртка — один раз на телефон (вирішено 14.12, зроблено 27.12): увів у «Мій гурток», календарі чи будь-якій формі — решта сторінок заходить сама.
    Пам'ятається окремо для кожної книги (разом з її адресою); «Вийти» забуває. Код виховника сюди не потрапляє ніколи — він живе лише у вкладці. */
 var Vkhid = (function () {
-  var KL = 'dokumenty:dkod';
+  var KL = 'dokumenty:dkod', KZ = 'dokumenty:znak', KP = 'dokumenty:pamiat', VK = 'dokumenty:vkod', MISH = /^(imena|proby)$/, CHAS = {imena: 12 * 36e5, proby: 5 * 6e4};
+  var js = function (s, k) { try { return JSON.parse(s.getItem(k)) || null; } catch (x) { return null; } }, pysh = function (s, k, v) { try { v ? s.setItem(k, JSON.stringify(v)) : s.removeItem(k); } catch (x) {} };
+  /* Усі запити до книги йдуть тут (28.12): «знак» телефона, що вже входив, — чужі помилки з кодом його не зачиняють;
+     імена гуртка пам'ятає ця вкладка — форма відкривається одразу, а книга перевіряє код і свіжий список тим часом. */
+  var f0 = window.fetch; if (f0) window.fetch = function (u, o) {
+    var t = null; if (typeof u === 'string' && u.indexOf('https://script.google.com/macros/s/') === 0 && o && typeof o.body === 'string') try { t = JSON.parse(o.body); } catch (x) {}
+    if (!t || !t.dija) return f0.apply(window, arguments);
+    var zn = js(localStorage, KZ); if (zn && zn.a === u) t.znak = zn.z;
+    var chyt = function () { var p = js(sessionStorage, KP); return p && p.a === u && p.k === t.kod ? p : null; };
+    if (!/^(imena|perevirka|posady|proby|probyKopiia|stan|den|spysok|nazvy|nomery|vmilosti|kalendar|hroshi|vnesky|vytiah|kasa|novi|zvit|zvity|uchasnyky|vypadky|bachyv)$/.test(t.dija)) { var p0 = js(sessionStorage, KP); if (p0) { delete p0.proby; if (/^(uchasnyk|posadaZminyty)$/.test(t.dija)) delete p0.imena; pysh(sessionStorage, KP, p0); } }
+    var knyha = function () { return f0(u, Object.assign({}, o, {body: JSON.stringify(t)})).then(function (r) { return r.clone().json().then(function (v) {
+      if (!v) return r; if (v.znak) pysh(localStorage, KZ, {a: u, z: v.znak});
+      if (v.vkhidZakryto) dispatchEvent(new CustomEvent('knyha:zakryto'));
+      if (v.ok && MISH.test(t.dija) && (t.dija === 'proby' || v.rol === 'd' || v.rol === 'v')) { var p = chyt() || {a: u, k: t.kod}; p[t.dija] = {t: Date.now(), v: v}; delete p[t.dija].v.znak; delete p[t.dija].v.vkhidZakryto; if (t.dija === 'imena' || p.imena) pysh(sessionStorage, KP, p); }
+      if (!v.ok && /Невірний код/.test(v.pomylka || '')) {   // код змінили — старого більше не пробуємо
+        var d = js(localStorage, KL); if (d && d.k === t.kod) pysh(localStorage, KL, null); try { if (sessionStorage.getItem(VK) === t.kod) sessionStorage.removeItem(VK); } catch (x) {} if (chyt()) pysh(sessionStorage, KP, null); }
+      return r; }, function () { return r; }); }); };
+    var p = MISH.test(t.dija) ? chyt() : null, q = p && p[t.dija];
+    if (!q || Date.now() - q.t > CHAS[t.dija]) return knyha();
+    if (t.dija === 'imena') knyha().then(function (r) { return r.json(); }).then(function (v) { if (v && !v.ok && /Невірний код/.test(v.pomylka || '')) location.reload(); }).catch(function () {});
+    return Promise.resolve(new Response(JSON.stringify(q.v), {headers: {'Content-Type': 'application/json'}}));
+  };
   return {
     // код уже відомий — заходимо самі: замість картки входу «Відкриваю…»; «Вийти» — лише там, де входили («Мій гурток», «Вхід виховника») (28.12)
     sam: function () {
@@ -1045,7 +1068,9 @@ var Vkhid = (function () {
     kinets: function (ok) { var p = document.getElementById('samvh'); if (!p) return; p.remove(); if (!ok) document.documentElement.classList.remove('samvh'); },
     kod: function (addr) { try { var q = JSON.parse(localStorage.getItem(KL)); return q && addr && q.a === addr ? q.k : ''; } catch (x) { return ''; } },
     zber: function (addr, k, rol) { if (rol !== 'd' || !addr) return; try { localStorage.setItem(KL, JSON.stringify({a: addr, k: k})); } catch (x) {} },
-    zab: function () { try { localStorage.removeItem(KL); } catch (x) {} },
+    zab: function () { try { localStorage.removeItem(KL); } catch (x) {} this.chysto(); },
+    chysto: function () { try { sessionStorage.removeItem(KP); } catch (x) {} },
+    napered: function (addr, k, dija) { var p = js(sessionStorage, KP); if (!addr || !k || (p && p.a === addr && p.k === k && p[dija] && Date.now() - p[dija].t < CHAS[dija])) return; fetch(addr, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({kod: k, dija: dija}), redirect: 'follow', cache: 'no-store', referrerPolicy: 'no-referrer'}).catch(function () {}); },
     hyba: function (v) { if (v && !v.ok && /Невірний код/.test(v.pomylka || '')) this.zab(); }   // код змінили — старий більше не пробуємо (5 хибних спроб закривають вхід)
   };
 })();
@@ -1296,7 +1321,16 @@ window.Tochky = (function () {
     ekranTak(id);
   }
   addEventListener('popstate', () => { if (!(history.state && history.state.vEk) && $('v-hub') && $('v-hub').hidden && $('v-lock-wrap').hidden) ekranTak('v-hub'); });
-  function ekranTak(id) { if (id === 'v-hub' && kod) { if (hubSvizhe) hubSvizhe = false; else { chekajutZavantazhyty(); kasaZavantazhyty(); } } ['v-lock-wrap', 'v-hub', 'v-ps', 'v-nv', 'v-kp', 'v-pp', 'v-gm', 'v-zp'].forEach(k => { $(k).hidden = k !== id; }); const bk = document.querySelector('header.top .back'); if (bk) bk.hidden = !(id === 'v-lock-wrap' || id === 'v-hub');   /* усередині — лише свої «Назад» (14.11) */ scrollTo({top: document.querySelector('.hero').offsetTop + document.querySelector('.hero').offsetHeight - 20, behavior: 'smooth'}); }
+  /* Одна кнопка повернення — та сама, що в бланках (28.12): у розділах вона вгорі «← До вибору», малих «Назад» у картках немає */
+  const VNAZ = {'v-ps': 'ps-back', 'v-nv': 'nv-back', 'v-kp': 'kp-back', 'v-gm': 'gm-back', 'v-zp': 'zp-back', 'v-pp': ''}; let vEkran = 'v-lock-wrap', bk0 = '';
+  function vybirKnopka(id) {
+    const b = document.querySelector('header.top a.back'), s = b && b.querySelector('span'); vEkran = id; if (!s) return; const v = id in VNAZ;
+    if (v && !b.classList.contains('vybir')) bk0 = s.textContent; if (v) s.textContent = 'До вибору'; else if (b.classList.contains('vybir')) s.textContent = bk0; b.classList.toggle('vybir', v);
+  }
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('header.top a.back.vybir'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); const x = VNAZ[vEkran]; if (x) $(x).click(); else ekran('v-hub'); }, true);
+  let hubY = null;   // звідки пішли з плиток — туди й повертаємось
+  function ekranTak(id) { if (vEkran === 'v-hub' && id in VNAZ) hubY = scrollY; if (id === 'v-hub' && kod) { if (hubSvizhe) hubSvizhe = false; else { chekajutZavantazhyty(); kasaZavantazhyty(); } } ['v-lock-wrap', 'v-hub', 'v-ps', 'v-nv', 'v-kp', 'v-pp', 'v-gm', 'v-zp'].forEach(k => { $(k).hidden = k !== id; }); vybirKnopka(id); const h = document.querySelector('header.top').offsetHeight, y = $(id).getBoundingClientRect().top + scrollY - h - 12;
+    document.documentElement.classList.toggle('rozdil', id in VNAZ); scrollTo({top: id === 'v-hub' && hubY !== null ? hubY : Math.max(0, y), behavior: 'instant'}); if (id === 'v-hub') hubY = null; }
   $('z-lock').addEventListener('submit', async e => {
     e.preventDefault();
     const k = $('z-kod').value.trim(); if (!k) return $('z-kod').focus();
@@ -1306,7 +1340,7 @@ window.Tochky = (function () {
       const v = await zapyt({kod: k, dija: 'imena'});
       if (!v.ok) throw new Error(v.pomylka || 'Не вдалося увійти.');
       if (v.rol !== 'v') throw new Error('Це вхід виховника — потрібен код виховника, а не код юнаків.');
-      kod = k; imena = (v.imena || []).slice().sort((a, b) => String(a).localeCompare(String(b), 'uk')); $('z-kod').value = ''; hurtokPidkazka(); try { sessionStorage.setItem(VKOD, k); } catch (x) {} b.textContent = 'Відкриваю…'; await hubHotovyi(); if (kod !== k) return; ekran('v-hub');
+      kod = k; imena = (v.imena || []).slice().sort((a, b) => String(a).localeCompare(String(b), 'uk')); $('z-kod').value = ''; hurtokPidkazka(); try { sessionStorage.setItem(VKOD, k); } catch (x) {} b.textContent = 'Відкриваю…'; await hubHotovyi(); if (kod !== k) return; ekran('v-hub'); if (!DEMO) Vkhid.napered(addr, k, 'proby');
       if (DOKP) { history.replaceState(null, '', location.pathname + location.search); $('go-kp').click(); }
     } catch (x) { $('z-err').textContent = ludsky(x); $('z-err').hidden = false; }
     finally { b.disabled = false; b.textContent = 'Увійти'; Vkhid.kinets(!!kod); }
@@ -1352,6 +1386,8 @@ window.Tochky = (function () {
   }
   /* Плитки без стрибків (28.12): спершу все дізнаємось, тоді показуємо; повернулись у цій вкладці — одразу як було, а свіже міняємо тихо.
      HUB — лише в цій вкладці (sessionStorage), «Вийти» стирає. */
+  addEventListener('knyha:zakryto', () => { $('v-zakr').hidden = false; });
+  $('v-vidkr').addEventListener('click', async () => { const b = $('v-vidkr'); b.disabled = true; b.textContent = 'Відкриваю…'; let v = null; try { v = await zapyt({kod, dija: 'vidkrytyVkhid'}); } catch (x) {} b.disabled = false; b.textContent = v && v.ok ? 'Відкрити зараз' : 'Не вийшло. Ще раз'; if (v && v.ok) $('v-zakr').hidden = true; });
   const HUBK = 'dokumenty:hub'; let HUB = {}, hubSvizhe = false;
   function hubZber() { if (DEMO) return; try { sessionStorage.setItem(HUBK, JSON.stringify(Object.assign({a: addr}, HUB))); } catch (x) {} }
   function hubZnak(id, tekst) {   // «чекає ✓: 3» на плитці; той самий текст — нічого не чіпаємо
@@ -1451,7 +1487,7 @@ window.Tochky = (function () {
   $('zp-back').addEventListener('click', () => ekran('v-hub')); $('zp-back2').addEventListener('click', () => ekran('v-hub'));
   $('go-zp').addEventListener('click', () => zpVidkryty());
   const VKOD = 'dokumenty:vkod';   // код — лише в цій вкладці (sessionStorage), щоб «Каса» й «Майно» не питали його вдруге (14.11)
-  function vyity() { document.documentElement.classList.remove('samvh'); kod = ''; imena = []; HUB = {}; POSADY = null; try { sessionStorage.removeItem(VKOD); sessionStorage.removeItem(HUBK); } catch (x) {} chysto(); ekran('v-lock-wrap'); }
+  function vyity() { Vkhid.chysto(); document.documentElement.classList.remove('samvh'); kod = ''; imena = []; HUB = {}; POSADY = null; try { sessionStorage.removeItem(VKOD); sessionStorage.removeItem(HUBK); } catch (x) {} chysto(); ekran('v-lock-wrap'); }
   document.querySelectorAll('[data-out]').forEach(b => b.addEventListener('click', vyity));
   window.addEventListener('pagehide', () => { kod = ''; });
   $('go-ps').addEventListener('click', () => { chysto(); ekran('v-ps'); vnZavantazhyty(); perevirStan(); });

@@ -1425,7 +1425,28 @@ var Khto = (function () {
 <script>/* Код гуртка — один раз на телефон (вирішено 14.12, зроблено 27.12): увів у «Мій гурток», календарі чи будь-якій формі — решта сторінок заходить сама.
    Пам'ятається окремо для кожної книги (разом з її адресою); «Вийти» забуває. Код виховника сюди не потрапляє ніколи — він живе лише у вкладці. */
 var Vkhid = (function () {
-  var KL = 'dokumenty:dkod';
+  var KL = 'dokumenty:dkod', KZ = 'dokumenty:znak', KP = 'dokumenty:pamiat', VK = 'dokumenty:vkod', MISH = /^(imena|proby)$/, CHAS = {imena: 12 * 36e5, proby: 5 * 6e4};
+  var js = function (s, k) { try { return JSON.parse(s.getItem(k)) || null; } catch (x) { return null; } }, pysh = function (s, k, v) { try { v ? s.setItem(k, JSON.stringify(v)) : s.removeItem(k); } catch (x) {} };
+  /* Усі запити до книги йдуть тут (28.12): «знак» телефона, що вже входив, — чужі помилки з кодом його не зачиняють;
+     імена гуртка пам'ятає ця вкладка — форма відкривається одразу, а книга перевіряє код і свіжий список тим часом. */
+  var f0 = window.fetch; if (f0) window.fetch = function (u, o) {
+    var t = null; if (typeof u === 'string' && u.indexOf('https://script.google.com/macros/s/') === 0 && o && typeof o.body === 'string') try { t = JSON.parse(o.body); } catch (x) {}
+    if (!t || !t.dija) return f0.apply(window, arguments);
+    var zn = js(localStorage, KZ); if (zn && zn.a === u) t.znak = zn.z;
+    var chyt = function () { var p = js(sessionStorage, KP); return p && p.a === u && p.k === t.kod ? p : null; };
+    if (!/^(imena|perevirka|posady|proby|probyKopiia|stan|den|spysok|nazvy|nomery|vmilosti|kalendar|hroshi|vnesky|vytiah|kasa|novi|zvit|zvity|uchasnyky|vypadky|bachyv)$/.test(t.dija)) { var p0 = js(sessionStorage, KP); if (p0) { delete p0.proby; if (/^(uchasnyk|posadaZminyty)$/.test(t.dija)) delete p0.imena; pysh(sessionStorage, KP, p0); } }
+    var knyha = function () { return f0(u, Object.assign({}, o, {body: JSON.stringify(t)})).then(function (r) { return r.clone().json().then(function (v) {
+      if (!v) return r; if (v.znak) pysh(localStorage, KZ, {a: u, z: v.znak});
+      if (v.vkhidZakryto) dispatchEvent(new CustomEvent('knyha:zakryto'));
+      if (v.ok && MISH.test(t.dija) && (t.dija === 'proby' || v.rol === 'd' || v.rol === 'v')) { var p = chyt() || {a: u, k: t.kod}; p[t.dija] = {t: Date.now(), v: v}; delete p[t.dija].v.znak; delete p[t.dija].v.vkhidZakryto; if (t.dija === 'imena' || p.imena) pysh(sessionStorage, KP, p); }
+      if (!v.ok && /Невірний код/.test(v.pomylka || '')) {   // код змінили — старого більше не пробуємо
+        var d = js(localStorage, KL); if (d && d.k === t.kod) pysh(localStorage, KL, null); try { if (sessionStorage.getItem(VK) === t.kod) sessionStorage.removeItem(VK); } catch (x) {} if (chyt()) pysh(sessionStorage, KP, null); }
+      return r; }, function () { return r; }); }); };
+    var p = MISH.test(t.dija) ? chyt() : null, q = p && p[t.dija];
+    if (!q || Date.now() - q.t > CHAS[t.dija]) return knyha();
+    if (t.dija === 'imena') knyha().then(function (r) { return r.json(); }).then(function (v) { if (v && !v.ok && /Невірний код/.test(v.pomylka || '')) location.reload(); }).catch(function () {});
+    return Promise.resolve(new Response(JSON.stringify(q.v), {headers: {'Content-Type': 'application/json'}}));
+  };
   return {
     // код уже відомий — заходимо самі: замість картки входу «Відкриваю…»; «Вийти» — лише там, де входили («Мій гурток», «Вхід виховника») (28.12)
     sam: function () {
@@ -1437,7 +1458,9 @@ var Vkhid = (function () {
     kinets: function (ok) { var p = document.getElementById('samvh'); if (!p) return; p.remove(); if (!ok) document.documentElement.classList.remove('samvh'); },
     kod: function (addr) { try { var q = JSON.parse(localStorage.getItem(KL)); return q && addr && q.a === addr ? q.k : ''; } catch (x) { return ''; } },
     zber: function (addr, k, rol) { if (rol !== 'd' || !addr) return; try { localStorage.setItem(KL, JSON.stringify({a: addr, k: k})); } catch (x) {} },
-    zab: function () { try { localStorage.removeItem(KL); } catch (x) {} },
+    zab: function () { try { localStorage.removeItem(KL); } catch (x) {} this.chysto(); },
+    chysto: function () { try { sessionStorage.removeItem(KP); } catch (x) {} },
+    napered: function (addr, k, dija) { var p = js(sessionStorage, KP); if (!addr || !k || (p && p.a === addr && p.k === k && p[dija] && Date.now() - p[dija].t < CHAS[dija])) return; fetch(addr, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({kod: k, dija: dija}), redirect: 'follow', cache: 'no-store', referrerPolicy: 'no-referrer'}).catch(function () {}); },
     hyba: function (v) { if (v && !v.ok && /Невірний код/.test(v.pomylka || '')) this.zab(); }   // код змінили — старий більше не пробуємо (5 хибних спроб закривають вхід)
   };
 })();
@@ -2203,7 +2226,7 @@ window.Nazvy = (function () {
   });
   $('z-again').addEventListener('click', () => { fixing = false; red = null; formaChysta(); $('z-done').hidden = true; $('z-form').hidden = false; });
   $('z-out').addEventListener('click', () => { if (ROL !== 's') Vkhid.zab(); if ($('z-oh')) { $('z-oh').hidden = true; $('z-oh').innerHTML = ''; } if ($('z-hr')) $('z-hr').hidden = true; if ($('z-vt')) { $('z-vt').hidden = true; $('z-vt').innerHTML = ''; delete $('z-vt').dataset.gotovo; VT.im = ''; VT.dani = null; VT.tab = 0; } kod = ''; imena = []; ost = null; ostM = null; fixing = false; red = null; ostData = ''; VN = null; dlSpysok = []; dlNapovnyty(); $('z-polia').before($('z-stan')); $('z-polia').innerHTML = ''; $('z-form').hidden = true; $('z-done').hidden = true; $('z-lock').hidden = false;
-    if (VYKH && !DEMO) { try { sessionStorage.removeItem(VKOD); sessionStorage.removeItem('dokumenty:hub'); } catch (x) {} location.href = '../vykhovnyk/'; } });   // z-stan лежить серед полів — спершу виносимо (28.12: інакше другий вхід не відкривав форму)
+    if (VYKH && !DEMO) { try { sessionStorage.removeItem(VKOD); sessionStorage.removeItem('dokumenty:hub'); } catch (x) {} Vkhid.chysto(); location.href = '../vykhovnyk/'; } });   // z-stan лежить серед полів — спершу виносимо (28.12: інакше другий вхід не відкривав форму)
   window.addEventListener('pagehide', () => { kod = ''; ost = null; ostM = null; });
 
   /* ---------- підказка з книги: назви вже записаних речей (поле з "dl": "knyha") ---------- */
