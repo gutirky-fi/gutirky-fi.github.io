@@ -3260,14 +3260,14 @@ window.Nazvy = (function () {
     SKARB = s; const o = $('sk'), l = $('z-lock'), nz = '<p class="note" style="margin-bottom:0">';
     const kl = pershyi => { l.hidden = true; o.hidden = false; o.innerHTML = `<h2>${pershyi ? 'Касу веде ' + esc(s.im) : 'Новий код скарбника'}</h2><p class="note" style="margin-bottom:16px">${pershyi ? 'Питання про внески — до скарбника. ' : ''}<b>${esc(s.im)}</b>, покличте виховника: він введе одноразовий ключ, а ви придумаєте свій код.</p>
       <form id="sk-f" autocomplete="off"><p class="err" id="sk-e" hidden></p>
-      <label class="f"><span>Ключ від виховника — 6 цифр</span><input class="in codein" id="sk-k" inputmode="numeric" maxlength="6" autocomplete="off"></label>
-      <label class="f"><span>Ваш новий код — щонайменше 6 знаків</span><input class="in codein" id="sk-n" type="password" maxlength="40" autocomplete="new-password"></label>
+      <label class="f"><span>Ключ від виховника — 4 цифри</span><input class="in codein" id="sk-k" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+      <label class="f"><span>Ваш новий код — щонайменше 4 знаки</span><input class="in codein" id="sk-n" type="password" maxlength="40" autocomplete="new-password"></label>
       <label class="f"><span>Той самий код ще раз</span><input class="in codein" id="sk-n2" type="password" maxlength="40" autocomplete="new-password"></label>
       <button class="btn main" type="submit" id="sk-b" style="width:100%">Зберегти мій код</button></form>${pershyi ? '' : '<p style="margin:14px 0 0"><button class="btn" type="button" id="sk-x" style="width:100%">Назад</button></p>'}`;
       if ($('sk-x')) $('sk-x').onclick = () => { o.innerHTML = ''; skVkhid(SKARB, dk); };
       $('sk-f').onsubmit = async e => { e.preventDefault(); const er = $('sk-e'), k = $('sk-k').value.trim(), n = $('sk-n').value.trim(), b = $('sk-b'); er.hidden = true;
         const zle = t => { er.textContent = t; er.hidden = false; };
-        if (!k) return $('sk-k').focus(); if (n.length < 6) return zle('Код закороткий — щонайменше 6 знаків.'); if (n !== $('sk-n2').value.trim()) return zle('Коди не збігаються. Введіть обидва ще раз.');
+        if (!k) return $('sk-k').focus(); if (n.length < 4) return zle('Код закороткий — щонайменше 4 знаки.'); if (n !== $('sk-n2').value.trim()) return zle('Коди не збігаються. Введіть обидва ще раз.');
         b.disabled = true; b.textContent = 'Зберігаю…';
         try { const v = await zapyt({kod: dk, dija: 'skarbKod', kliuch: k, novyi: n}); if (!v.ok) throw new Error(v.pomylka || 'Не вдалося зберегти.');
           SKARB = {im: v.imya, ye: true}; o.innerHTML = ''; o.hidden = true; skVkhid(SKARB, dk); $('z-kod').value = n; l.requestSubmit(); }
