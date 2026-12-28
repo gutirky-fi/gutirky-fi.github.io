@@ -644,6 +644,7 @@ html.vykh .btn.main{background:var(--d);border-color:var(--d);color:#0e1f15}html
         <label class="f"><span>Код гуртка</span><input class="in codein" id="z-kod" type="password" autocomplete="off" maxlength="40" placeholder="• • • •"></label>
         <button class="btn main" type="submit" id="z-in" style="width:100%">Увійти</button>
       </form>
+      <div class="card lock" id="sk" hidden></div>
 
       <form class="card" id="z-form" hidden novalidate autocomplete="off">
         <div class="fhead"><h2 id="z-h"></h2><button class="leave" type="button" id="z-out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Вийти</button></div>
@@ -1415,7 +1416,7 @@ var Khto = (function () {
     }
     sel.dataset.vykh = o && o.vykh ? '1' : '';
     if (o && o.vykh) { if (ye('виховник')) sel.value = 'виховник'; }
-    else if (!sel.value) { var p = pam(); if (p && ye(p)) sel.value = p; }
+    else if (!sel.value && !(o && o.pamiat === false)) { var p = pam(); if (p && ye(p)) sel.value = p; }
     mal();
   }
   return {init: init, mal: mal};
@@ -1797,7 +1798,7 @@ window.Nazvy = (function () {
   if (K.yak) $('z-polia').insertAdjacentHTML('beforebegin', `<details class="yak"><summary>Як заповнювати<small>коротко, за випадками</small></summary><dl>${K.yak.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></details>`);
   if (K.auto) { $('z-auto').hidden = false; $('z-auto').querySelector('span').textContent = K.auto; }
 
-  let kod = '', imena = [], ROL = 'd';
+  let kod = '', imena = [], ROL = 'd', SKARB = null, PAMKH = '';   // SKARB — каса за кодом скарбника (28.12): {im, ye}
   const KL = K.kliuch || [];
   const isoDd = x => /^\d{4}-\d\d-\d\d$/.test(x || '') ? x.split('-').reverse().join('.') : (x || '');
   const norm = x => String(x == null ? '' : x).trim().toLowerCase();
@@ -1940,9 +1941,10 @@ window.Nazvy = (function () {
     const b = $('z-in'); b.disabled = true; b.textContent = 'Перевіряю…'; pomylka($('z-err'), '');
     try {
       const v = await zapyt({kod: k, dija: 'imena'});
-      Vkhid.hyba(v); if (!v.ok) throw new Error(v.pomylka || 'Не вдалося увійти.');
+      if (!SKARB) Vkhid.hyba(v); if (!v.ok) throw new Error(SKARB && /Невірний код/.test(v.pomylka || '') ? 'Невірний код скарбника. Забули — попросіть у виховника новий ключ.' : v.pomylka || 'Не вдалося увійти.');   // хибний код скарбника коду гуртка не забуває
       if (VYKH && !DEMO && v.rol === 'd') throw new Error('Це код гуртка, а тут вхід виховника. Введіть код виховника. Юнаки входять через «Мій гурток».');
-      if (!DEMO) Vkhid.zber(addr, k, v.rol); ROL = v.rol || (VYKH ? 'v' : 'd'); kod = k; imena = (v.imena || []).slice().sort((a, b) => String(a).localeCompare(String(b), 'uk'));
+      if (SKARB && v.rol === 'd') throw new Error('Це код гуртка. Касу відкриває код скарбника.');
+      if (!DEMO) Vkhid.zber(addr, k, v.rol); if (v.rol === 's') PAMKH = v.khto; ROL = v.rol || (VYKH ? 'v' : 'd'); kod = k; imena = (v.imena || []).slice().sort((a, b) => String(a).localeCompare(String(b), 'uk'));
       $('z-kod').value = ''; $('z-lock').hidden = true; formaChysta(); $('z-form').hidden = false;
       dlZavantazhyty(); dlNazvyZavantazhyty(); ohZavantazhyty();
     } catch (x) {
@@ -2098,7 +2100,7 @@ window.Nazvy = (function () {
     }
     { const kf = KL.length && $('z-p' + idx(KL[KL.length - 1])); const blok = kf && (kf.closest('.row2') || kf.closest('.f')); if (blok) blok.after($('z-stan')); }
     K.polia.forEach((p, i) => { const el = $('z-p' + i); if (el && p.typ === 'date' && !p.pust) el.value = K.den && ostData ? ostData : den(); });
-    $('z-khto').innerHTML = opts(VYKH ? imena.concat(['виховник']) : imena, '— виберіть —'); if (VYKH) $('z-khto').value = 'виховник'; Khto.init($('z-khto'), {vykh: VYKH});
+    $('z-khto').innerHTML = opts(VYKH ? imena.concat(['виховник']) : imena, '— виберіть —'); if (VYKH) $('z-khto').value = 'виховник'; if (ROL === 's') $('z-khto').innerHTML = opts([PAMKH]); Khto.init($('z-khto'), {vykh: VYKH, pamiat: ROL !== 's'});
     const m = $('z-msg'); m.style.color = ''; m.textContent = K.povtor || ''; $('z-fixing').hidden = true; $('z-fixing').textContent = 'Виправляєте щойно надісланий запис — зміни ляжуть у той самий рядок книги.';
     zSt = null; zapovneno = false; $('z-stan').hidden = true; zamok(false); $('z-send').lastChild.textContent = 'Надіслати в книгу';
     if (kod) setTimeout(perevirStan, 0);
@@ -2200,7 +2202,7 @@ window.Nazvy = (function () {
     }
   });
   $('z-again').addEventListener('click', () => { fixing = false; red = null; formaChysta(); $('z-done').hidden = true; $('z-form').hidden = false; });
-  $('z-out').addEventListener('click', () => { Vkhid.zab(); if ($('z-oh')) { $('z-oh').hidden = true; $('z-oh').innerHTML = ''; } if ($('z-hr')) $('z-hr').hidden = true; if ($('z-vt')) { $('z-vt').hidden = true; $('z-vt').innerHTML = ''; delete $('z-vt').dataset.gotovo; VT.im = ''; VT.dani = null; VT.tab = 0; } kod = ''; imena = []; ost = null; ostM = null; fixing = false; red = null; ostData = ''; VN = null; dlSpysok = []; dlNapovnyty(); $('z-polia').before($('z-stan')); $('z-polia').innerHTML = ''; $('z-form').hidden = true; $('z-done').hidden = true; $('z-lock').hidden = false;
+  $('z-out').addEventListener('click', () => { if (ROL !== 's') Vkhid.zab(); if ($('z-oh')) { $('z-oh').hidden = true; $('z-oh').innerHTML = ''; } if ($('z-hr')) $('z-hr').hidden = true; if ($('z-vt')) { $('z-vt').hidden = true; $('z-vt').innerHTML = ''; delete $('z-vt').dataset.gotovo; VT.im = ''; VT.dani = null; VT.tab = 0; } kod = ''; imena = []; ost = null; ostM = null; fixing = false; red = null; ostData = ''; VN = null; dlSpysok = []; dlNapovnyty(); $('z-polia').before($('z-stan')); $('z-polia').innerHTML = ''; $('z-form').hidden = true; $('z-done').hidden = true; $('z-lock').hidden = false;
     if (VYKH && !DEMO) { try { sessionStorage.removeItem(VKOD); } catch (x) {} location.href = '../vykhovnyk/'; } });   // z-stan лежить серед полів — спершу виносимо (28.12: інакше другий вхід не відкривав форму)
   window.addEventListener('pagehide', () => { kod = ''; ost = null; ostM = null; });
 
@@ -3252,7 +3254,39 @@ window.Nazvy = (function () {
   }
 
   if (VYKH && !DEMO) { let vk = ''; try { vk = sessionStorage.getItem(VKOD) || ''; } catch (x) {} if (vk) { show(1); Vkhid.sam(); $('z-kod').value = vk; $('z-lock').requestSubmit(); } }
-  if (!VYKH && !DEMO) { const k = Vkhid.kod(addr); if (k) { show(1); Vkhid.sam(); $('z-kod').value = k; $('z-lock').requestSubmit(); } }   // код уже вводили на цьому телефоні
+  /* Каса юнака (28.12): спільний код її не відкриває — потрібен код скарбника. Перший раз — одноразовий ключ від виховника, далі свій код. */
+  const zK = document.querySelector('#z-kod').closest('.f').querySelector('span'), lH = $('z-lock').querySelector('h2'), lN = $('z-lock').querySelector('.note');
+  function skVkhid(s, dk) {
+    SKARB = s; const o = $('sk'), l = $('z-lock'), nz = '<p class="note" style="margin-bottom:0">';
+    const kl = pershyi => { l.hidden = true; o.hidden = false; o.innerHTML = `<h2>${pershyi ? 'Касу веде ' + esc(s.im) : 'Новий код скарбника'}</h2><p class="note" style="margin-bottom:16px">${pershyi ? 'Питання про внески — до скарбника. ' : ''}<b>${esc(s.im)}</b>, покличте виховника: він введе одноразовий ключ, а ви придумаєте свій код.</p>
+      <form id="sk-f" autocomplete="off"><p class="err" id="sk-e" hidden></p>
+      <label class="f"><span>Ключ від виховника — 6 цифр</span><input class="in codein" id="sk-k" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+      <label class="f"><span>Ваш новий код — щонайменше 6 знаків</span><input class="in codein" id="sk-n" type="password" maxlength="40" autocomplete="new-password"></label>
+      <label class="f"><span>Той самий код ще раз</span><input class="in codein" id="sk-n2" type="password" maxlength="40" autocomplete="new-password"></label>
+      <button class="btn main" type="submit" id="sk-b" style="width:100%">Зберегти мій код</button></form>${pershyi ? '' : '<p style="margin:14px 0 0"><button class="btn" type="button" id="sk-x" style="width:100%">Назад</button></p>'}`;
+      if ($('sk-x')) $('sk-x').onclick = () => { o.innerHTML = ''; skVkhid(SKARB, dk); };
+      $('sk-f').onsubmit = async e => { e.preventDefault(); const er = $('sk-e'), k = $('sk-k').value.trim(), n = $('sk-n').value.trim(), b = $('sk-b'); er.hidden = true;
+        const zle = t => { er.textContent = t; er.hidden = false; };
+        if (!k) return $('sk-k').focus(); if (n.length < 6) return zle('Код закороткий — щонайменше 6 знаків.'); if (n !== $('sk-n2').value.trim()) return zle('Коди не збігаються. Введіть обидва ще раз.');
+        b.disabled = true; b.textContent = 'Зберігаю…';
+        try { const v = await zapyt({kod: dk, dija: 'skarbKod', kliuch: k, novyi: n}); if (!v.ok) throw new Error(v.pomylka || 'Не вдалося зберегти.');
+          SKARB = {im: v.imya, ye: true}; o.innerHTML = ''; o.hidden = true; skVkhid(SKARB, dk); $('z-kod').value = n; l.requestSubmit(); }
+        catch (x) { zle(merezha(x, 'Немає зв\'язку з книгою гуртка. Спробуйте ще раз.')); b.disabled = false; b.textContent = 'Зберегти мій код'; } }; };
+    if (!s.im) { l.hidden = true; o.hidden = false; o.innerHTML = '<h2>Скарбника ще не обрано</h2>' + nz + 'Поки що касу веде виховник. Питання про внески — до нього.</p>'; return; }
+    if (!s.ye) return kl(true);
+    o.hidden = true; l.hidden = false; lH.textContent = 'Касу веде ' + s.im; lN.textContent = 'Питання про внески — до скарбника. Відкрити касу може лише скарбник своїм кодом.'; zK.textContent = 'Код скарбника';
+    if (!$('sk-zab')) { l.insertAdjacentHTML('beforeend', '<p class="note" style="margin:14px 0 0">Забули код? Попросіть у виховника новий ключ. <button type="button" class="leave" id="sk-zab" style="margin-top:8px">Маю ключ</button></p>'); $('sk-zab').onclick = () => kl(false); }
+  }
+  if (!VYKH && !DEMO) (async () => {
+    const k = Vkhid.kod(addr);
+    if (K.hroshi && addr) {
+      show(1); if (!k) { $('z-lock').hidden = true; $('sk').hidden = false; $('sk').innerHTML = '<h2>Спершу увійдіть у гурток</h2><p class="note" style="margin-bottom:16px">Код гуртка вводять один раз — у «Мій гурток». Потім відкрийте касу звідти.</p><a class="btn main" href="../" style="width:100%">Мій гурток</a>'; return; }
+      Vkhid.sam(); let v; try { v = await zapyt({kod: k, dija: 'posady'}); } catch (x) { v = {ok: false, pomylka: 'Немає зв\'язку з книгою гуртка. Перевірте інтернет і відкрийте касу ще раз.'}; }
+      if (v.ok && v.skarb) { Vkhid.kinets(false); return skVkhid(v.skarb, k); }
+      if (!v.ok) { Vkhid.hyba(v); Vkhid.kinets(false); $('z-lock').hidden = true; $('sk').hidden = false; $('sk').innerHTML = `<h2>Каса не відкрилась</h2><p class="err">${esc(v.pomylka || '')}</p><a class="btn" href="../" style="width:100%">Мій гурток</a>`; return; }
+    }   // книга зі старим кодом про скарбника не знає — входимо, як раніше
+    if (k) { show(1); Vkhid.sam(); $('z-kod').value = k; $('z-lock').requestSubmit(); }   // код уже вводили на цьому телефоні
+  })();
   if (DEMO) {
     if (VYKH) show(1);
     const n = document.getElementById('rb-t') || {};   // смужка-проба: одна на сторінку (спільний ribbon.py); тут лише докладніше

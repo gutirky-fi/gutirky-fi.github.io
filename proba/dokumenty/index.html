@@ -85,6 +85,7 @@ a{color:inherit}
 .role{display:flex;flex-direction:column;gap:10px;padding:22px 22px 18px;border-radius:var(--s-r-karta,20px);background:var(--card);border:1px solid var(--ln);border-top:5px solid var(--c)}
 .role h3{margin:0;font:600 28px/1 var(--disp);letter-spacing:.03em;text-transform:uppercase;color:var(--ct)}
 .role .also{margin:-4px 0 0;font-size:14px;color:var(--mut)}
+.role .vede{margin:4px 0 0;font-size:15px;font-weight:600;color:var(--ink)}
 .role p.duty{margin:0;font-size:16px;color:var(--body)}
 .docs{margin:auto 0 0;padding:12px 0 0;list-style:none;display:grid;gap:6px;border-top:1px solid var(--ln)}
 .docs a,.docs span{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:var(--s-r,12px);font-weight:700;font-size:15.5px;text-decoration:none}
@@ -241,7 +242,7 @@ a{color:inherit}
   ];
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const arr = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-  const card = r => `<article class="role ${r.k}"><h3>${esc(r.t)}</h3><p class="also">${esc(r.also)}</p><p class="duty">${esc(r.duty)}</p>
+  const card = r => `<article class="role ${r.k}"><h3>${esc(r.t)}</h3><p class="also">${esc(r.also)}</p><p class="vede" data-pos="${esc(r.t.toLowerCase())}" hidden></p><p class="duty">${esc(r.duty)}</p>
     <details class="more"><summary>Усі обов'язки</summary><ul class="ob">${r.ob.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       <dl><dt>Коли</dt><dd>${esc(r.koly)}</dd><dt>Веде</dt><dd>${esc(r.knyha)}</dd><dt>Джерело</dt><dd>Правильник УПЮ ч. I, п. ${r.p} (переказ)</dd></dl></details>
     ${r.d.length ? `<ul class="docs">${r.d.map(([n, u]) => u ? `<li><a href="${u}">${esc(n)}${arr}</a></li>` : `<li><span>${esc(n)}<i>готується</i></span></li>`).join('')}</ul>` : ''}</article>`;
@@ -292,10 +293,17 @@ var Vkhid = (function () {
     if (v.ok && v.rol === 'v') { er.innerHTML = 'Це код виховника. Вам сюди: <a href="vykhovnyk/">Вхід виховника</a>.'; er.hidden = false; $('vh-k').value = ''; return; }
     if (!v.ok) { er.textContent = v.pomylka; er.hidden = false; return; }
     if (v.hurtok) { try { localStorage.setItem('dokumenty:hurtok', JSON.stringify({a: adr(), n: v.hurtok})); } catch (x) {} }
-    Vkhid.zber(adr(), k, v.rol); $('vh-k').value = ''; mal(true);
+    if (v.rol === 's') { er.textContent = 'Це код скарбника — він лише для каси. Тут потрібен код гуртка.'; er.hidden = false; return; }
+    Vkhid.zber(adr(), k, v.rol); $('vh-k').value = ''; mal(true); vede();
   });
-  $('vh-out').addEventListener('click', () => { Vkhid.zab(); mal(false); });
-  const on = () => mal(!DEMO && !!Vkhid.kod(adr())); on();
+  $('vh-out').addEventListener('click', () => { Vkhid.zab(); mal(false); vede(); });
+  async function vede() {   // хто зараз на якій посаді — після входу (28.12)
+    const k = Vkhid.kod(adr()), l = [...document.querySelectorAll('.vede')]; if (!k) return l.forEach(e => { e.hidden = true; });
+    let v; try { v = await (await fetch(adr(), {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({kod: k, dija: 'posady'}), redirect: 'follow', cache: 'no-store', referrerPolicy: 'no-referrer'})).json(); } catch (x) { return; }
+    if (!v.ok || !Vkhid.kod(adr())) return;
+    l.forEach(e => { const x = (v.posady || []).filter(p => p.posada === e.dataset.pos).map(p => p.imya); e.textContent = x.length ? 'Зараз: ' + x.join(', ') : ''; e.hidden = !x.length; });
+  }
+  const on = () => { mal(!DEMO && !!Vkhid.kod(adr())); if (!DEMO) vede(); }; on();
   window.addEventListener('pageshow', e => { if (e.persisted && !DEMO) on(); });   // повернулись зі сторінки, де ввели код чи вийшли
 })();
 </script>

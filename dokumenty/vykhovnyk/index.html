@@ -621,9 +621,11 @@ textarea.in{resize:vertical;font:inherit;line-height:1.4}
           </div>
           <p class="zp-sum" id="zp-sum" hidden></p>
           <button class="btn main" type="button" id="zp-zap" style="width:100%" disabled>Записати</button>
+          <div id="zp-sk0"></div>
         </div>
         <div id="zp-gotovo" hidden>
           <div class="hg-ok" id="zp-ok"></div>
+          <div id="zp-sk1"></div>
           <div class="hg-tn" style="margin-top:14px"><button class="btn main" type="button" id="zp-shche">Змінити ще одну посаду</button><button class="btn" type="button" id="zp-back2">До вибору</button></div>
         </div>
       </div>
@@ -1375,7 +1377,24 @@ window.Tochky = (function () {
   const zpKym = p => (POSADY || []).filter(x => x.posada === p).map(x => x.imya);
   const zpInshi = (im, p) => [...new Set((POSADY || []).filter(x => x.imya === im && x.posada !== p).map(x => x.posada))];
   const zpData = s => s ? s.split('-').reverse().join('.') : '';
+  /* Код скарбника (28.12): одноразовий ключ → скарбник сам ставить свій код на своєму телефоні; забув — новий ключ */
+  let SKARB = null;
+  function skMal(id) {
+    const o = $(id); if (!o) return; o.innerHTML = ''; if (!SKARB || !SKARB.im) return;
+    o.innerHTML = `<div class="vkh" style="margin-top:18px"><b>Код скарбника · ${esc(SKARB.im)}.</b> ${SKARB.ye ? 'Код є, каса відкривається. Забули код — дайте новий ключ: старий одразу перестане діяти.' : 'Коду ще немає — касу бачите лише ви. Візьміть телефон скарбника: «Мій гурток» → «Каса», введіть там ключ, а код скарбник придумає сам.'}
+      <p style="margin:12px 0 0"><button class="btn" type="button" data-skk>${SKARB.ye ? 'Новий ключ для скарбника' : 'Показати ключ'}</button></p><p class="err" data-ske hidden style="margin-top:10px"></p></div>`;
+    const b = o.querySelector('[data-skk]'), er = o.querySelector('[data-ske]'); let pevno = !SKARB.ye;
+    b.onclick = async () => {
+      if (!pevno) { pevno = true; b.textContent = 'Так, старий код більше не потрібен'; return; }
+      b.disabled = true; b.textContent = 'Готую ключ…'; er.hidden = true;
+      try { const v = await zapyt({kod, dija: 'skarbKliuch'}); if (!v || !v.ok) throw new Error((v && v.pomylka) || 'Не вдалося.');
+        SKARB.ye = false; o.innerHTML = `<div class="vkh" style="margin-top:18px"><b>Ключ для скарбника · ${esc(v.imya)}</b><p style="font:700 34px/1.2 var(--disp);letter-spacing:.14em;margin:10px 0" data-kliuch>${esc(v.kliuch)}</p>Введіть його на телефоні скарбника: «Мій гурток» → «Каса». Діє один раз, до завтра. Більше ніде не показується.</div>`; }
+      catch (x) { er.textContent = ludsky(x); er.hidden = false; b.disabled = false; b.textContent = 'Спробувати ще раз'; }
+    };
+  }
+  async function skDizn() { try { const v = await zapyt({kod, dija: 'posady'}); SKARB = v && v.ok ? v.skarb || null : null; } catch (x) { SKARB = null; } skMal('zp-sk0'); }
   function zpVidkryty() {
+    $('zp-sk0').innerHTML = $('zp-sk1').innerHTML = ''; skDizn();
     zp.pos = ''; zp.im = null; $('zp-vid').value = den(); ['zp-za', 'zp-pr', 'zp-ut'].forEach(k => { $(k).value = ''; });
     $('zp-err').hidden = true; $('zp-forma').hidden = false; $('zp-gotovo').hidden = true;
     zpMalyuvaty(); ekran('v-zp');
@@ -1407,6 +1426,7 @@ window.Tochky = (function () {
       if (!v || !v.ok) throw new Error((v && v.pomylka) || (v ? 'Не вдалося записати.' : 'Ваш приймач ще не вміє міняти посади — оновіть код приймача в Google.'));
       const bulo = (v.bulo || []).join(', ');
       $('zp-ok').innerHTML = `<b>Записано.</b> ${esc(zp.pos)}: ${bulo ? esc(bulo) + ' → ' : ''}${zp.im ? esc(zp.im) : 'посада порожня'}, від ${esc(zpData($('zp-vid').value))}.<br><small>У книзі: «Посади» (${bulo ? 'старій — «До», ' : ''}${zp.im ? 'новій — «Від»' : 'посаду закрито'}), «Учасники» → посада, «Протоколи» → рішення Гурткової ради.</small>`;
+      if (v.skarb && zp.pos === 'скарбник') { SKARB = v.skarb; skMal('zp-sk1'); }
       if (Array.isArray(v.posady)) posadyPokazaty(v.posady); else posadyZavantazhyty();
       $('zp-forma').hidden = true; $('zp-gotovo').hidden = false;
     } catch (x) { err.textContent = ludsky(x); err.hidden = false; }
@@ -2524,6 +2544,7 @@ window.Tochky = (function () {
   });
 
   addEventListener('pageshow', e => { if (!e.persisted || DEMO) return; let vk = ''; try { vk = sessionStorage.getItem(VKOD) || ''; } catch (x) {} if (!vk && kod) vyity(); });   // вийшли в бланку, повернулись «назад» — теж вийшли
+  if (history.state && history.state.vEk) history.replaceState(null, '');   // оновили сторінку всередині розділу — починаємо з плиток (28.12: інакше лишалась порожня)
   if (!DEMO && addr) { let vk = ''; try { vk = sessionStorage.getItem(VKOD) || ''; } catch (x) {} if (vk) { Vkhid.sam(); $('z-kod').value = vk; $('z-lock').requestSubmit(); } }   // повернулись із «Каси» чи «Майна» — без коду
   if (DEMO) {
     const n = document.getElementById('rb-t') || {};   // смужка-проба: одна на сторінку (спільний ribbon.py); тут лише докладніше

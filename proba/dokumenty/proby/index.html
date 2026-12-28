@@ -1276,7 +1276,7 @@ var Khto = (function () {
     }
     sel.dataset.vykh = o && o.vykh ? '1' : '';
     if (o && o.vykh) { if (ye('виховник')) sel.value = 'виховник'; }
-    else if (!sel.value) { var p = pam(); if (p && ye(p)) sel.value = p; }
+    else if (!sel.value && !(o && o.pamiat === false)) { var p = pam(); if (p && ye(p)) sel.value = p; }
     mal();
   }
   return {init: init, mal: mal};
