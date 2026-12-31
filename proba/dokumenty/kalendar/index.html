@@ -263,7 +263,7 @@ var Vkhid = (function () {
     if (!t || !t.dija) return f0.apply(window, arguments);
     var zn = js(localStorage, KZ); if (zn && zn.a === u) t.znak = zn.z;
     var chyt = function () { var p = js(sessionStorage, KP); return p && p.a === u && p.k === t.kod ? p : null; };
-    if (!/^(imena|perevirka|posady|proby|probyKopiia|stan|den|spysok|nazvy|nomery|vmilosti|kalendar|hroshi|vnesky|vytiah|kasa|novi|zvit|zvity|uchasnyky|vypadky|bachyv)$/.test(t.dija)) { var p0 = js(sessionStorage, KP); if (p0) { delete p0.proby; if (/^(uchasnyk|posadaZminyty)$/.test(t.dija)) delete p0.imena; pysh(sessionStorage, KP, p0); } }
+    if (!/^(imena|perevirka|posady|proby|probyKopiia|stan|den|spysok|nazvy|nomery|vmilosti|kalendar|kalSpilne|hroshi|vnesky|vytiah|kasa|novi|zvit|zvity|uchasnyky|vypadky|bachyv)$/.test(t.dija)) { var p0 = js(sessionStorage, KP); if (p0) { delete p0.proby; if (/^(uchasnyk|posadaZminyty)$/.test(t.dija)) delete p0.imena; pysh(sessionStorage, KP, p0); } }
     var knyha = function () { return f0(u, Object.assign({}, o, {body: JSON.stringify(t)})).then(function (r) { return r.clone().json().then(function (v) {
       if (!v) return r; if (v.znak) pysh(localStorage, KZ, {a: u, z: v.znak});
       if (v.vkhidZakryto) dispatchEvent(new CustomEvent('knyha:zakryto'));
@@ -400,6 +400,7 @@ var Vkhid = (function () {
     const n = ++splN, k = kod, r = await zapyt({dija: 'kalSpilne'}); if (n !== splN || k !== kod || !kod) return;
     if (!r.ok) return; const b = JSON.stringify([spl, insh]); spl = r.spilne || []; insh = r.inshi || []; if ((r.vydy || []).length) vydy = r.vydy.filter(x => !/^(Спільні|Збори проводу|Канікули)/.test(x));
     if (JSON.stringify([spl, insh]) !== b) mal(); if (r.pom) zbii(r.pom);
+    if (rol === 'v' && F && F.a === 'nova' && !F.dl && !F.stan && $('f-t') && !$('f-t').value) nova($('f-d').value);   // форму відкрили раніше, ніж прийшов список подій
   }
   const STOIT = ['затверджено', 'планується', 'під питанням', 'перенесено'], stoit = x => STOIT.indexOf(x.st) >= 0;   // подія стоїть на своїй даті
   let STANY = 0;   // книга вміє міняти стан (новий приймач)
@@ -600,7 +601,7 @@ var Vkhid = (function () {
     Vkhid.sam();
     const im = Vkhid.pamiat(addr, k, 'imena'), kl = Vkhid.pamiat(addr, k, 'kalendar');
     if (im && kl) {   // уже відкривали в цій вкладці — показуємо одразу, свіже підставляємо тихо (і лише якщо нічого не відкрито)
-      kod = k; imena = (im.imena || []).slice().sort((a, b) => String(a).localeCompare(String(b), 'uk')); rol = im.rol; vziaty(kl); mal(); Vkhid.kinets(true);
+      kod = k; imena = (im.imena || []).slice().sort((a, b) => String(a).localeCompare(String(b), 'uk')); rol = im.rol; vziaty(kl); mal(); Vkhid.kinets(true); spilne();
       const bulo = JSON.stringify([pod, zap, plan]), r = await zapyt({dija: 'kalendar'});
       if (!r.ok && /Невірний код/.test(r.pomylka || '')) return location.reload();
       if (zaniato || $('o').firstChild) return; if (!r.ok) return zbii(r.pomylka); vziaty(r); if (JSON.stringify([pod, zap, plan]) !== bulo) mal(); return;
