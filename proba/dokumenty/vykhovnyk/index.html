@@ -1346,7 +1346,7 @@ window.Tochky = (function () {
       const v = await zapyt({kod: k, dija: 'imena'});
       if (!v.ok) throw new Error(v.pomylka || 'Не вдалося увійти.');
       if (v.rol !== 'v') throw new Error('Це вхід виховника — потрібен код виховника, а не код юнаків.');
-      kod = k; imena = (v.imena || []).slice().sort((a, b) => String(a).localeCompare(String(b), 'uk')); $('z-kod').value = ''; hurtokPidkazka(); try { sessionStorage.setItem(VKOD, k); } catch (x) {} b.textContent = 'Відкриваю…'; await hubHotovyi(); if (kod !== k) return; ekran('v-hub'); if (!DEMO) { Vkhid.napered(addr, k, 'proby'); Vkhid.napered(addr, k, 'kalendar'); }
+      kod = k; imena = (v.imena || []).slice().sort((a, b) => String(a).localeCompare(String(b), 'uk')); $('z-kod').value = ''; hurtokPidkazka(); try { sessionStorage.setItem(VKOD, k); } catch (x) {} b.textContent = 'З’єднання з книгою гуртка…'; await hubHotovyi(); if (kod !== k) return; ekran('v-hub'); if (!DEMO) { Vkhid.napered(addr, k, 'proby'); Vkhid.napered(addr, k, 'kalendar'); }
       if (DOKP) { history.replaceState(null, '', location.pathname + location.search); $('go-kp').click(); }
     } catch (x) { $('z-err').textContent = ludsky(x); $('z-err').hidden = false; }
     finally { b.disabled = false; b.textContent = 'Увійти'; Vkhid.kinets(!!kod); }
