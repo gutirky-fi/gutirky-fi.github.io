@@ -1034,7 +1034,18 @@ window.Stan = (function () {
     return n + '-' + z + ' сходини';
   }
 
-  return {dd, zapys, den, khto, vnesky, nomery, nomer, pershi, zaDatamy, slovom};
+  /* План праці для інших форм (01.01.2027): подію записано один раз — у плані, решта форм її вибирає.
+     [{d, t: 'Прогулька: Arabia', vyd: 'прогулька', tema: 'Arabia', skh: чи сходини, o: що робимо, kh: хто відповідає, st}] — лише гурткове й з датою; null — немає зв'язку */
+  const rozib = t => { t = String(t || '').trim(); const m = /^([^:]{1,20}):\s*(.+)$/.exec(t); return {vyd: (m ? m[1] : '').trim().toLowerCase(), tema: m ? m[2].trim() : t}; };
+  async function plan(zapyt, kod) {
+    let v; try { v = await zapyt({kod, dija: 'kalendar'}); } catch (x) { v = null; } if (!v || !v.ok) return null;
+    const skh = t => /^(сходини|гурткова рада)/i.test(t), nash = t => t && !/^станиця:/i.test(t);
+    return (v.podii || []).filter(x => x.d && !/^(ідея|скасовано|відкладено)$/.test(x.st)).map(x => Object.assign({d: x.d, t: x.t, o: '', kh: '', st: ''}, x.pl ? {o: x.pl.o || '', kh: x.pl.kh || '', st: x.pl.st} : {}))
+      .concat((v.plan || []).filter(x => x.d).map(x => ({d: x.d, t: x.t, o: x.o || '', kh: x.khto || '', st: x.st}))).filter(x => nash(x.t)).map(x => Object.assign(x, rozib(x.t), {skh: skh(x.t)})).sort((a, b) => a.d.localeCompare(b.d));
+  }
+  const buly = v => v && v.ye ? Object.values(v.prys || {}).filter(x => x === '+').length : 0;
+
+  return {plan, buly, dd, zapys, den, khto, vnesky, nomery, nomer, pershi, zaDatamy, slovom};
 })();
 </script>
 <script>/* Код гуртка — один раз на телефон (вирішено 14.12, зроблено 27.12): увів у «Мій гурток», календарі чи будь-якій формі — решта сторінок заходить сама.

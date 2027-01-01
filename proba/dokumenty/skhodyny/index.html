@@ -555,7 +555,7 @@ html.pv-touch #b-print,html.pv-touch #z-druk,html.pv-touch [data-vtd],html.pv-to
 /* «План праці»: кнопки подій — як у календарі; план по днях — як «Уже записано» */
 .vydy{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}.vydy button{min-height:44px;padding:6px 14px;border:1px solid var(--ln);border-radius:var(--s-r-pil);background:var(--card2);font-size:15px}.vydy [aria-pressed=true]{border-color:var(--d-t);color:var(--d-t);font-weight:700}
 .bd{display:block;margin:-6px 0 12px;min-height:44px;padding:0 2px;border:0;background:none;color:var(--body);font-size:15px;text-decoration:underline;text-underline-offset:3px}
-.pld{margin:16px 0 0}.pld h4{margin:14px 0 4px;font:600 15px/1.2 var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.pld{margin:16px 0 0}#z-zp{margin:0 0 18px;padding-bottom:4px}.pld h4{margin:14px 0 4px;font:600 15px/1.2 var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 .pld .pr{display:flex;gap:14px;align-items:center;width:100%;min-height:52px;padding:8px 4px;border:0;border-top:1px solid var(--ln);background:none;text-align:left;color:var(--ink);font-size:16px}
 .pld .pd{flex:none;width:34px;text-align:center;font-weight:700;font-size:18px;line-height:1.1}.pld .pd.zd{width:52px;font-size:16px}.pld .pr small{display:block;font-weight:400;font-size:13.5px;color:var(--mut)}.pld .pt{min-width:0;overflow-wrap:anywhere;line-height:1.3}.pld small.zt{color:var(--ok-t)}.pld small.st{color:#f0c060}
 #z-polia .shche{margin:4px 0 14px}.shche summary::before{content:'+'!important}#z-polia .shche>div{padding:4px 14px 2px}
@@ -1434,6 +1434,98 @@ var Khto = (function () {
   return {init: init, mal: mal};
 })();
 </script>
+<script>/* «Ця дата вже записана?» — СПІЛЬНЕ для «Відвідуваності» (vidviduvanist.html) і «Вхід виховника → Після сходин» (vykhovnyk.html). 13.11.2026.
+   Сторінка дає свою функцію zapyt (справжня книга або проба) і код. Приймач уже вміє:
+   {dija:'stan', arkush, dani:{Дата}} → {ye, ryadok, zatverdzheno, khto, koly, dani, prys};  {dija:'den', arkush:'Фінанси', dani:{Дата}} → {ryadky:[…]}.
+   Правило проєкту: міняєте, як форма дізнається «вже записано», — міняйте ТУТ. */
+window.Stan = (function () {
+  'use strict';
+  const dd = d => String(d || '').slice(0, 10).split('-').reverse().join('.');   // 2026-11-08 → 08.11.2026
+
+  // один аркуш, ключ — дата: null, якщо немає зв'язку
+  async function zapys(zapyt, kod, arkush, d) {
+    try { const v = await zapyt({kod, dija: 'stan', arkush, dani: {'Дата': d}}); return v && v.ok ? v : null; } catch (x) { return null; }
+  }
+
+  // усе за дату сходин одним разом: відвідуваність, сходини, каса цього дня
+  async function den(zapyt, kod, d) {
+    const fin = zapyt({kod, dija: 'den', arkush: 'Фінанси', dani: {'Дата': d}}).then(v => v && v.ok ? v.ryadky || [] : null, () => null);
+    const [vid, skh, f] = await Promise.all([zapys(zapyt, kod, 'Відвідуваність', d), zapys(zapyt, kod, 'Сходини', d), fin]);
+    return {vid, skh, fin: f};
+  }
+
+  // «Ярко, 08.11.2026 19:30» — хто й коли записав
+  const khto = v => !v ? '' : [v.khto, v.koly].filter(Boolean).join(', ');
+
+  // з рядків каси цього дня — лише внески (те, що «Після сходин» могло б записати вдруге)
+  function vnesky(ryadky) {
+    const out = [], inshi = [];
+    (ryadky || []).forEach(r => {
+      const x = r.dani || {};
+      if (x['Рух'] === 'надходження' && x['Категорія'] === 'внески' && x["Хто (ім'я)"]) {
+        out.push({im: x["Хто (ім'я)"], suma: Number(String(x['Сума, €']).replace(',', '.')) || 0, yak: x['Як платили'] || '', vn: x['Внесок'] || '',
+                  khto: r.khto || '', koly: r.koly || '', zatv: !!r.zatverdzheno, ne: !!r.ne, ryadok: r.ryadok});
+      } else inshi.push(r);
+    });
+    return {vnesky: out, inshi};
+  }
+
+  /* № сходин (13.11): усі № з книги. Спільне для «Відвідуваності», «Після сходин» і звітів.
+     Усі сходини книги: [{d: '2026-11-08', n: '12'}] (n може бути порожнім — дата все одно рахується) або null (немає зв'язку). Нова версія приймача має дію 'nomery' (її бачать і юнаки);
+     у старій виховник усе одно прочитає аркуш «Сходини» через 'zvit' — а юнаки без оновлення приймача просто не побачать підказки. */
+  const iso = s => { s = String(s || '').trim(); let m = s.match(/^(\d{4})-(\d\d)-(\d\d)/); if (m) return m[0];
+    m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m ? m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : ''; };
+  async function nomery(zapyt, kod) {
+    try { const v = await zapyt({kod, dija: 'nomery'}); if (v && v.ok && Array.isArray(v.nomery)) return v.nomery.map(x => ({d: iso(x.d), n: String(x.n === null || x.n === undefined ? '' : x.n).trim()})).filter(x => x.d); } catch (x) {}
+    try {
+      const v = await zapyt({kod, dija: 'zvit', arkush: 'Сходини'}), z = (v && v.zaholovky) || [], cd = z.indexOf('Дата'), cn = z.indexOf('№');
+      if (v && v.ok && cd >= 0 && cn >= 0) return (v.ryadky || []).map(r => ({d: iso(r[cd]), n: String(r[cn] === null || r[cn] === undefined ? '' : r[cn]).trim()})).filter(x => x.d);
+    } catch (x) {}
+    return null;
+  }
+  const chyslo = n => /^\d{1,4}$/.test(n) ? +n : null;
+  /* № сходин РАХУЄТЬСЯ САМ ЗА ДАТАМИ (рішення власника 13.11, 23:21 і 23:43), а не «останній + 1»:
+     № = порядкове місце сходин серед усіх дат у книзі (найраніша — перша), підряд за весь час виховника, щороку НЕ скидається
+     («скільки сходин за рік» — окремо, у звіті). Внесли пропущені сходини потім — номери після них зсуваються самі.
+     Початок лічби — № найраніших сходин книги (зазвичай 1; якщо є старі записи попереднього виховника — «перші сходини в книзі — № …»).
+     У Google-таблиці число лежить так, як було записано, тому сайт і звіти ЗАВЖДИ рахують за датами (nomer / zaDatamy), а не читають його як є. */
+  const daty = spysok => [...new Set((spysok || []).map(x => x.d).filter(Boolean))].sort();
+  // початок лічби: № найранішого запису, де він є числом (мінус кількість ранішніх дат без №); порожня книга → 1
+  function pochatok(spysok) {
+    const dl = daty(spysok);
+    for (let i = 0; i < dl.length; i++) {
+      const k = spysok.filter(x => x.d === dl[i]).map(x => chyslo(x.n)).filter(x => x !== null);
+      if (k.length) return Math.max(1, Math.min(...k) - i);
+    }
+    return 1;
+  }
+  // № сходин цієї дати; null — немає зв'язку з книгою (тоді № не пишемо)
+  function nomer(spysok, d) { return !spysok || !d ? null : pochatok(spysok) + daty(spysok).filter(x => x < d).length; }
+  // ці сходини — найраніші в книзі (або книга порожня): лише тут можна «змінити» початок лічби
+  const pershi = (spysok, d) => !!spysok && !!d && !daty(spysok).some(x => x < d);
+  // усі дати книги → № (для звітів): {'2026-11-01': 1, '2026-11-08': 2, …}
+  function zaDatamy(spysok) { const o = {}, p = pochatok(spysok); daty(spysok).forEach((d, i) => { o[d] = p + i; }); return o; }
+  // 14 → «14-ті сходини» (1-ші, 2-гі, 3-ті … 7-мі, 8-мі … 11-ті … 21-ші, 40-ві)
+  function slovom(n) {
+    const k = n % 100, o = n % 10;
+    const z = k >= 11 && k <= 19 ? 'ті' : k === 40 ? 'ві' : o === 1 ? 'ші' : o === 2 ? 'гі' : (o === 7 || o === 8) ? 'мі' : 'ті';
+    return n + '-' + z + ' сходини';
+  }
+
+  /* План праці для інших форм (01.01.2027): подію записано один раз — у плані, решта форм її вибирає.
+     [{d, t: 'Прогулька: Arabia', vyd: 'прогулька', tema: 'Arabia', skh: чи сходини, o: що робимо, kh: хто відповідає, st}] — лише гурткове й з датою; null — немає зв'язку */
+  const rozib = t => { t = String(t || '').trim(); const m = /^([^:]{1,20}):\s*(.+)$/.exec(t); return {vyd: (m ? m[1] : '').trim().toLowerCase(), tema: m ? m[2].trim() : t}; };
+  async function plan(zapyt, kod) {
+    let v; try { v = await zapyt({kod, dija: 'kalendar'}); } catch (x) { v = null; } if (!v || !v.ok) return null;
+    const skh = t => /^(сходини|гурткова рада)/i.test(t), nash = t => t && !/^станиця:/i.test(t);
+    return (v.podii || []).filter(x => x.d && !/^(ідея|скасовано|відкладено)$/.test(x.st)).map(x => Object.assign({d: x.d, t: x.t, o: '', kh: '', st: ''}, x.pl ? {o: x.pl.o || '', kh: x.pl.kh || '', st: x.pl.st} : {}))
+      .concat((v.plan || []).filter(x => x.d).map(x => ({d: x.d, t: x.t, o: x.o || '', kh: x.khto || '', st: x.st}))).filter(x => nash(x.t)).map(x => Object.assign(x, rozib(x.t), {skh: skh(x.t)})).sort((a, b) => a.d.localeCompare(b.d));
+  }
+  const buly = v => v && v.ye ? Object.values(v.prys || {}).filter(x => x === '+').length : 0;
+
+  return {plan, buly, dd, zapys, den, khto, vnesky, nomery, nomer, pershi, zaDatamy, slovom};
+})();
+</script>
 <script>/* Код гуртка — один раз на телефон (вирішено 14.12, зроблено 27.12): увів у «Мій гурток», календарі чи будь-якій формі — решта сторінок заходить сама.
    Пам'ятається окремо для кожної книги (разом з її адресою); «Вийти» забуває. Код виховника сюди не потрапляє ніколи — він живе лише у вкладці. */
 var Vkhid = (function () {
@@ -1578,7 +1670,7 @@ window.Nazvy = (function () {
 <script>
 (function () {
   'use strict';
-  const K = {"t": "Сходини", "hand": "що робили на сходинах", "who": "Веде <b>гуртковий<\/b> (Правильник УПЮ ч. I, п. 3.4.1). Одні сходини — один рядок у книзі гуртка: тема, програма, до якої проби чи вмілості (якщо є), хто відповідав. Хто був — окремо, у «Відвідуваності».", "posada": "гуртковий", "arkush": "Сходини", "fail": "Skhodyny", "forma": "Сходини", "blank": {"t": "Сходини — програма", "sub": "Юнацький гурток · одні сходини — один рядок", "leg": "Присутніх — з бланка «Відвідуваність» за тією самою датою."}, "stovpci": [["Дата", 8.5], ["№", 3.5], ["Тема", 12.5], ["Програма (коротко)", 16], ["Гутірка / гра з бібліотеки", 11], ["Проба / вмілість (якщо стосується)", 11.5], ["Відповідальний", 10], ["Місце", 7], ["Присутніх", 7, 1], ["Примітка", 9.5]], "polia": [{"h": "Дата", "typ": "date", "req": true, "para": true}, {"h": "№", "l": "№ сходин", "typ": "num", "ph": "напр. 12"}, {"h": "Тема", "req": true, "ph": "напр. Кераміка України", "dl": "temy"}, {"h": "Програма (коротко)", "typ": "area", "ph": "напр. відкриття · гутірка · СКОБ · завершення"}, {"h": "Гутірка / гра з бібліотеки", "ph": "почніть писати, напр. «кер…» — і виберіть", "dl": "gutirky", "pidk": "Почніть писати — з'явиться список гутірок та ігор бібліотеки. Немає в списку — впишіть своїми словами."}, {"h": "Проба / вмілість (якщо стосується)", "l": "Проба / вмілість", "ph": "лише якщо сходини до неї готували, напр. кераміка", "dl": "vmilosti", "pidk": "Необов'язково. Список — вмілості Пласту з каталогу бібліотеки; можна вписати й своє (напр. точку проби)."}, {"h": "Відповідальний", "typ": "imya", "para": true, "ph": "хто проводив, напр. Олесь"}, {"h": "Місце", "ph": "напр. домівка"}, {"h": "Примітка", "typ": "area", "ph": "напр. не встигли гру — наступного разу"}], "pidsumok": "Тема", "auto": "«Присутніх» книга порахує сама — з «Відвідуваності» за тією самою датою.", "povtor": "Одні сходини — один запис: якщо ця дата вже записана, ви побачите це вище й зможете виправити.", "kudy": ["Аркуш <b>«Сходини»<\/b> книги гуртка — один рядок.", "Хто був — окремо: сторінка «Відвідуваність» або «Вхід виховника → Після сходин».", "Сайт нічого не зберігає — лише передає."], "kliuch": ["Дата"], "demo": {"2026-11-05": {"khto": "Олесь", "dani": {"№": "11", "Тема": "Вузли", "Програма (коротко)": "відкриття · гутірка · гра «Потужний СКОБ!»", "Відповідальний": "Олесь", "Місце": "домівка"}}, "2026-11-01": {"khto": "Олесь", "zatv": true, "dani": {"№": "10", "Тема": "Мапа й компас", "Відповідальний": "Олесь", "Місце": "парк"}}}, "yak": [["Звичайні сходини", "Після кожних сходин, того ж вечора. «Дата», «Тема» кількома словами, «Програма» — частини сходин через крапку. Одні сходини — один рядок."], ["Гутірка чи гра з бібліотеки", "Почніть писати назву — виберіть зі списку. Немає в списку — впишіть своїми словами."], ["Готували до проби чи вмілості", "Заповніть «Проба / вмілість». Не готували — лишіть порожнім."], ["Хто був на сходинах", "Тут не пишемо: це «Відвідуваність». «Присутніх» книга порахує сама."], ["Ця дата вже записана", "Форма покаже, що записано: виправляєте той самий запис, нового не треба. Затверджений виховником — закритий."], ["Виховник веде сам", "«Вхід виховника → Після сходин» записує сходини, присутність і внески одним «Надіслати»."]], "zrazok": {"hur": "Лелеки", "rik": "2026–2027", "zap": "Олесь", "ryadky": [{"Дата": "07.11.2026", "№": "11", "Тема": "Мапа й компас", "Програма (коротко)": "відкриття · гутірка · гра в парку · завершення", "Гутірка / гра з бібліотеки": "гра «Потужний СКОБ!»", "Відповідальний": "Олесь", "Місце": "парк", "Присутніх": "8"}, {"Дата": "14.11.2026", "№": "12", "Тема": "Кераміка України", "Програма (коротко)": "відкриття · гутірка · СКОБ · завершення", "Гутірка / гра з бібліотеки": "гутірка «Кераміка І»", "Проба / вмілість (якщо стосується)": "вмілість «кераміка»", "Відповідальний": "Олесь", "Місце": "домівка", "Присутніх": "9", "Примітка": "не встигли гру — наступного разу"}, {"Дата": "21.11.2026", "№": "13", "Тема": "Перша допомога", "Програма (коротко)": "відкриття · вправи в парах · завершення", "Проба / вмілість (якщо стосується)": "1-ша проба", "Відповідальний": "Мирося", "Місце": "домівка", "Присутніх": "7"}], "poyasn": [["Програма", "частини сходин коротко, через крапку — не розповідь."], ["Проба / вмілість", "лише якщо сходини до неї готували; інакше порожньо."], ["Присутніх", "не пишемо — книга порахує з «Відвідуваності» за тією самою датою."]]}};
+  const K = {"t": "Сходини", "hand": "що робили на сходинах", "who": "Веде <b>гуртковий<\/b> (Правильник УПЮ ч. I, п. 3.4.1). Одні сходини — один рядок у книзі гуртка: тема, програма, до якої проби чи вмілості (якщо є), хто відповідав. Хто був — окремо, у «Відвідуваності».", "posada": "гуртковий", "arkush": "Сходини", "fail": "Skhodyny", "forma": "Сходини", "blank": {"t": "Сходини — програма", "sub": "Юнацький гурток · одні сходини — один рядок", "leg": "Присутніх — з бланка «Відвідуваність» за тією самою датою."}, "stovpci": [["Дата", 8.5], ["№", 3.5], ["Тема", 12.5], ["Програма (коротко)", 16], ["Гутірка / гра з бібліотеки", 11], ["Проба / вмілість (якщо стосується)", 11.5], ["Відповідальний", 10], ["Місце", 7], ["Присутніх", 7, 1], ["Примітка", 9.5]], "polia": [{"h": "Дата", "typ": "date", "req": true, "para": true}, {"h": "№", "l": "№ сходин", "typ": "num", "ph": "напр. 12"}, {"h": "Тема", "req": true, "ph": "напр. Кераміка України", "dl": "temy"}, {"h": "Програма (коротко)", "typ": "area", "ph": "напр. відкриття · гутірка · СКОБ · завершення"}, {"h": "Гутірка / гра з бібліотеки", "ph": "почніть писати, напр. «кер…» — і виберіть", "dl": "gutirky", "pidk": "Почніть писати — з'явиться список гутірок та ігор бібліотеки. Немає в списку — впишіть своїми словами."}, {"h": "Проба / вмілість (якщо стосується)", "l": "Проба / вмілість", "ph": "лише якщо сходини до неї готували, напр. кераміка", "dl": "vmilosti", "pidk": "Необов'язково. Список — вмілості Пласту з каталогу бібліотеки; можна вписати й своє (напр. точку проби)."}, {"h": "Відповідальний", "typ": "imya", "para": true, "ph": "хто проводив, напр. Олесь"}, {"h": "Місце", "ph": "напр. домівка"}, {"h": "Примітка", "typ": "area", "ph": "напр. не встигли гру — наступного разу"}], "pidsumok": "Тема", "auto": "«Присутніх» книга порахує сама — з «Відвідуваності» за тією самою датою.", "povtor": "Одні сходини — один запис: якщо ця дата вже записана, ви побачите це вище й зможете виправити.", "kudy": ["Аркуш <b>«Сходини»<\/b> книги гуртка — один рядок.", "Хто був — окремо: сторінка «Відвідуваність» або «Вхід виховника → Після сходин».", "Сайт нічого не зберігає — лише передає."], "kliuch": ["Дата"], "demo": {"2026-11-05": {"khto": "Олесь", "dani": {"№": "11", "Тема": "Вузли", "Програма (коротко)": "відкриття · гутірка · гра «Потужний СКОБ!»", "Відповідальний": "Олесь", "Місце": "домівка"}}, "2026-11-01": {"khto": "Олесь", "zatv": true, "dani": {"№": "10", "Тема": "Мапа й компас", "Відповідальний": "Олесь", "Місце": "парк"}}}, "yak": [["Сходини є в плані", "Угорі, у «З плану праці», натисніть на подію: дата, тема й програма впишуться самі. Надішлете — у плані вони самі стануть «відбулося»."], ["Звичайні сходини", "Після кожних сходин, того ж вечора. «Дата», «Тема» кількома словами, «Програма» — частини сходин через крапку. Одні сходини — один рядок."], ["Гутірка чи гра з бібліотеки", "Почніть писати назву — виберіть зі списку. Немає в списку — впишіть своїми словами."], ["Готували до проби чи вмілості", "Заповніть «Проба / вмілість». Не готували — лишіть порожнім."], ["Хто був на сходинах", "Тут не пишемо: це «Відвідуваність». «Присутніх» книга порахує сама."], ["Ця дата вже записана", "Форма покаже, що записано: виправляєте той самий запис, нового не треба. Затверджений виховником — закритий."], ["Виховник веде сам", "«Вхід виховника → Після сходин» записує сходини, присутність і внески одним «Надіслати»."]], "zrazok": {"hur": "Лелеки", "rik": "2026–2027", "zap": "Олесь", "ryadky": [{"Дата": "07.11.2026", "№": "11", "Тема": "Мапа й компас", "Програма (коротко)": "відкриття · гутірка · гра в парку · завершення", "Гутірка / гра з бібліотеки": "гра «Потужний СКОБ!»", "Відповідальний": "Олесь", "Місце": "парк", "Присутніх": "8"}, {"Дата": "14.11.2026", "№": "12", "Тема": "Кераміка України", "Програма (коротко)": "відкриття · гутірка · СКОБ · завершення", "Гутірка / гра з бібліотеки": "гутірка «Кераміка І»", "Проба / вмілість (якщо стосується)": "вмілість «кераміка»", "Відповідальний": "Олесь", "Місце": "домівка", "Присутніх": "9", "Примітка": "не встигли гру — наступного разу"}, {"Дата": "21.11.2026", "№": "13", "Тема": "Перша допомога", "Програма (коротко)": "відкриття · вправи в парах · завершення", "Проба / вмілість (якщо стосується)": "1-ша проба", "Відповідальний": "Мирося", "Місце": "домівка", "Присутніх": "7"}], "poyasn": [["Програма", "частини сходин коротко, через крапку — не розповідь."], ["Проба / вмілість", "лише якщо сходини до неї готували; інакше порожньо."], ["Присутніх", "не пишемо — книга порахує з «Відвідуваності» за тією самою датою."]]}, "zPlanu": {"skh": true, "nazva": "Тема", "shcho": "Програма (коротко)"}};
   const $ = id => document.getElementById(id);
   const DEMO = true || /[?&]demo\b/.test(location.search);
   /* Відкрито з «Вхід виховника → Гроші й майно» (?v, 14.11): зелений колір виховника, «← До вибору», вхід без повторного коду
@@ -1858,6 +1950,7 @@ window.Nazvy = (function () {
       if (t.dija === 'nazvy') return {ok: true, nazvy: ['Шиття', 'Якірництво', 'нашивка табору «Літо 2026»', 'нашивка 1-ї проби']};
       if (t.dija === 'stan') { const x = DDB[dKey(t.dani)]; return x ? {ok: true, ye: true, zatverdzheno: !!x.zatv, mozhna: !!K.planDni, khto: x.khto, koly: x.koly, dani: x.dani} : {ok: true, ye: false}; }
       if (t.dija === 'zapys' && t.bulo) { const x = DDB[dKey(t.bulo)]; if (!x) return {ok: false, pomylka: 'Немає такого заходу.'}; delete DDB[dKey(t.bulo)]; const kv = 'd' + Math.random().toString(36).slice(2, 10); DDB[dKey(t.dani)] = Object.assign(x, {dani: Object.assign({}, t.dani), khto: t.khto, koly: 'щойно', zatv: false}); return {ok: true, ryadok: x.ryadok, onovleno: true}; }
+      if (t.dija === 'kalendar' && K.zPlanu) return {ok: true, podii: [[-2, 'Сходини: Вузли', 'вчимо 5 вузлів'], [-9, 'Прогулька: музей Arabia', 'збір о 12:00'], [12, 'Мандрівка: Нуксіо', 'намети, вогнище']].map((x, i) => ({id: i + 1, d: plusD(x[0]), t: x[1], st: 'затверджено', pl: {d: plusD(x[0]), t: x[1], st: 'нове', z: 1, o: x[2], kh: 'Олесь'}})), plan: []};
       if (t.dija === 'kalendar') return {ok: true, planZm: 1, podii: Object.values(DDB).filter(x => x.zatv && x.dani['Термін']).map((x, i) => ({id: i + 1, d: x.dani['Термін'], t: x.dani['Ціль / тема'], st: 'затверджено'})), plan: Object.values(DDB).filter(x => !(x.zatv && x.dani['Термін'])).map(x => Object.assign({t: x.dani['Ціль / тема'], st: x.dani['Статус'], z: x.zatv ? 1 : 0}, x.dani['Термін'] ? {d: x.dani['Термін']} : {m: misK(x.dani['Коли (місяць/квартал)'])}))};
       if (t.dija === 'zavdannia') return {ok: true, zavdannia: Object.values(DDB).filter(x => !['зроблено', 'відкладено'].includes(x.dani['Статус'])).map(x => ({t: x.dani['Завдання'], khto: x.dani['Відповідальний'] || '', d: x.dani['Термін'] || ''})).sort((a, b) => (a.d || '9').localeCompare(b.d || '9'))};
       if (t.dija === 'kalSpilne') return {ok: true, ye: true, spilne: [{d: '2027-01-31', t: 'Спільні сходини: День Соборності', st: 'затверджено'}]};
@@ -2145,6 +2238,7 @@ window.Nazvy = (function () {
     { const kf = KL.length && $('z-p' + idx(KL[KL.length - 1])); const blok = kf && (kf.closest('.row2') || kf.closest('.f')); if (blok) blok.after($('z-stan')); }
     K.polia.forEach((p, i) => { const el = $('z-p' + i); if (el && p.typ === 'date' && !p.pust) el.value = K.den && ostData ? ostData : den(); if (el && p.typovo) el.value = p.typovo; });
     if (K.arkush === 'Завдання' && kod) setTimeout(zvSpysok, 0);
+    if (K.zPlanu && kod) setTimeout(zpSpysok, 0);
     if (K.planDni) { bezDnia = false; zSt = null; planBulo = null; planVidkr = false; $('z-p' + idx('Коли (місяць/квартал)')).closest('.f').insertAdjacentHTML('afterend', '<button type="button" class="bd" id="z-bd">День ще невідомий</button>'); planMisiatsi(); misiats(); if (kod) setTimeout(planDni, 0); }
     $('z-khto').innerHTML = opts(VYKH ? imena.concat(['виховник']) : imena, '— виберіть —'); if (VYKH) $('z-khto').value = 'виховник'; if (ROL === 's') $('z-khto').innerHTML = opts([PAMKH]); Khto.init($('z-khto'), {vykh: VYKH, pamiat: ROL !== 's'});
     const m = $('z-msg'); m.style.color = ''; m.textContent = K.povtor || ''; $('z-fixing').hidden = true; $('z-fixing').textContent = 'Виправляєте щойно надісланий запис — зміни ляжуть у той самий рядок книги.';
@@ -2189,6 +2283,26 @@ window.Nazvy = (function () {
   });
   $('z-polia').addEventListener('input', e => { if (K.planDni) vydyVydno(); });
   $('z-polia').addEventListener('focusout', e => { const b = K.planDni && e.target.closest('.f'); if (b && b.querySelector('.vydy') && e.target.tagName === 'INPUT') { const v = e.target.value.replace(/[:\s]+$/, ''); if (v !== e.target.value) { e.target.value = v; vydyVydno(); } } });
+  /* «З плану праці» (01.01.2027): подію вже записано в плані — у «Сходинах» і «Мандрівках» її вибирають, а не пишуть удруге */
+  let zpR = [];
+  const plusD = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  async function zpSpysok() {
+    const Z = K.zPlanu, l = await Stan.plan(zapyt, kod); let b = $('z-zp');
+    zpR = (l || []).filter(x => x.skh === !!Z.skh && x.d >= plusD(-28) && x.d <= plusD(Z.napered || 0) && x.st !== 'зроблено').slice(-5);
+    if (!b) { b = document.createElement('div'); b.id = 'z-zp'; b.className = 'den pld'; } $('z-polia').prepend(b);
+    b.hidden = !zpR.length; b.innerHTML = `<div class="dh"><b>З плану праці</b></div><p class="ds">Натисніть на подію: дата й назва впишуться самі.</p>` + zpR.map((x, j) => `<button type="button" class="pr" data-zp="${j}"><span class="pd zd">${x.d.slice(8)}.${x.d.slice(5, 7)}</span><span class="pt">${esc(x.t)}</span></button>`).join('');
+  }
+  async function zpUchasnyky() {   // скільки було — з «Відвідуваності» того дня (якщо вже записана й поле порожнє)
+    const U = K.zPlanu && K.zPlanu.uch, e = U && $('z-p' + idx(U)), d = $('z-p' + idx('Дата')).value; if (!e || !d || d > den()) return;
+    const n = Stan.buly(await Stan.zapys(zapyt, kod, 'Відвідуваність', d)); if (n && !e.value && $('z-p' + idx('Дата')).value === d) e.value = n;
+  }
+  $('z-polia').addEventListener('change', e => { const f = e.target.closest('.f'); if (K.zPlanu && kod && f && K.polia[+f.dataset.i].h === 'Дата') setTimeout(zpUchasnyky, 900); });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('#z-zp [data-zp]'); if (!b) return; const x = zpR[+b.dataset.zp], Z = K.zPlanu, v = (h, t) => { const q = h && $('z-p' + idx(h)); if (!q || !t) return; if (q.tagName === 'SELECT' && ![...q.options].some(o => o.value === t)) return; q.value = t; };
+    formaChysta(); v('Дата', x.d); v(Z.nazva, x.tema.charAt(0).toUpperCase() + x.tema.slice(1)); v(Z.shcho, x.o); v('Відповідальний', x.kh);
+    if (Z.vyd) v(Z.vyd, K.polia[idx(Z.vyd)].opt.includes(x.vyd) ? x.vyd : 'інше');
+    perevirStan(); if (K.zaDatoiu) zdZavantazhyty(); setTimeout(zpUchasnyky, 900);
+  });
   /* «Завдання»: унизу — хто що має зробити; натиснути — відкрити й поставити «зроблено» */
   let zvR = [];
   async function zvSpysok() {

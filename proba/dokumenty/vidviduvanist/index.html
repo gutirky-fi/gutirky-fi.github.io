@@ -1094,7 +1094,18 @@ window.Stan = (function () {
     return n + '-' + z + ' сходини';
   }
 
-  return {dd, zapys, den, khto, vnesky, nomery, nomer, pershi, zaDatamy, slovom};
+  /* План праці для інших форм (01.01.2027): подію записано один раз — у плані, решта форм її вибирає.
+     [{d, t: 'Прогулька: Arabia', vyd: 'прогулька', tema: 'Arabia', skh: чи сходини, o: що робимо, kh: хто відповідає, st}] — лише гурткове й з датою; null — немає зв'язку */
+  const rozib = t => { t = String(t || '').trim(); const m = /^([^:]{1,20}):\s*(.+)$/.exec(t); return {vyd: (m ? m[1] : '').trim().toLowerCase(), tema: m ? m[2].trim() : t}; };
+  async function plan(zapyt, kod) {
+    let v; try { v = await zapyt({kod, dija: 'kalendar'}); } catch (x) { v = null; } if (!v || !v.ok) return null;
+    const skh = t => /^(сходини|гурткова рада)/i.test(t), nash = t => t && !/^станиця:/i.test(t);
+    return (v.podii || []).filter(x => x.d && !/^(ідея|скасовано|відкладено)$/.test(x.st)).map(x => Object.assign({d: x.d, t: x.t, o: '', kh: '', st: ''}, x.pl ? {o: x.pl.o || '', kh: x.pl.kh || '', st: x.pl.st} : {}))
+      .concat((v.plan || []).filter(x => x.d).map(x => ({d: x.d, t: x.t, o: x.o || '', kh: x.khto || '', st: x.st}))).filter(x => nash(x.t)).map(x => Object.assign(x, rozib(x.t), {skh: skh(x.t)})).sort((a, b) => a.d.localeCompare(b.d));
+  }
+  const buly = v => v && v.ye ? Object.values(v.prys || {}).filter(x => x === '+').length : 0;
+
+  return {plan, buly, dd, zapys, den, khto, vnesky, nomery, nomer, pershi, zaDatamy, slovom};
 })();
 </script>
 <script>/* «Хто записав» один раз на телефон (14.12, задум власника «цей телефон — Арсенів»).
@@ -1380,7 +1391,7 @@ var Vkhid = (function () {
     zatv = false; zamok(false); $('z-stan').hidden = true; if (kod) setTimeout(perevirStan, 0);
   }
   // ---- одна дата — один запис: щойно вибрали дату — питаємо книгу ----
-  let zatv = false, zapovn = false, stanN = 0, NRS = null;   // NRS — усі сходини книги (stan.js): № рахується сам за порядком дат (юнаки його не вписують)
+  let zPlanu = '', zatv = false, zapovn = false, stanN = 0, NRS = null;   // NRS — усі сходини книги (stan.js): № рахується сам за порядком дат (юнаки його не вписують)
   function zamok(tak) {
     $('z-names').classList.toggle('lock', tak); ['z-all', 'z-send', 'z-khto', 'z-tema'].forEach(id => { $(id).disabled = tak; });
   }
@@ -1394,7 +1405,9 @@ var Vkhid = (function () {
     if (!v || !v.ok || !v.ye) {
       b.hidden = true; zatv = false; zamok(false);
       if (zapovn) { prys = {}; $('z-tema').value = ''; lichba(); zapovn = false; }
-      $('z-send').lastChild.textContent = 'Надіслати в книгу'; return;
+      $('z-send').lastChild.textContent = 'Надіслати в книгу';
+      Stan.plan(zapyt, kod).then(l => { const x = (l || []).find(q => q.d === d), e = $('z-tema'); if (moye === stanN && x && (!e.value.trim() || e.value === zPlanu)) e.value = zPlanu = x.skh ? x.tema : x.t; else if (moye === stanN && zPlanu && e.value === zPlanu) e.value = zPlanu = ''; });   // тема — з плану праці на цей день; своє не чіпаємо
+      return;
     }
     const dd = d.split('-').reverse().join('.');
     prys = Object.assign({}, v.prys || {}); $('z-tema').value = (v.dani || {})['Тема'] || '';
