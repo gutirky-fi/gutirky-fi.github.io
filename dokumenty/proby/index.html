@@ -139,6 +139,7 @@ button{cursor:pointer}
 .hd .sub{margin-top:3px;color:var(--pm);font-size:13px}
 .hd img{height:58px;width:auto;flex:none}
 .sh-f{display:flex;gap:22px;margin:2px 0 10px;font-size:13px}
+.sh-f:has(span:nth-child(4)){display:grid;grid-template-columns:1.15fr 1fr;gap:5px 22px}   /* гурток, курінь, станиця, рік на вузькому аркуші — два рядки по два */
 .sh-f span{display:flex;align-items:flex-end;gap:6px;flex:1;min-width:0}
 .sh-f i{font-style:normal;color:var(--pm);white-space:nowrap}
 .sh-f u{flex:1;min-height:18px;border-bottom:1px solid var(--pl);text-decoration:none;font-weight:600;padding:0 3px}
@@ -1144,7 +1145,7 @@ if(k)document.documentElement.classList.add('samvh','rano');}catch(x){}})();</sc
     ovr.querySelector('.pv-x').focus();
   }
 
-  /* «Курінь» у бланках (01.01.2027): рядок з'являється сам, коли виховник впише його в книзі — «Налаштування» → «Курінь / станиця».
+  /* «Курінь» у бланках (01.01.2027): рядок з'являється сам, коли виховник впише його в книзі — «Налаштування» → «Курінь» і «Станиця».
      Порожньо — рядка немає ніде. «станиця Гельсінкі» → «Станиця: Гельсінкі»; «курінь ч. 5, станиця Гельсінкі» → обидва. Пам'ятає vkhid.js, коли телефон звертається до книги. */
   function rozibKurin(t) {   // перед «станиця» чи «курінь» — новий рядок; без слова — це курінь
     return String(t || '').split(/\s*[,;\/·]\s*(?=(?:станиця|курінь)\s)/i).map(function (x) { x = x.trim(); var m = /^(станиця|курінь)\s*:?\s+(.+)$/i.exec(x); return !x ? null : m ? {l: m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase(), v: m[2]} : {l: 'Курінь', v: x}; })
