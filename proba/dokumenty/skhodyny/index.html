@@ -569,6 +569,9 @@ html.pv-touch .bar2 .chk{display:none}   /* на телефоні — «Запо
 .fg-k small{display:block;margin:0 0 3px;font-weight:400;font-size:13px;color:var(--mut)}.fg-k b{font-weight:700}.fg-k.on{border-color:var(--d-t);background:#262b31}
 .fg-rz{flex:1 0 100%;margin:6px 0 0;font-style:normal;font-size:14px;color:var(--mut)}
 
+/* друк: темна тема сайту не має фарбувати поля аркуша (01.01.2027) */
+@media print{:root,html,body{color-scheme:light only!important;background:#fff!important}}
+
 /* відкрито з «Входу виховника» (?v): колір виховника, як у vykhovnyk.html (14.11) */
 /* «План праці»: кнопки подій — як у календарі; план по днях — як «Уже записано» */
 .vydy{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}.vydy button{min-height:44px;padding:6px 14px;border:1px solid var(--ln);border-radius:var(--s-r-pil);background:var(--card2);font-size:15px}.vydy [aria-pressed=true]{border-color:var(--d-t);color:var(--d-t);font-weight:700}
