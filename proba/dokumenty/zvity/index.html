@@ -274,9 +274,9 @@ button{cursor:pointer}
 .vr i{display:block;font-style:normal;font-weight:700;font-size:11px;color:var(--pm)}
 .vr [contenteditable]{min-height:46px;padding:2px 3px;line-height:23px;background-image:repeating-linear-gradient(transparent 0 22px,var(--pl) 22px 23px);outline:none;white-space:pre-wrap}
 .vr [contenteditable]:focus{background-color:#fff7d6}
-.sig{display:flex;flex-wrap:wrap;gap:12px 30px;margin-top:22px;font-size:11.5px;color:var(--pm);break-inside:avoid}
-.sig span{display:flex;align-items:flex-end;gap:6px}
-.sig u{display:inline-block;width:150px;border-bottom:1px solid var(--pl);text-decoration:none;color:var(--pi);font-weight:600;text-align:center}
+.sig{display:flex;flex-wrap:wrap;gap:22px 20px;margin-top:26px;padding-bottom:6px;font-size:11.5px;color:var(--pm);break-inside:avoid}
+.sig span{flex:1 1 auto;display:flex;align-items:flex-end;gap:6px;white-space:nowrap}.sig span:last-child{flex-grow:0}
+.sig u{position:relative;display:block;flex:1;min-width:96px;max-width:220px;border-bottom:1px solid var(--pl);text-decoration:none}.sig span:last-child u{flex:0 0 84px;min-width:84px}
 .ppr .ft{margin-top:16px;padding-top:7px;display:flex;justify-content:space-between;gap:12px;color:var(--pm);font-size:10.5px;border-top:1px solid var(--pl)}
 .ppr .ft b{color:var(--pi);font-weight:600}
 /* присутність */
@@ -340,7 +340,7 @@ button{cursor:pointer}
 .dl ul{margin:3px 0 0;padding-left:16px;color:var(--pm);font-size:11.5px}
 .slovo [contenteditable]{min-height:78px;font:500 21px/26px var(--hand);color:#22324a;background-image:repeating-linear-gradient(transparent 0 25px,var(--pl) 25px 26px)}
 .slovo.mt{margin-top:10px}.slovo.mt [contenteditable]{min-height:26px}
-.dos .sig{margin-top:12px;justify-content:flex-end}
+.dos .sig{margin-top:26px}
 .dtxt{margin:0 0 14px;padding:14px;border-radius:var(--s-r-plytka,18px);background:var(--card);border:1px solid var(--ln)}
 .dtxt textarea{width:100%;min-height:150px;margin:0 0 10px;padding:10px;border-radius:var(--s-r,12px);border:1px solid var(--ln);background:#14171a;color:var(--ink);font:14px/1.45 var(--txt);resize:vertical}
 .dtxt .vb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -1442,7 +1442,7 @@ window.Stan = (function () {
   const porozh = s => `<p class="porozh">${esc(s)}</p>`;
   const lin = (l, id) => `<div class="vr">${l.map((x, i) => `<div><i>${esc(x)}</i><div contenteditable="true" spellcheck="true" data-vr="${id}-${i}">${esc(VR[id + '-' + i] || '')}</div></div>`).join('')}</div>`;
   const VR = {};   // написане «від руки» на сторінці — лише в пам'яті, поки сторінка відкрита
-  const pidpys = l => `<div class="sig">${l.map(x => `<span>${esc(x[0])}${x[1] ? ' (' + esc(x[1]) + ')' : ''}: <u>&nbsp;</u></span>`).join('')}<span>Дата: <u>&nbsp;</u></span></div>`;
+  const pidpys = l => `<div class="sig">${l.map(x => `<span>${esc(x[0])}${x[1] ? ' (' + esc(x[1]) + ')' : ''}: <u></u></span>`).join('')}<span>Дата: <u></u></span></div>`;   // хто — лінія для підпису — дата, в один рядок; слова «підпис» немає (вибір власника 01.01.2027)
 
   /* ---------- 1. Звіт гуртка ---------- */
   function zvitHurtka() {
@@ -1491,7 +1491,7 @@ window.Stan = (function () {
       <h4>Від гурткового <small>можна написати тут або від руки після друку</small></h4>
       ${lin(['Що вдалося', 'Що не вийшло і чому', 'Що плануємо далі'], 'h')}
       ${pidpys([['Гуртковий', hurtk], ['Виховник', t(D.vykhovnyk)]])}
-      <p class="pp">Тут лише те, що здобуто в нашому гуртку; давніше — в «Картці учасника». Лише імена, без прізвищ.<br>Письмовий звіт готує гуртковий і узгоджує з впорядником (Правильник УПЮ ч. I, п. 3.4.1 з).</p>
+      <p class="pp">Письмовий звіт готує гуртковий і узгоджує з впорядником (Правильник УПЮ ч. I, п. 3.4.1 з).</p>
       ${pidval('Звіт з аркушів «Сходини», «Відвідуваність», «Проби», «Вмілості», «Відзначки», «Мандрівки», «Протоколи», «Фінанси»')}</div>`;
   }
 
@@ -1801,7 +1801,7 @@ window.Stan = (function () {
   /* ---------- показ ---------- */
   let ZV = 'hurtok';
   const OPYS = {
-    hurtok: 'Що гурток зробив: сходини, присутність, проби, вмілості, мандрівки, рішення ради, каса коротко. <b>«Від гурткового»</b> можна дописати тут або від руки після друку.',
+    hurtok: 'Що гурток зробив: сходини, присутність, проби, вмілості, мандрівки, рішення ради, каса коротко. <b>«Від гурткового»</b> можна дописати тут або від руки після друку. Здобуте до переходу в наш гурток сюди не входить — воно в «Картці учасника».',
     finansy: 'Для гурткової ради, курінного чи батьків: скільки було, прийшло, витратили й лишилось — і всі рухи. <b>Боргів окремих людей тут немає</b> (вони — у витягу людини в касі).',
     prysutnist: 'Таблиця «хто на яких сходинах був» за вибраний період. Друкується лежачи (A4 горизонтально).',
     roky: 'Підсумки кожного пластового року й хто ким був у гуртку. Минулі роки записує кнопка «Новий рік» у книзі; цей рік сторінка рахує сама.',
