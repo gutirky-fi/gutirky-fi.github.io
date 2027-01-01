@@ -299,6 +299,32 @@ html.pv-touch #b-print,html.pv-touch #z-druk,html.pv-touch [data-vtd],html.pv-to
 .ppr .tb .ok,.ppr .tb .zh,.ppr .tb .no{font-weight:700}
 .ppr .tb .ok{color:var(--ok)}.ppr .tb .zh{color:var(--zh)}.ppr .tb .no{color:var(--acc)}
 
+/* форма «Заповнити» — СПІЛЬНА для всіх бланків (01.01.2027; була у forma.html) */
+.fm{max-width:760px;width:100%;margin:0 auto;padding:22px 22px 0}
+.fm-hd h2{margin:0 0 6px;font:600 22px/1.15 var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.fm-hd p{margin:0 0 16px;color:var(--mut);font-size:15px;line-height:1.4}
+.fm-top{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.fm .f textarea.in{min-height:96px;resize:vertical;font:inherit;font-size:17px;line-height:1.4}
+.fm .f small{color:var(--mut);font-size:14px}
+.fm-r{margin:0 0 14px;padding:16px 16px 4px;border-radius:var(--s-r-plytka,18px);background:#14171a;border:1px solid var(--ln)}
+.fm-r .fm-rh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.fm-r .fm-rh b{font:600 15px/1.2 var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--body)}
+.fm-r .fm-rh button{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:var(--s-r,12px);border:1px solid var(--ln);background:none;color:var(--mut);font:600 14px var(--txt);cursor:pointer}
+.fm-r .fm-rh button svg{width:15px;height:15px}
+.fm-r .in{background:var(--card)}
+.fm-add{width:100%;border-style:dashed}
+.fm-add svg{width:18px;height:18px}
+.fm-add[disabled]{opacity:.5;cursor:not-allowed}
+.fm-auto{margin:10px 2px 0;color:var(--mut);font-size:14px;line-height:1.4}
+.fm-dock{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:1fr auto;gap:10px;margin:16px -22px 0;padding:14px 22px;padding-bottom:max(14px,env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--ln);border-radius:0 0 var(--s-r-karta,20px) var(--s-r-karta,20px)}
+#p-b.fm-on>:not(.fm){display:none!important}
+html.pv-touch .bar2 .chk{display:none}   /* на телефоні — «Заповнити» (форма); клітинки — на комп'ютері */
+@media (max-width:620px){.fm{padding:16px 14px 0}.fm-top{grid-template-columns:1fr}.fm-dock{margin:16px -14px 0;padding-inline:14px}.fm-r{padding:14px 12px 2px}}
+.fg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.fg-k{min-width:54px;min-height:54px;padding:5px 8px;border-radius:var(--s-r,12px);border:1px solid var(--ln);background:var(--card);color:var(--ink);font:600 18px/1.1 var(--txt);cursor:pointer;text-align:center}
+.fg-k small{display:block;margin:0 0 3px;font-weight:400;font-size:13px;color:var(--mut)}.fg-k b{font-weight:700}.fg-k.on{border-color:var(--d-t);background:#262b31}
+.fg-rz{flex:1 0 100%;margin:6px 0 0;font-style:normal;font-size:14px;color:var(--mut)}
+
 </style>
 <style>html.samvh #z-lock,html.samvh #z-out,html.rano #p-b,html.rano #vh{display:none!important}html.rano .seg{visibility:hidden}#samvh{animation:samvh .2s .45s both}@keyframes samvh{from{opacity:0}to{opacity:1}}</style>
 <script>/* код уже відомий — картку входу й вкладку друку не показуємо ні на мить (28.12); решту робить vkhid.js */
@@ -350,8 +376,9 @@ if(k)document.documentElement.classList.add('samvh','rano');}catch(x){}})();</sc
       <label class="f"><span>Сходин</span><select class="in" id="b-skh"><option>6</option><option>8</option><option selected>10</option><option>12</option></select></label>
       <label class="f"><span>Рядків</span><select class="in" id="b-ryad"><option>10</option><option selected>14</option><option>18</option><option>22</option></select></label>
       <div class="btns">
+        <button class="btn main" type="button" id="b-fill" style="grid-column:1/-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span id="b-fill-t">Заповнити</span></button>
         <button class="btn" type="button" id="b-view" style="grid-column:1/-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Переглянути</button>
-        <button class="btn main" type="button" id="b-print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>Друк або PDF</button>
+        <button class="btn" type="button" id="b-print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>Друк або PDF</button>
         <button class="btn" type="button" id="b-word"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13l1.5 5 2.5-4 2.5 4 1.5-5"/></svg>Word</button>
         <button class="btn" type="button" id="b-zr" style="grid-column:1/-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Зразок — як заповнити</button>
         <button class="btn" type="button" id="b-share" hidden style="grid-column:1/-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поділитися</button>
@@ -1035,23 +1062,62 @@ if(k)document.documentElement.classList.add('samvh','rano');}catch(x){}})();</sc
   addEventListener('DOMContentLoaded', function () {
     var ed = byId('b-edit'), bt = document.querySelector('.bar .btns'); if (!byId('b-hur') || !ed || !bt) return;
     var mk = function (id, t) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.id = id; b.textContent = t; b.hidden = true; b.style.gridColumn = '1/-1'; bt.appendChild(b); return b; };
-    var zk = mk('b-zkn', 'Вписати мій гурток'), ch = mk('b-chyst', 'Знову чистий бланк'), forma = !!byId('b-fill');
+    var ch = mk('b-chyst', 'Знову чистий бланк');
     var onov = function () {
       var vp = PO.some(function (k) { var e = byId(k); return e && e.value.trim(); });
-      if (forma) PO.forEach(function (k) { var e = byId(k); if (e) e.closest('.f').hidden = !ed.checked; });   // де є «Заповнити» — ці поля у формі
-      zk.hidden = forma || vp || !zKnyhy('dokumenty:hurtok');
+      PO.forEach(function (k) { var e = byId(k); if (e) e.closest('.f').hidden = !ed.checked; });   // у формі «Заповнити» вони є; тут — лише для «Заповнити тут»
       ch.hidden = !vp && ![].some.call(document.querySelectorAll('#sheet [data-k]'), function (x) { return x.textContent.trim(); });
     };
     ed.addEventListener('change', function () { if (ed.checked) zapovnyty(); });
-    zk.addEventListener('click', function () { zaprop = false; zapovnyty(); });
     ch.addEventListener('click', function () { if (!confirm('Стерти вписане й почати з чистого бланка?')) return; PO.forEach(function (k) { var e = byId(k); if (e) e.value = ''; }); ed.checked = false; location.reload(); });
     ['input', 'change', 'click', 'submit'].forEach(function (n) { document.addEventListener(n, function () { setTimeout(onov, 0); }); });
     setTimeout(onov, 0);
   });
+  /* ФОРМА ДЛЯ ТАБЛИЦЬ «ІМ'Я × КЛІТИНКИ» (01.01.2027): «Відвідуваність» і «Проби» заповнюються так само, як решта бланків:
+     «Заповнити» → форма → «Готово» → аркуш → «Виправити у формі». o: {title, nRyad, imena(), daty() | null, stovpci() → [{k, l, rz}], mit: ['', '+', …],
+     get(r, k), zapysaty(rows, daty), verkh: html, naVerkh(el), vidkryty()}. Нічого не надсилається. */
+  function forma(o) {
+    var pb = byId('p-b'), f = document.createElement('form'), R = [], D = [], bulo = false; f.className = 'card fm'; f.id = 'b-fm'; f.hidden = true; f.noValidate = true; f.autocomplete = 'off'; pb.appendChild(f);
+    var pole = function (l, a, v) { return '<label class="f"><span>' + l + '</span><input class="in" ' + a + ' value="' + esc(v || '') + '"></label>'; };
+    var iso = function (v) { var m = /^(\d{1,2})\.(\d{1,2})(?:\.(\d{4}))?$/.exec(v || ''); if (!m) return ''; var n = new Date(), y = m[3] || n.getFullYear() - (+m[2] >= 9 && n.getMonth() < 8 ? 1 : 0) + (+m[2] < 9 && n.getMonth() >= 8 ? 1 : 0); return y + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2); };
+    var stov = function () { return o.daty ? D.map(function (d, c) { return {k: c, l: d ? d.slice(0, 5) : 'сх. ' + (c + 1)}; }) : o.stovpci(); };
+    var ryadok = function (x, r) {
+      var n = 0, h = stov().map(function (s) { if (s.rz) return '<i class="fg-rz">' + esc(s.rz) + '</i>'; var v = x.m[s.k] || ''; if (v) n++; return '<button type="button" class="fg-k' + (v ? ' on' : '') + '" data-g="' + r + '|' + esc(String(s.k)) + '" title="' + esc(s.t || '') + '"><small>' + esc(s.l) + '</small><b>' + (esc(v) || '&nbsp;') + '</b></button>'; }).join('');
+      return '<div class="fm-r" data-r="' + r + '"><div class="fm-rh"><b>Юнак ' + (r + 1) + '</b>' + (R.length > 1 ? '<button type="button" data-del="' + r + '">Прибрати</button>' : '') + '</div>' + pole("Ім'я", 'data-im="' + r + '" maxlength="30" autocapitalize="words"', x.im) + (h ? '<div class="fg">' + h + '</div>' : '') + '</div>';
+    };
+    var mal = function () {
+      f.innerHTML = '<div class="fm-hd"><h2>' + esc(o.title) + '</h2><p>' + esc(o.lead) + ' Нічого нікуди не надсилається.</p></div><div class="fm-top">' + (o.verkh ? o.verkh() : '')
+        + pole('Гурток', 'data-top="b-hur" maxlength="40" placeholder="назва гуртка"', byId('b-hur').value) + pole('Курінь / станиця', 'data-top="b-kur" maxlength="80" placeholder="напр. станиця Гельсінкі"', byId('b-kur').value) + pole('Рік / місяці', 'data-top="b-rik" maxlength="30" placeholder="напр. 2026–2027"', byId('b-rik').value) + '</div>'
+        + (o.daty ? '<div class="fm-r"><div class="fm-rh"><b>Дати сходин</b></div><div class="fm-top">' + D.map(function (d, c) { return pole('Сходини ' + (c + 1), 'type="date" data-dt="' + c + '"', iso(d)); }).join('') + '</div>' + (D.length < o.nStov ? '<button class="btn fm-add" type="button" data-shche="d" style="margin-bottom:12px">Ще сходини</button>' : '') + '</div>' : '')
+        + R.map(ryadok).join('') + (R.length < o.nRyad ? '<button class="btn fm-add" type="button" data-shche="r">Ще юнак</button>' : '')
+        + '<div class="fm-dock"><button class="btn main" type="submit">Готово — показати аркуш</button><button class="btn" type="button" data-nazad>Назад</button></div>';
+    };
+    var zakryty = function () { pb.classList.remove('fm-on'); f.hidden = true; };
+    var vidkryty = function () {
+      zapovnyty(); var im = o.imena(), dd = o.daty ? o.daty() : []; D = []; R = [];
+      if (o.daty) { dd.forEach(function (d, i) { if (d) { for (; D.length < i;) D.push(''); D.push(d); } }); }
+      for (var r = 0; r < o.nRyad; r++) { var m = {}, ye = !!im[r]; (o.daty ? Array.apply(0, Array(o.nStov)).map(function (_, c) { return {k: c}; }) : o.stovpci()).forEach(function (s) { if (s.rz) return; var v = o.get(r, s.k); if (v) { m[s.k] = v; ye = true; if (o.daty) while (D.length <= s.k) D.push(''); } }); if (ye) { while (R.length < r) R.push({im: '', m: {}}); R.push({im: im[r] || '', m: m}); } }
+      if (o.daty && !D.length) D = ['']; if (!R.length) R = [{im: '', m: {}}];
+      mal(); pb.classList.add('fm-on'); f.hidden = false; f.scrollIntoView({block: 'start'});
+    };
+    f.addEventListener('input', function (e) { var t = e.target; if (t.dataset.top) byId(t.dataset.top).value = t.value; else if (t.dataset.im) R[+t.dataset.im].im = t.value.trim(); });
+    f.addEventListener('change', function (e) { var t = e.target; if (t.dataset.dt) { D[+t.dataset.dt] = t.value ? t.value.split('-').reverse().slice(0, 2).join('.') : ''; mal(); } else if (t.hasAttribute('data-v')) { o.zapysaty(R, D); o.naVerkh(t); vidkryty(); } });
+    f.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); e.target.blur(); } });
+    f.addEventListener('click', function (e) {
+      var g = e.target.closest('[data-g]'), d = e.target.closest('[data-del]'), s = e.target.closest('[data-shche]');
+      if (g) { var i = g.dataset.g.indexOf('|'), x = R[+g.dataset.g.slice(0, i)], k = g.dataset.g.slice(i + 1), v = o.mit[(o.mit.indexOf(x.m[k] || '') + 1) % o.mit.length]; if (v) x.m[k] = v; else delete x.m[k]; g.classList.toggle('on', !!v); g.querySelector('b').textContent = v || '\u00a0'; }
+      else if (d) { R.splice(+d.dataset.del, 1); mal(); }
+      else if (s) { if (s.dataset.shche === 'd') D.push(''); else R.push({im: '', m: {}}); mal(); if (s.dataset.shche === 'r') { var a = f.querySelectorAll('.fm-r'); a = a[a.length - 1]; a.scrollIntoView({block: 'start', behavior: 'smooth'}); a.querySelector('.in').focus({preventScroll: true}); } }
+      else if (e.target.closest('[data-nazad]')) { zakryty(); o.zapysaty(R, D); }
+    });
+    f.addEventListener('submit', function (e) { e.preventDefault(); zakryty(); byId('b-edit').checked = true; o.zapysaty(R, D); bulo = true; byId('b-fill-t').textContent = 'Виправити у формі'; byId('sheet').scrollIntoView({block: 'start'}); o.vidkryty(); });
+    byId('b-fill').addEventListener('click', vidkryty);
+    return {fix: function () { return bulo ? vidkryty : null; }};
+  }
   function kurinRiad(t) { var l = t == null ? kurin() : rozibKurin(t); if (!l.length) return '<span><i>Курінь / станиця</i><u></u></span>'; return l.map(function (k) { return '<span><i>' + esc(k.l) + '</i><u>' + esc(k.v) + '</u></span>'; }).join(''); }
   function kurinWord() { var l = kurin(); if (!l.length) return ' &nbsp;&nbsp; Курінь / станиця: ______________'; return l.map(function (k) { return ' &nbsp;&nbsp; ' + esc(k.l) + ': <b>' + esc(k.v) + '</b>'; }).join(''); }
 
-  window.Papir = {fit: fit, view: view, rozibKurin: rozibKurin, kurinRiad: kurinRiad, kurinWord: kurinWord, zapovnyty: zapovnyty, zKnyhy: zKnyhy, rikPl: rikPl};
+  window.Papir = {fit: fit, view: view, rozibKurin: rozibKurin, kurinRiad: kurinRiad, kurinWord: kurinWord, zapovnyty: zapovnyty, forma: forma, zKnyhy: zKnyhy, rikPl: rikPl};
 })();
 </script>
 <script>/* «Ця дата вже записана?» — СПІЛЬНЕ для «Відвідуваності» (vidviduvanist.html) і «Вхід виховника → Після сходин» (vykhovnyk.html). 13.11.2026.
@@ -1321,10 +1387,14 @@ var Vkhid = (function () {
   function otkryty(tap) {   // на телефоні «Переглянути» немає: торкаєшся аркуша — він відкривається на весь екран, готовий до вписування
     if (tap && !$('b-edit').checked) { $('b-edit').checked = true; zberegty(); malyuvaty(); }
     zberegty();
-    Papir.view({title: 'Відвідуваність', file: 'Відвідуваність', pages: [$('sheet')], live: true, print: () => $('b-print').click()});
+    Papir.view({title: 'Відвідуваність', file: 'Відвідуваність', pages: [$('sheet')], live: true, print: () => $('b-print').click(), fix: FM.fix()});
   }
   Papir.fit($('sheet').parentElement, {tipAt: $('sheet'), tip: 'Торкніться аркуша — він відкриється на весь екран: там можна вписати, надіслати PDF і надрукувати.', open: () => otkryty(true)});
   $('b-view').addEventListener('click', () => otkryty(false));
+  const optDo = (id, n) => { const o = [...$(id).options].map(x => +x.textContent); $(id).value = String(o.find(x => x >= n) || o[o.length - 1]); };
+  const FM = Papir.forma({title: 'Відвідуваність сходин', lead: 'Впишіть дати й імена, біля дати натискайте: + був, − не був, в — поважна причина.', nRyad: 22, nStov: 12, mit: MARKS,
+    imena: () => { zberegty(); return st.imena; }, daty: () => st.daty, get: (r, c) => st.m[r + ':' + c] || '', vidkryty: () => otkryty(false),
+    zapysaty: (R, D) => { st = {imena: R.map(x => x.im), daty: D.slice(), m: {}}; R.forEach((x, r) => Object.keys(x.m).forEach(c => { st.m[r + ':' + c] = x.m[c]; })); if (D.length > +$('b-skh').value) optDo('b-skh', D.length); if (R.length > +$('b-ryad').value) optDo('b-ryad', R.length); malyuvaty(); }});
 
   /* ---------- «Зразок» (20.11): той самий аркуш з вигаданим гуртком, «ЗРАЗОК» навскіс, пояснення під таблицею ---------- */
   (function () {
