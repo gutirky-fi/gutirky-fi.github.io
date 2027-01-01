@@ -2168,8 +2168,8 @@ window.Nazvy = (function () {
   }
   function pkUvaha(i) {
     const b = document.querySelector(`.pk-k[data-k="${i}"] .pk-u`); if (!b) return; const s = PK[i].h.reduce((a, x) => a + x, 0), n = Number($('z-p' + idx(PKR.n)).value) || 0;
-    b.hidden = !(n && s && s !== n); b.textContent = s > n ? `Голосів ${s}, а присутніх ${n}. Перевірте.` : `Голосів ${s} з ${n}. Ще ${n - s}.`;
-    document.querySelectorAll(`.pk-k[data-k="${i}"] [data-pk="+"]`).forEach(q => { q.disabled = pkZamok || !!(n && s >= n); });   // більше голосів, ніж присутніх, не натиснути (власник 01.01.2027)
+    b.hidden = n ? !s || s === n : pkZamok; b.textContent = !n ? 'Щоб голосувати, впишіть угорі, скільки присутніх.' : s > n ? `Голосів ${s}, а присутніх ${n}. Перевірте.` : `Голосів ${s} з ${n}. Ще ${n - s}.`;
+    document.querySelectorAll(`.pk-k[data-k="${i}"] [data-pk="+"]`).forEach(q => { q.disabled = pkZamok || s >= n; });   // більше голосів, ніж присутніх, не натиснути (власник 01.01.2027)
     document.querySelectorAll(`.pk-k[data-k="${i}"] [data-pk="-"]`).forEach(q => { q.disabled = pkZamok || !PK[i].h[+q.dataset.j]; });
   }
   function pkMal() {
