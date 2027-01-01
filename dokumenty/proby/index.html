@@ -1144,7 +1144,17 @@ if(k)document.documentElement.classList.add('samvh','rano');}catch(x){}})();</sc
     ovr.querySelector('.pv-x').focus();
   }
 
-  window.Papir = {fit: fit, view: view};
+  /* «Курінь» у бланках (01.01.2027): рядок з'являється сам, коли виховник впише його в книзі — «Налаштування» → «Курінь / станиця».
+     Порожньо — рядка немає ніде. «станиця Гельсінкі» → «Станиця: Гельсінкі»; «курінь ч. 5, станиця Гельсінкі» → обидва. Пам'ятає vkhid.js, коли телефон звертається до книги. */
+  function rozibKurin(t) {   // перед «станиця» чи «курінь» — новий рядок; без слова — це курінь
+    return String(t || '').split(/\s*[,;\/·]\s*(?=(?:станиця|курінь)\s)/i).map(function (x) { x = x.trim(); var m = /^(станиця|курінь)\s*:?\s+(.+)$/i.exec(x); return !x ? null : m ? {l: m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase(), v: m[2]} : {l: 'Курінь', v: x}; })
+      .filter(Boolean).sort(function (a, b) { return a.l < b.l ? -1 : a.l > b.l ? 1 : 0; });
+  }
+  function kurin() { try { var q = JSON.parse(localStorage.getItem('dokumenty:kurin')); return q && q.a === localStorage.getItem('dokumenty:pryimach') ? rozibKurin(q.n) : []; } catch (x) { return []; } }
+  function kurinRiad() { return kurin().map(function (k) { return '<span><i>' + esc(k.l) + '</i><u>' + esc(k.v) + '</u></span>'; }).join(''); }
+  function kurinWord() { return kurin().map(function (k) { return ' &nbsp;&nbsp; ' + esc(k.l) + ': <b>' + esc(k.v) + '</b>'; }).join(''); }
+
+  window.Papir = {fit: fit, view: view, rozibKurin: rozibKurin, kurinRiad: kurinRiad, kurinWord: kurinWord};
 })();
 </script>
 <script>/* Вибір точок проби кнопками — СПІЛЬНЕ для «Проб» (proby.html) і «Вхід виховника → Прийшов, перейшов, пішов → Що вже має» (vykhovnyk.html). 14.11.2026.
@@ -1301,7 +1311,7 @@ var Vkhid = (function () {
     var chyt = function () { var p = js(sessionStorage, KP); return p && p.a === u && p.k === t.kod ? p : null; };
     if (!/^(imena|perevirka|posady|proby|probyKopiia|stan|den|spysok|nazvy|nomery|vmilosti|kalendar|kalSpilne|hroshi|vnesky|vytiah|kasa|novi|zvit|zvity|uchasnyky|vypadky|bachyv|zavdannia)$/.test(t.dija)) { var p0 = js(sessionStorage, KP); if (p0) { delete p0.proby; if (/^(uchasnyk|posadaZminyty)$/.test(t.dija)) delete p0.imena; pysh(sessionStorage, KP, p0); } }
     var knyha = function () { return f0(u, Object.assign({}, o, {body: JSON.stringify(t)})).then(function (r) { return r.clone().json().then(function (v) {
-      if (!v) return r; if (v.znak) pysh(localStorage, KZ, {a: u, z: v.znak});
+      if (!v) return r; if (v.ok && typeof v.kurin === 'string') pysh(localStorage, 'dokumenty:kurin', v.kurin ? {a: u, n: v.kurin} : null); if (v.znak) pysh(localStorage, KZ, {a: u, z: v.znak});
       if (v.vkhidZakryto) dispatchEvent(new CustomEvent('knyha:zakryto'));
       if (v.ok && MISH.test(t.dija) && (t.dija === 'proby' || t.dija === 'kalendar' || v.rol === 'd' || v.rol === 'v')) { var p = chyt() || {a: u, k: t.kod}; p[t.dija] = {t: Date.now(), v: v}; delete p[t.dija].v.znak; delete p[t.dija].v.vkhidZakryto; if (t.dija === 'imena' || p.imena) pysh(sessionStorage, KP, p); }
       if (!v.ok && /Невірний код/.test(v.pomylka || '')) {   // код змінили — старого більше не пробуємо
@@ -1380,7 +1390,7 @@ var Vkhid = (function () {
   function bArkush(o) {   // o: {pr, n, ce, hur, st, zap, dod} — той самий аркуш і для бланка, і для «Зразка»
     const {pr, n, ce} = o, bst = o.st, M = META[pr] || {}, hur = esc(o.hur), rr = bRyadky(pr);
     let h = `<header class="hd"><div class="hl"><div class="kind">Діловодство гуртка<span class="for">веде заступник</span></div><h3>Проби — хто які точки має</h3><div class="sub">${esc(nazvaPr(pr))}${M.dzherelo ? ' · точки з бланка: ' + esc(M.dzherelo) : ' · бланка ще немає — точки впишіть самі'}</div></div><img src="${EMB}" alt=""></header>
-      <div class="sh-f"><span><i>Гурток</i><u>${hur}</u></span><span><i>Курінь</i><u></u></span><span><i>Рік</i><u></u></span></div>
+      <div class="sh-f"><span><i>Гурток</i><u>${hur}</u></span>${Papir.kurinRiad()}<span><i>Рік</i><u></u></span></div>
       <table class="pg"><colgroup><col style="width:7%"><col style="width:${n > 10 ? 29 : 33}%">${'<col>'.repeat(n)}</colgroup>
       <thead><tr><th>Точка</th><th style="text-align:left">Що (коротко; повністю — на бланку)</th>`;
     for (let c = 0; c < n; c++) h += `<th data-i="${c}"${ce}>${esc(bst.imena[c] || '')}</th>`;
@@ -1444,7 +1454,7 @@ var Vkhid = (function () {
       table.pg{border-collapse:collapse;width:100%}table.pg th,table.pg td{border:1px solid #cfd5dc;height:13pt;text-align:center;font-size:8.5pt}
       table.pg thead th{background:#f9e6ea;font-weight:bold}td.s{text-align:left}td.k{font-weight:bold}tr.rz td{background:#f3f4f6;text-align:left;font-weight:bold;font-size:7.5pt;text-transform:uppercase}`;
     const top = `<div class="kind">Діловодство гуртка · веде заступник</div><h3>Проби — хто які точки має</h3><p class="sub">${esc(nazvaPr(pr))}</p>
-      <p>Гурток: <b>${esc($('b-hur').value.trim()) || '______________________'}</b> &nbsp;&nbsp; Курінь: ______________________ &nbsp;&nbsp; Рік: __________</p>`;
+      <p>Гурток: <b>${esc($('b-hur').value.trim()) || '______________________'}</b>${Papir.kurinWord()} &nbsp;&nbsp; Рік: __________</p>`;
     const foot = `<p class="ft">✓ — точку підписано на бланку юнака. Офіційний бланк проби — головний. · Пласт у Фінляндії · бібліотека гутірок</p>`;
     return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Проби</title><style>${css}</style></head><body><div class="Section1">${top}${sh.querySelector('table.pg').outerHTML}${foot}</div></body></html>`;
   }

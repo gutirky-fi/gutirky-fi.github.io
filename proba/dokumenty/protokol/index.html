@@ -1285,7 +1285,17 @@ if(k)document.documentElement.classList.add('samvh','rano');}catch(x){}})();</sc
     ovr.querySelector('.pv-x').focus();
   }
 
-  window.Papir = {fit: fit, view: view};
+  /* «Курінь» у бланках (01.01.2027): рядок з'являється сам, коли виховник впише його в книзі — «Налаштування» → «Курінь / станиця».
+     Порожньо — рядка немає ніде. «станиця Гельсінкі» → «Станиця: Гельсінкі»; «курінь ч. 5, станиця Гельсінкі» → обидва. Пам'ятає vkhid.js, коли телефон звертається до книги. */
+  function rozibKurin(t) {   // перед «станиця» чи «курінь» — новий рядок; без слова — це курінь
+    return String(t || '').split(/\s*[,;\/·]\s*(?=(?:станиця|курінь)\s)/i).map(function (x) { x = x.trim(); var m = /^(станиця|курінь)\s*:?\s+(.+)$/i.exec(x); return !x ? null : m ? {l: m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase(), v: m[2]} : {l: 'Курінь', v: x}; })
+      .filter(Boolean).sort(function (a, b) { return a.l < b.l ? -1 : a.l > b.l ? 1 : 0; });
+  }
+  function kurin() { try { var q = JSON.parse(localStorage.getItem('dokumenty:kurin')); return q && q.a === localStorage.getItem('dokumenty:pryimach') ? rozibKurin(q.n) : []; } catch (x) { return []; } }
+  function kurinRiad() { return kurin().map(function (k) { return '<span><i>' + esc(k.l) + '</i><u>' + esc(k.v) + '</u></span>'; }).join(''); }
+  function kurinWord() { return kurin().map(function (k) { return ' &nbsp;&nbsp; ' + esc(k.l) + ': <b>' + esc(k.v) + '</b>'; }).join(''); }
+
+  window.Papir = {fit: fit, view: view, rozibKurin: rozibKurin, kurinRiad: kurinRiad, kurinWord: kurinWord};
 })();
 </script>
 <script>/* Внески: СПІЛЬНА логіка Каси (forma.html) і «Вхід виховника → Після сходин» (vykhovnyk.html). 12.11.2026.
@@ -1550,7 +1560,7 @@ var Vkhid = (function () {
     var chyt = function () { var p = js(sessionStorage, KP); return p && p.a === u && p.k === t.kod ? p : null; };
     if (!/^(imena|perevirka|posady|proby|probyKopiia|stan|den|spysok|nazvy|nomery|vmilosti|kalendar|kalSpilne|hroshi|vnesky|vytiah|kasa|novi|zvit|zvity|uchasnyky|vypadky|bachyv|zavdannia)$/.test(t.dija)) { var p0 = js(sessionStorage, KP); if (p0) { delete p0.proby; if (/^(uchasnyk|posadaZminyty)$/.test(t.dija)) delete p0.imena; pysh(sessionStorage, KP, p0); } }
     var knyha = function () { return f0(u, Object.assign({}, o, {body: JSON.stringify(t)})).then(function (r) { return r.clone().json().then(function (v) {
-      if (!v) return r; if (v.znak) pysh(localStorage, KZ, {a: u, z: v.znak});
+      if (!v) return r; if (v.ok && typeof v.kurin === 'string') pysh(localStorage, 'dokumenty:kurin', v.kurin ? {a: u, n: v.kurin} : null); if (v.znak) pysh(localStorage, KZ, {a: u, z: v.znak});
       if (v.vkhidZakryto) dispatchEvent(new CustomEvent('knyha:zakryto'));
       if (v.ok && MISH.test(t.dija) && (t.dija === 'proby' || t.dija === 'kalendar' || v.rol === 'd' || v.rol === 'v')) { var p = chyt() || {a: u, k: t.kod}; p[t.dija] = {t: Date.now(), v: v}; delete p[t.dija].v.znak; delete p[t.dija].v.vkhidZakryto; if (t.dija === 'imena' || p.imena) pysh(sessionStorage, KP, p); }
       if (!v.ok && /Невірний код/.test(v.pomylka || '')) {   // код змінили — старого більше не пробуємо
@@ -1680,7 +1690,7 @@ window.Nazvy = (function () {
 <script>
 (function () {
   'use strict';
-  const K = {"t": "Протокол", "hand": "що обговорили й що вирішили", "who": "Веде <b>писар<\/b> (Правильник УПЮ ч. I, п. 3.4.3) — на сходинах і на гуртковій раді. Рішення гурткової ради — відкритим голосуванням, більшістю; набирають сили після згоди впорядника (п. 3.2.1, переказ).", "posada": "писар", "arkush": "Протоколи", "fail": "Protokol", "forma": "Протокол", "blank": {"t": "Протокол", "sub": "Сходини · гурткова рада", "vyd": "storinka", "pola": [["Дата", ""], ["Вид", "сходини / гурткова рада"], ["№", ""], ["Присутніх", ""]], "bloky": [["Питання", 8, "порядок денний — по пунктах"], ["Рішення", 15, "що вирішили; хто відповідає й до коли"], ["Голосування (за/проти/утрим.)", 2, "для рішень гурткової ради"]], "pidpysy": ["Писар", "Гуртковий", "Згода впорядника (так / ні)"]}, "polia": [{"h": "Дата", "typ": "date", "req": true, "para": true}, {"h": "Вид", "typ": "spysok", "opt": ["сходини", "гурткова рада"], "req": true}, {"h": "№", "l": "№ протоколу", "typ": "num", "ph": "напр. 3", "para": true}, {"h": "Присутніх", "typ": "num", "ph": "скільки було, напр. 7"}, {"h": "Питання", "typ": "area", "req": true, "ph": "1. Зимова мандрівка\n2. Внески", "pidk": "Порядок денний — кожне питання з нового рядка."}, {"h": "Рішення", "typ": "area", "ph": "1. Йдемо 17.01 — веде Олесь\n2. Внесок до 01.12"}, {"h": "Голосування (за/проти/утрим.)", "l": "Голосування", "ph": "за / проти / утрималися — напр. 6/0/0", "pidk": "Для рішень гурткової ради. На сходинах можна лишити порожнім."}, {"h": "Згода впорядника", "typ": "spysok", "opt": ["так", "ні", "чекає"], "para": true, "pidk": "Рішення ради набирають сили після згоди."}, {"h": "Писар", "typ": "imya"}], "pidsumok": "Вид", "povtor": "Одні сходини чи рада — один протокол: якщо за цю дату такий уже є, ви побачите це вище й зможете виправити.", "kudy": ["Аркуш <b>«Протоколи»<\/b> книги гуртка — один рядок на протокол.", "Ключ — дата й вид: сходини й рада того самого дня — два різні протоколи.", "Сайт нічого не зберігає — лише передає."], "kliuch": ["Дата", "Вид"], "demo": {"2026-11-05|сходини": {"khto": "Мирося", "dani": {"№": "11", "Присутніх": "6", "Питання": "1. Весняний табір\n2. Внески за листопад", "Рішення": "Їдемо на табір у травні — список виряду готує Соломія до 20.11.", "Писар": "Мирося"}}, "2026-09-12|гурткова рада": {"khto": "Мирося", "zatv": true, "dani": {"№": "1", "Присутніх": "6", "Питання": "вибір проводу; річний план", "Рішення": "гуртковий — Олесь; план прийнято", "Голосування (за/проти/утрим.)": "6/0/0", "Згода впорядника": "так", "Писар": "Мирося"}}}, "yak": [["Коли писати протокол", "Лише коли гурток щось вирішив. Що робили на сходинах — це документ «Сходини» (веде гуртковий), не протокол."], ["Вирішили щось на сходинах", "«Вид» — сходини. «Питання» — про що говорили, кожне з нового рядка; «Рішення» — що вирішили, хто відповідає й до коли."], ["Гурткова рада", "Щонайменше раз на рік: обирає провід і затверджує план праці. Протокол — завжди. «Голосування» — за / проти / утрималися (напр. 6/0/1)."], ["Згода впорядника", "Рішення ради діють лише після згоди впорядника: поки він не погодив — «чекає»."], ["Сходини й рада в один день", "Це два окремі протоколи."], ["За цю дату протокол уже є", "Форма покаже, що записано: виправляєте той самий. Затверджений виховником — закритий."]], "zrazok": {"hur": "Лелеки", "rik": "2026–2027", "pola": {"Дата": "14.11.2026", "Вид": "гурткова рада", "№": "3", "Присутніх": "7"}, "bloky": {"Питання": "1. Зимова мандрівка\n2. Внески на друге півріччя", "Рішення": "1. Йдемо в мандрівку 17.01.2027 — веде Олесь, план безпеки до 10.01.\n2. Внесок 20 € за півріччя — сплатити до 01.12, нагадує Дана.", "Голосування (за/проти/утрим.)": "1. — 6/0/1   2. — 7/0/0"}, "poyasn": [["Питання", "кожне з нового рядка, з номером."], ["Рішення", "під тим самим номером: що, хто, до коли."], ["Згода впорядника", "підпис унизу; до нього рішення ради — «чекає»."]]}, "kartky": {"p": "Питання", "r": "Рішення", "h": "Голосування (за/проти/утрим.)", "n": "Присутніх"}};
+  const K = {"t": "Протокол", "hand": "що обговорили й що вирішили", "who": "Веде <b>писар<\/b> (Правильник УПЮ ч. I, п. 3.4.3) — на сходинах і на гуртковій раді. Рішення гурткової ради — відкритим голосуванням, більшістю; набирають сили після згоди впорядника (п. 3.2.1, переказ).", "posada": "писар", "arkush": "Протоколи", "fail": "Protokol", "forma": "Протокол", "blank": {"t": "Протокол", "sub": "Сходини · гурткова рада", "vyd": "storinka", "pola": [["Дата", ""], ["Вид", "сходини / гурткова рада"], ["№", ""], ["Присутніх", ""]], "bloky": [["Обговорення", 5, "коротко, що говорили, — за потреби"]], "pidpysy": ["Писар", "Гуртковий", "Згода впорядника (так / ні)"], "tabl": {"r": 8, "odyn": "Питання"}}, "polia": [{"h": "Дата", "typ": "date", "req": true, "para": true}, {"h": "Вид", "typ": "spysok", "opt": ["сходини", "гурткова рада"], "req": true}, {"h": "№", "l": "№ протоколу", "typ": "num", "ph": "напр. 3", "para": true}, {"h": "Присутніх", "typ": "num", "ph": "скільки було, напр. 7"}, {"h": "Питання", "typ": "area", "req": true, "ph": "1. Зимова мандрівка\n2. Внески", "pidk": "Порядок денний — кожне питання з нового рядка."}, {"h": "Рішення", "typ": "area", "ph": "1. Йдемо 17.01 — веде Олесь\n2. Внесок до 01.12"}, {"h": "Голосування (за/проти/утрим.)", "l": "Голосування", "ph": "за / проти / утрималися — напр. 6/0/0", "pidk": "Для рішень гурткової ради. На сходинах можна лишити порожнім."}, {"h": "Згода впорядника", "typ": "spysok", "opt": ["так", "ні", "чекає"], "para": true, "pidk": "Рішення ради набирають сили після згоди."}, {"h": "Писар", "typ": "imya"}], "pidsumok": "Вид", "povtor": "Одні сходини чи рада — один протокол: якщо за цю дату такий уже є, ви побачите це вище й зможете виправити.", "kudy": ["Аркуш <b>«Протоколи»<\/b> книги гуртка — один рядок на протокол.", "Ключ — дата й вид: сходини й рада того самого дня — два різні протоколи.", "Сайт нічого не зберігає — лише передає."], "kliuch": ["Дата", "Вид"], "demo": {"2026-11-05|сходини": {"khto": "Мирося", "dani": {"№": "11", "Присутніх": "6", "Питання": "1. Весняний табір\n2. Внески за листопад", "Рішення": "Їдемо на табір у травні — список виряду готує Соломія до 20.11.", "Писар": "Мирося"}}, "2026-09-12|гурткова рада": {"khto": "Мирося", "zatv": true, "dani": {"№": "1", "Присутніх": "6", "Питання": "вибір проводу; річний план", "Рішення": "гуртковий — Олесь; план прийнято", "Голосування (за/проти/утрим.)": "6/0/0", "Згода впорядника": "так", "Писар": "Мирося"}}}, "yak": [["Коли писати протокол", "Лише коли гурток щось вирішив. Що робили на сходинах — це документ «Сходини» (веде гуртковий), не протокол."], ["Вирішили щось на сходинах", "«Вид» — сходини. «Питання» — про що говорили, кожне з нового рядка; «Рішення» — що вирішили, хто відповідає й до коли."], ["Гурткова рада", "Щонайменше раз на рік: обирає провід і затверджує план праці. Протокол — завжди. «Голосування» — за / проти / утрималися (напр. 6/0/1)."], ["Згода впорядника", "Рішення ради діють лише після згоди впорядника: поки він не погодив — «чекає»."], ["Сходини й рада в один день", "Це два окремі протоколи."], ["За цю дату протокол уже є", "Форма покаже, що записано: виправляєте той самий. Затверджений виховником — закритий."]], "zrazok": {"hur": "Лелеки", "rik": "2026–2027", "pola": {"Дата": "10.01.2027", "Вид": "гурткова рада", "№": "3", "Присутніх": "7"}, "ryadky": [{"Питання": "Спільні вмілості", "Що вирішили": "Кераміка й Скелелазіння", "За": "7", "Проти": "0", "Утрим.": "0"}, {"Питання": "План на півріччя", "Що вирішили": "Затвердили, 12 подій. Вписує Олесь до 17.01", "За": "5", "Проти": "1", "Утрим.": "1"}], "bloky": {"Обговорення": "Ярко пропонував ще лижі — повернемось до цього в лютому."}, "poyasn": [["Одне питання — один рядок", "поруч — що вирішили й голоси."], ["Голоси", "разом не більше, ніж присутніх."], ["Згода впорядника", "підпис унизу; до нього рішення ради — «чекає»."]]}, "kartky": {"p": "Питання", "r": "Рішення", "h": "Голосування (за/проти/утрим.)", "n": "Присутніх"}, "stovpci": [["Питання", 30], ["Що вирішили", 42], ["За", 7.5], ["Проти", 8], ["Утрим.", 9]]};
   const $ = id => document.getElementById(id);
   const DEMO = true || /[?&]demo\b/.test(location.search);
   /* Відкрито з «Вхід виховника → Гроші й майно» (?v, 14.11): зелений колір виховника, «← До вибору», вхід без повторного коду
@@ -1722,12 +1732,12 @@ window.Nazvy = (function () {
   } else if (B.r) $('b-ryad').value = String(B.r);
   function zberegty() { $('sheet').querySelectorAll('[data-k]').forEach(td => { const v = (td.classList.contains('ln') ? td.innerText : td.textContent).trim(); if (v) st[td.dataset.k] = v; else delete st[td.dataset.k]; }); }
   function shapka(v) {
-    v = v || {hur: $('b-hur').value.trim(), rik: $('b-rik').value.trim(), st};
+    const kr = v ? '' : Papir.kurinRiad(); v = v || {hur: $('b-hur').value.trim(), rik: $('b-rik').value.trim(), st};
     return `<header class="hd"><div class="hl"><div class="kind">Діловодство гуртка<span class="for">веде ${esc(K.posada)}</span></div><h3>${esc(B.t)}</h3><div class="sub">${esc(B.sub)}</div></div><img src="${EMB}" alt="Пластова лілея"></header>
-      <div class="sh-f"><span><i>Гурток</i><u>${esc(v.hur)}</u></span><span><i>Курінь</i><u>${esc(v.st.kur || '')}</u></span><span><i>Рік / місяці</i><u>${esc(v.rik)}</u></span></div>`;
+      <div class="sh-f"><span><i>Гурток</i><u>${esc(v.hur)}</u></span>${kr}<span><i>Рік / місяці</i><u>${esc(v.rik)}</u></span></div>`;
   }
   const pidpys = (s = st) => `<div class="sh-sig"><div class="leg">${esc(B.leg || '')}</div><div class="sig"><div>Записав <span>${esc(s.zap || '')}</span></div><div>Перевірив виховник <span></span></div></div></div>`;
-  const pidval = () => `<footer class="ft"><span><b>Пласт у Фінляндії</b> · бібліотека гутірок</span><span>Робочий бланк · ті самі ${PORT ? 'поля' : 'стовпці'}, що в аркуші «${esc(K.arkush)}» книги гуртка</span></footer>`;
+  const pidval = () => `<footer class="ft"><span><b>Пласт у Фінляндії</b> · бібліотека гутірок</span><span>Робочий бланк · ${K.planDni || B.tabl ? 'для аркуша' : 'ті самі ' + (PORT ? 'поля' : 'стовпці') + ', що в аркуші'} «${esc(K.arkush)}» книги гуртка</span></footer>`;
   function tablytsia(ce, s0, R0) {
     const R = R0 || +$('b-ryad').value, st0 = s0 || st;
     let h = `<table class="grid${B.tisno ? ' tisno' : ''}"><colgroup><col style="width:3.5%">${S.map(s => `<col style="width:${s[1]}%">`).join('')}</colgroup><thead><tr><th style="text-align:center">№</th>`
@@ -1741,6 +1751,7 @@ window.Nazvy = (function () {
   function storinka(ce, ceL, s0) {
     const v = k => esc((s0 || st)[k] || '');
     return `<div class="pf">${B.pola.map(([h, ph]) => `<div><i>${esc(h)}${ph ? ' · ' + esc(ph) : ''}</i><u data-k="f:${esc(h)}"${ce}>${v('f:' + h)}</u></div>`).join('')}</div>`
+      + (B.tabl ? tablytsia(ce, s0, B.tabl.r) : '')   // протокол: питання — рядками, поруч рішення й голоси (01.01.2027)
       + B.bloky.map(([h, n, ph]) => `<div class="pb"><h4>${esc(h)}${ph ? `<small>${esc(ph)}</small>` : ''}</h4><div class="ln" style="--n:${n}" data-k="b:${esc(h)}"${ceL}>${v('b:' + h)}</div></div>`).join('')
       + `<div class="psig">${B.pidpysy.map(x => `<div><span></span>${esc(x)}</div>`).join('')}</div>`;
   }
@@ -1787,8 +1798,8 @@ window.Nazvy = (function () {
      «Заповнити» → великі поля (скільки треба рядків) → з них складається той самий аркуш → «Виправити у формі»
      повертає назад з уже вписаним; дрібне — дотиком на аркуші. Дані — ті самі st, що й «Заповнити тут»: нічого не губиться.
      Текст на аркуші виводиться одним способом, тож шрифт і розмір однакові. Нічого не надсилається. */
-  const ROPT = [...$('b-ryad').options].map(o => +o.value), RMAX = Math.max(...ROPT);
-  const PL = h => (K.polia || []).find(p => p.h === h) || (K.polia || []).find(p => h.startsWith(p.h) || p.h.startsWith(h)) || {h};
+  const ROPT = [...$('b-ryad').options].map(o => +o.value), RMAX = B.tabl ? B.tabl.r : Math.max(...ROPT), RY = !PORT || !!B.tabl;
+  const PL = h => (K.polia || []).find(p => p.h === h) || (K.polia || []).find(p => p.l === h && p.typ !== 'spysok' && !p.vydy) || (/^(За|Проти|Утрим\.)$/.test(h) ? {h, typ: 'num'} : B.tabl && S.some(s => s[0] === h) ? {h, typ: 'area'} : 0) || (K.polia || []).find(p => h.startsWith(p.h) || p.h.startsWith(h)) || {h};
   const fmDd = v => /^\d{4}-\d\d-\d\d$/.test(v || '') ? v.split('-').reverse().join('.') : (v || '');
   const ddIso = v => { const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec((v || '').trim()); return m ? m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : (v ? null : ''); };
   const IC_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -1819,22 +1830,23 @@ window.Nazvy = (function () {
   function fmMalyuvaty() {
     const top = [['b-hur', 'Гурток', $('b-hur').value, 'назва гуртка'], ['b-rik', 'Рік / місяці', $('b-rik').value, 'напр. 2026–2027']];
     document.querySelector('.fm-top').innerHTML = top.map(([id, l, v, ph]) => `<label class="f"><span>${l}</span><input class="in" data-top="${id}" maxlength="40" value="${esc(v)}" placeholder="${ph}"></label>`).join('')
-      + `<label class="f"><span>Курінь</span><input class="in" data-fk="kur" maxlength="40" value="${esc(st.kur || '')}" placeholder="якщо гурток у курені"><small>Гурток не в курені — лишіть порожнім.</small></label>`
       + (PORT ? '' : `<label class="f"><span>Записав (ім'я)</span><input class="in" data-fk="zap" maxlength="40" value="${esc(st.zap || '')}" placeholder="хто заповнив"><small>«Перевірив виховник» — підпис рукою на папері.</small></label>`);
     if (PORT) {
-      $('b-fm-ryad').innerHTML = B.pola.map(([h, ph]) => fmPole(Object.assign({ph}, PL(h), {l: h}), 'f:' + h, st['f:' + h] || '')).join('')
+      const ryad = B.tabl ? fmRyady() : ''; $('b-fm-ryad').innerHTML = B.pola.map(([h, ph]) => fmPole(Object.assign({ph}, PL(h), {l: h}), 'f:' + h, st['f:' + h] || '')).join('') + ryad
         + B.bloky.map(([h, n, ph]) => fmPole(Object.assign({}, PL(h), {typ: 'area', ph, l: h}), 'b:' + h, st['b:' + h] || '')).join('');
-      $('b-fm-add').hidden = true;
-      return;
+      fmAdd(); return;
     }
-    $('b-fm-ryad').innerHTML = fmRows.map((row, r) => `<div class="fm-r" data-r="${r}"><div class="fm-rh"><b>Рядок ${r + 1}</b>${fmRows.length > 1 ? `<button type="button" data-del="${r}">${IC_X}Прибрати</button>` : ''}</div>`
-      + FCOLS.map(([s, c]) => s[2] ? fmPole(Object.assign({}, PL(s[0]), {ph: 'можна не писати'}), r + ':' + c, row[c], s[0] + ' (необов\'язково)') : fmPole(PL(s[0]), r + ':' + c, row[c], (PL(s[0]).l || s[0]))).join('') + `</div>`).join('');
-    const add = $('b-fm-add'); add.hidden = false; add.disabled = fmRows.length >= RMAX;
-    add.querySelector('span').textContent = add.disabled ? `На аркуші вміщається ${RMAX} рядків` : 'Ще рядок';
+    $('b-fm-ryad').innerHTML = fmRyady(); fmAdd();
+  }
+  function fmRyady() { return fmRows.map((row, r) => `<div class="fm-r" data-r="${r}"><div class="fm-rh"><b>${B.tabl ? B.tabl.odyn : 'Рядок'} ${r + 1}</b>${fmRows.length > 1 ? `<button type="button" data-del="${r}">${IC_X}Прибрати</button>` : ''}</div>`
+      + FCOLS.map(([s, c]) => s[2] ? fmPole(Object.assign({}, PL(s[0]), {ph: 'можна не писати'}), r + ':' + c, row[c], s[0] + ' (необов\'язково)') : fmPole(PL(s[0]), r + ':' + c, row[c], (PL(s[0]).l || s[0]))).join('') + `</div>`).join(''); }
+  function fmAdd() {
+    const add = $('b-fm-add'); add.hidden = !RY; if (!RY) return; add.disabled = fmRows.length >= RMAX;
+    add.querySelector('span').textContent = add.disabled ? `На аркуші вміщається ${RMAX} рядків` : B.tabl ? 'Ще питання' : 'Ще рядок';
   }
   function fmVidkryty() {
     zberegty();   // дрібні виправлення, зроблені на аркуші, теж ідуть у форму
-    if (!PORT) { fmZibraty(); if (!fmRows.length) fmRows = [S.map(() => '')]; }
+    if (RY) { fmZibraty(); if (!fmRows.length) fmRows = [S.map(() => '')]; }
     $('b-fm-h').textContent = B.t;
     const au = S.filter(s => s[2]).map(s => '«' + s[0] + '»');
     $('b-fm-auto').hidden = !au.length;
@@ -1861,7 +1873,7 @@ window.Nazvy = (function () {
   $('b-fm-add').addEventListener('click', () => {
     if (fmRows.length >= RMAX) return;
     fmRows.push(S.map(() => '')); fmMalyuvaty();
-    const r = $('b-fm-ryad').lastElementChild; r.scrollIntoView({block: 'start', behavior: 'smooth'}); const i = r.querySelector('.in'); if (i) i.focus({preventScroll: true});
+    const r = [...$('b-fm-ryad').querySelectorAll('.fm-r')].pop(); r.scrollIntoView({block: 'start', behavior: 'smooth'}); const i = r.querySelector('.in'); if (i) i.focus({preventScroll: true});
   });
   $('b-fm-back').addEventListener('click', () => { fmZakryty(); malyuvaty(); });
   function fmHotovo() {
@@ -1890,17 +1902,17 @@ window.Nazvy = (function () {
       table.grid thead th{background:#f9e6ea;font-weight:bold;height:auto}td.au{background:#f3f4f6}td.n{text-align:center;color:#5f6873}`;
     const v = id => esc($(id).value.trim());
     const top = `<table style="width:100%;border-bottom:2.2pt solid #c8284a"><tr><td><div class="kind">Діловодство гуртка · веде ${esc(K.posada)}</div><h3>${esc(B.t)}</h3><div class="sub">${esc(B.sub)}</div></td></tr></table>
-      <p>Гурток: <b>${v('b-hur') || '______________________'}</b> &nbsp;&nbsp; Курінь: ______________________ &nbsp;&nbsp; Рік / місяці: <b>${v('b-rik') || '__________'}</b></p>`;
+      <p>Гурток: <b>${v('b-hur') || '______________________'}</b>${Papir.kurinWord()} &nbsp;&nbsp; Рік / місяці: <b>${v('b-rik') || '__________'}</b></p>`;
     if (PORT) {
       const sg = x => esc(st[x] || '');
       const pf = `<table style="width:100%;margin-top:6pt"><tr>${B.pola.map(([h]) => `<td style="padding-right:12pt;vertical-align:bottom"><span style="color:#5f6873;font-size:8.5pt">${esc(h)}</span><div style="border-bottom:1px solid #cfd5dc;height:16pt;font-weight:bold">${sg('f:' + h)}</div></td>`).join('')}</tr></table>`;
       const bl = B.bloky.map(([h, n]) => { const t = st['b:' + h]; return `<p class="bh">${esc(h)}</p>` + (t ? `<p>${esc(t).replace(/\n/g, '<br>')}</p>` : '') + `<table class="ln">${'<tr><td>&nbsp;</td></tr>'.repeat(t ? 1 : n)}</table>`; }).join('');
       const sig = `<table style="width:100%;margin-top:26pt"><tr>${B.pidpysy.map(x => `<td style="width:33%;padding-right:16pt"><div style="border-bottom:1px solid #999;height:24pt"></div><span style="font-size:8.5pt;color:#5f6873">${esc(x)}</span></td>`).join('')}</tr></table>`;
-      const ft = `<p class="ft"><b>Пласт у Фінляндії</b> · бібліотека гутірок &nbsp;·&nbsp; Робочий бланк · ті самі поля, що в аркуші «${esc(K.arkush)}» книги гуртка</p>`;
-      return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(K.t)}</title><style>${css}</style></head><body><div class="Section1">${top}${pf}${bl}${sig}${ft}</div></body></html>`;
+      const ft = `<p class="ft"><b>Пласт у Фінляндії</b> · бібліотека гутірок &nbsp;·&nbsp; Робочий бланк · для аркуша «${esc(K.arkush)}» книги гуртка</p>`;
+      return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(K.t)}</title><style>${css}</style></head><body><div class="Section1">${top}${pf}${B.tabl ? '<p></p>' + sh.querySelector('table.grid').outerHTML : ''}${bl}${sig}${ft}</div></body></html>`;
     }
     const grid = sh.querySelector('table.grid').outerHTML.replace(/<th class="au">([^<]*)<\/th>/g, '<th class="au">$1 (авто)</th>');
-    const foot = `<p>${esc(B.leg || '')} &nbsp;&nbsp;&nbsp; Записав: ______________ &nbsp;&nbsp; Перевірив виховник: ______________</p><p class="ft"><b>Пласт у Фінляндії</b> · бібліотека гутірок &nbsp;·&nbsp; Робочий бланк · ті самі стовпці, що в аркуші «${esc(K.arkush)}» книги гуртка</p>`;
+    const foot = `<p>${esc(B.leg || '')} &nbsp;&nbsp;&nbsp; Записав: ______________ &nbsp;&nbsp; Перевірив виховник: ______________</p><p class="ft"><b>Пласт у Фінляндії</b> · бібліотека гутірок &nbsp;·&nbsp; Робочий бланк · ${K.planDni ? 'для аркуша' : 'ті самі стовпці, що в аркуші'} «${esc(K.arkush)}» книги гуртка</p>`;
     return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(K.t)}</title><style>${css}</style></head><body><div class="Section1">${top}${grid}${foot}</div></body></html>`;
   }
   const FN = K.fail + '.doc';
