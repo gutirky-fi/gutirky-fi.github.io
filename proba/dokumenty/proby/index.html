@@ -1543,7 +1543,7 @@ var Vkhid = (function () {
     const zst = {imena: ['Олесь', 'Мирося', 'Остап', 'Зоряна'], m: {}}, skilky = [0.8, 0.55, 1, 0.2];
     let tt = rr.map((x, r) => x.rz ? -1 : r).filter(r => r >= 0);
     skilky.forEach((f, c) => tt.slice(0, Math.round(tt.length * f)).forEach(r => { zst.m[pr + '|' + r + '|' + c] = 1; }));
-    const dod = '<div class="zr-p"><div><b>Імена</b> — угорі над стовпцями, лише імена.</div><div><b>✓</b> — лише коли виховник уже підписав точку на бланку юнака; не підписано — порожньо.</div><div><b>Посвідка</b> — дата, коли пробу здобуто (усі точки ✓ і посвідку підписано).</div></div>';
+    const dod = '<div class="zr-p"><div><b>Імена</b> — угорі над стовпцями, лише імена.</div><div><b>✓</b> — лише коли впорядник уже підписав точку на бланку юнака; не підписано — порожньо.</div><div><b>Посвідка</b> — дата, коли пробу здобуто (усі точки ✓ і посвідку підписано).</div></div>';
     const zs = $('sheet-z');
     zs.innerHTML = '<div class="zr-wm" aria-hidden="true">ЗРАЗОК</div>' + bArkush({pr, n: 6, ce: '', hur: 'Лелеки', st: zst, zap: 'Ярко', dod});
     window.addEventListener('afterprint', () => document.body.classList.remove('zr-pr'));

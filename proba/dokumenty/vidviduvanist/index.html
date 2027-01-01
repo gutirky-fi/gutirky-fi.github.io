@@ -1361,7 +1361,7 @@ var Vkhid = (function () {
     for (let c = 0; c < n; c++) { let k = 0; for (let r = 0; r < R; r++) if (st.m[r + ':' + c] === '+') k++; h += `<td data-s="${c}">${k || ''}</td>`; }
     h += `<td></td></tr></tfoot></table>${o.dod || ''}
       <div class="sh-sig"><div class="leg">Позначки: <b>+</b> був · <b>−</b> не був · <b>в</b> — поважна причина</div>
-      <div class="sig"><div>Записав <span>${esc(o.zap || '')}</span></div><div>Перевірив виховник <span></span></div></div></div>
+      <div class="sig"><div>Записав <span>${esc(o.zap || '')}</span></div><div>Перевірив впорядник <span></span></div></div></div>
       <footer class="ft"><span><b>Пласт у Фінляндії</b> · бібліотека гутірок</span><span>Робочий бланк · ті самі стовпці, що в аркуші «Відвідуваність» книги гуртка</span></footer>`;
     return h;
   }
@@ -1428,7 +1428,7 @@ var Vkhid = (function () {
     const top = `<table style="width:100%;border-bottom:2.2pt solid #c8284a"><tr><td><div class="kind">Діловодство гуртка · веде заступник</div><h3>Відвідуваність сходин</h3><div class="sub">Юнацький гурток · «+» був · «−» не був · «в» — відсутній з поважної причини</div></td></tr></table>
       <p>Гурток: <b>${esc($('b-hur').value.trim()) || '______________________'}</b>${Papir.kurinWord()} &nbsp;&nbsp; Рік / місяці: <b>${esc($('b-rik').value.trim()) || '__________'}</b></p>`;
     const grid = sh.querySelector('table.grid').outerHTML;
-    const foot = `<p class="sh-foot">Позначки: + був · − не був · в — поважна причина &nbsp;&nbsp;&nbsp; Записав: ______________ &nbsp;&nbsp; Перевірив виховник: ______________</p><p class="ft"><b>Пласт у Фінляндії</b> · бібліотека гутірок &nbsp;·&nbsp; Робочий бланк · ті самі стовпці, що в аркуші «Відвідуваність» книги гуртка</p>`;
+    const foot = `<p class="sh-foot">Позначки: + був · − не був · в — поважна причина &nbsp;&nbsp;&nbsp; Записав: ______________ &nbsp;&nbsp; Перевірив впорядник: ______________</p><p class="ft"><b>Пласт у Фінляндії</b> · бібліотека гутірок &nbsp;·&nbsp; Робочий бланк · ті самі стовпці, що в аркуші «Відвідуваність» книги гуртка</p>`;
     return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Відвідуваність</title><style>${css}</style></head><body><div class="Section1">${top}${grid}${foot}</div></body></html>`;
   }
   const wordFile = () => new File(['﻿' + wordHtml()], 'Vidviduvanist.doc', {type: 'application/msword'});

@@ -1819,7 +1819,7 @@ window.Nazvy = (function () {
     return `<header class="hd"><div class="hl"><div class="kind">Діловодство гуртка<span class="for">веде ${esc(K.posada)}</span></div><h3>${esc(B.t)}</h3><div class="sub">${esc(B.sub)}</div></div><img src="${EMB}" alt="Пластова лілея"></header>
       <div class="sh-f"><span><i>Гурток</i><u>${esc(v.hur)}</u></span>${kr}<span><i>Рік / місяці</i><u>${esc(v.rik)}</u></span></div>`;
   }
-  const pidpys = (s = st) => `<div class="sh-sig"><div class="leg">${esc(B.leg || '')}</div><div class="sig"><div>Записав <span>${esc(s.zap || '')}</span></div><div>Перевірив виховник <span></span></div></div></div>`;
+  const pidpys = (s = st) => `<div class="sh-sig"><div class="leg">${esc(B.leg || '')}</div><div class="sig"><div>Записав <span>${esc(s.zap || '')}</span></div><div>Перевірив впорядник <span></span></div></div></div>`;
   const pidval = () => `<footer class="ft"><span><b>Пласт у Фінляндії</b> · бібліотека гутірок</span><span>Робочий бланк · ${K.planDni || B.tabl ? 'для аркуша' : 'ті самі ' + (PORT ? 'поля' : 'стовпці') + ', що в аркуші'} «${esc(K.arkush)}» книги гуртка</span></footer>`;
   function tablytsia(ce, s0, R0) {
     const R = R0 || +$('b-ryad').value, st0 = s0 || st;
@@ -1913,7 +1913,7 @@ window.Nazvy = (function () {
   function fmMalyuvaty() {
     const top = [['b-hur', 'Гурток', $('b-hur').value, 'назва гуртка'], ['b-kur', 'Курінь / станиця', $('b-kur').value, 'напр. станиця Гельсінкі'], ['b-rik', 'Рік / місяці', $('b-rik').value, 'напр. 2026–2027']];
     document.querySelector('.fm-top').innerHTML = top.map(([id, l, v, ph]) => `<label class="f"><span>${l}</span><input class="in" data-top="${id}" maxlength="80" value="${esc(v)}" placeholder="${ph}"></label>`).join('')
-      + (PORT ? '' : `<label class="f"><span>Записав (ім'я)</span><input class="in" data-fk="zap" maxlength="40" value="${esc(st.zap || '')}" placeholder="хто заповнив"><small>«Перевірив виховник» — підпис рукою на папері.</small></label>`);
+      + (PORT ? '' : `<label class="f"><span>Записав (ім'я)</span><input class="in" data-fk="zap" maxlength="40" value="${esc(st.zap || '')}" placeholder="хто заповнив"><small>«Перевірив впорядник» — підпис рукою на папері.</small></label>`);
     if (PORT) {
       const ryad = B.tabl ? fmRyady() : ''; $('b-fm-ryad').innerHTML = B.pola.map(([h, ph]) => fmPole(Object.assign({ph}, PL(h), {l: h}), 'f:' + h, st['f:' + h] || '')).join('') + ryad
         + B.bloky.map(([h, n, ph]) => fmPole(Object.assign({}, PL(h), {typ: 'area', ph, l: h}), 'b:' + h, st['b:' + h] || '')).join('');
@@ -1996,7 +1996,7 @@ window.Nazvy = (function () {
       return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(K.t)}</title><style>${css}</style></head><body><div class="Section1">${top}${pf}${B.tabl ? '<p></p>' + sh.querySelector('table.grid').outerHTML : ''}${bl}${sig}${ft}</div></body></html>`;
     }
     const grid = sh.querySelector('table.grid').outerHTML.replace(/<th class="au">([^<]*)<\/th>/g, '<th class="au">$1 (авто)</th>');
-    const foot = `<p>${esc(B.leg || '')} &nbsp;&nbsp;&nbsp; Записав: ______________ &nbsp;&nbsp; Перевірив виховник: ______________</p><p class="ft"><b>Пласт у Фінляндії</b> · бібліотека гутірок &nbsp;·&nbsp; Робочий бланк · ${K.planDni ? 'для аркуша' : 'ті самі стовпці, що в аркуші'} «${esc(K.arkush)}» книги гуртка</p>`;
+    const foot = `<p>${esc(B.leg || '')} &nbsp;&nbsp;&nbsp; Записав: ______________ &nbsp;&nbsp; Перевірив впорядник: ______________</p><p class="ft"><b>Пласт у Фінляндії</b> · бібліотека гутірок &nbsp;·&nbsp; Робочий бланк · ${K.planDni ? 'для аркуша' : 'ті самі стовпці, що в аркуші'} «${esc(K.arkush)}» книги гуртка</p>`;
     return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(K.t)}</title><style>${css}</style></head><body><div class="Section1">${top}${grid}${foot}</div></body></html>`;
   }
   const FN = K.fail + '.doc';
@@ -3381,7 +3381,7 @@ window.Nazvy = (function () {
       ${vtPrymitky(d).map(x => `<p class="pp">${esc(x)}</p>`).join('')}
       <h4>Що й коли сталося</h4>${d.ryadky.length ? `<table><thead><tr><th style="width:15%">Дата</th><th>Що сталося</th><th style="width:12%">Перевірено</th><th style="width:15%">Записав(-ла)</th></tr></thead><tbody>${d.ryadky.map(r => `<tr><td>${esc(isoDd(r.data))}</td><td>${esc(vtPodiia(r, d.imya))}</td><td>${vtStan(r)[1]}</td><td>${esc(r.khto || '')}</td></tr>`).join('')}</tbody></table>` : '<p>Записів немає.</p>'}
       ${d.vnesky.length ? `<h4>Внески за рік</h4><table><thead><tr><th>Внесок</th><th>Треба</th><th>Сплачено</th><th>Стан</th></tr></thead><tbody>${d.vnesky.map(x => `<tr><td>${esc(x.n)}</td><td class="s">${groshi(x.treba)}</td><td class="s">${groshi(x.splacheno)}</td><td>${esc(vtVnStan(x)[1])}</td></tr>`).join('')}</tbody></table>` : ''}
-      <p class="pr">✓ — перевірив виховник; «чекає перевірки» — записано, ще не перевірено. Витяг лише з ім'ям, без прізвища й контактів. Якщо щось не так — скажіть скарбникові чи виховникові.</p>
+      <p class="pr">✓ — перевірив впорядник; «чекає перевірки» — записано, ще не перевірено. Витяг лише з ім'ям, без прізвища й контактів. Якщо щось не так — скажіть скарбникові чи впорядникові.</p>
       <footer class="ft"><span><b>Пласт у Фінляндії</b> · бібліотека гутірок</span><span>Витяг з аркуша «Фінанси» книги гуртка</span></footer></div>`;
   }
   function vtPereglyad() {   // «Переглянути»: витяг на весь екран (на телефоні — пальцями наблизити), далі PDF / Поділитися / Друк
