@@ -1379,7 +1379,7 @@ window.Tochky = (function () {
     document.querySelectorAll('[data-ved]').forEach(el => {
       const potreba = el.dataset.ved.split(','); let tekst, kolir;
       if (el.dataset.ved === 'vlasne') { tekst = el.dataset.vedT; kolir = 'vy'; }   // перегляд і перевірки — завжди власне виховника
-      else if (el.dataset.ved === 'впорядник') { tekst = 'Веде: ви · впорядник'; kolir = 'vy'; }
+      else if (el.dataset.ved === 'впорядник') { tekst = 'Веде: ви · виховник'; kolir = 'vy'; }
       else {
         const je = potreba.filter(p => kym(p).length);
         if (!je.length) { tekst = el.dataset.vedYak === 'kontrol' ? 'Скарбника ще немає — звіряєте ви' : 'Поки ведете ви'; kolir = 'vy'; }
@@ -1400,7 +1400,7 @@ window.Tochky = (function () {
       const inshi = i => [...new Set(posady.filter(x => x.imya === i && x.posada !== p).map(x => x.posada))];
       const khto = imena.length ? [...new Set(imena)].map(i => esc(i) + (inshi(i).length ? ' <small>(також ' + esc(inshi(i).join(', ')) + ')</small>' : '')).join(', ') : 'Поки ведете ви';
       return `<div class="vh-r ${imena.length ? 'yu' : 'vy'}"><span class="vp">${esc(p)}</span><span class="vk">${khto}</span><span class="vc">${esc(chym)}</span></div>`;
-    }).join('') + `<div class="vh-r vy"><span class="vp">впорядник (ви)</span><span class="vk">Ви</span><span class="vc">Учасники · Посади · Підтвердження проб · «Беру гурток»</span></div>`;
+    }).join('') + `<div class="vh-r vy"><span class="vp">виховник (ви)</span><span class="vk">Ви</span><span class="vc">Учасники · Посади · Підтвердження проб · «Беру гурток»</span></div>`;
     b.innerHTML = rjad + '<button class="btn zp-go" type="button" data-zp>Змінити посади</button>';
     b.querySelector('[data-zp]').addEventListener('click', () => zpVidkryty());
     $('v-hto-t').innerHTML = 'Хто що веде зараз<small>' + (peredano ? 'юнаки ведуть ' + peredano + ' з ' + POSADY_CHYM.length + ' посад' : 'поки все ведете ви') + '</small>';

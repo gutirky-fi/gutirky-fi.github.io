@@ -1472,7 +1472,7 @@ window.Stan = (function () {
       ${meta([['Гурток', nazvaH()], ...KUR(), ['Період', P.nazva], ['Гуртковий', hurtk]])}
       ${kpi([[akt + (kand ? ' + ' + kand : ''), 'учасників' + (kand ? ' (+ кандидати)' : '')], [skil, 'сходин'], [pct(at.ser), 'середня присутність'], [md.length, 'мандрівок і заходів'],
              [toch.length, 'точок проб виконано'], [posv.length, 'проб здобуто (посвідки)', posv.length > 0], [vmZ.length, 'вмілостей здобуто', vmZ.length > 0], [vruch.length, 'відзнак вручено', vruch.length > 0]])}
-      <div class="two"><div><h4>Провід гуртка</h4>${tabl(['Посада', 'Ім\'я', 'Від'], pos.map(r => [esc(r['Посада']), `<b>${esc(r["Ім'я"])}</b>`, esc(dd(dt(r['Від'])))]), [0, 0, 'm']) || porozh('Посад у книзі не записано.')}</div>
+      <div class="two"><div><h4>Провід гуртка</h4>${tabl(['Посада', 'Ім\'я', 'Від'], pos.map(r => [esc(t(r['Посада']) === 'впорядник' ? 'виховник' : r['Посада']), `<b>${esc(r["Ім'я"])}</b>`, esc(dd(dt(r['Від'])))]), [0, 0, 'm']) || porozh('Посад у книзі не записано.')}</div>
       <div><h4>Каса за період <small>докладно — фінансовий звіт</small></h4><table class="rkh"><tr><td>Було на початку</td><td class="s">${eur(f.poch)}</td></tr><tr><td>Прийшло</td><td class="s">+ ${eur(f.sN)}</td></tr><tr><td>Витратили</td><td class="s">− ${eur(f.sV)}</td></tr>${f.inshe ? `<tr><td class="m">Інше (повернення, позички, свої гроші)</td><td class="s m">${f.inshe > 0 ? '+ ' : ''}${eur(f.inshe)}</td></tr>` : ''}<tr class="z"><td>У касі на кінець</td><td class="s">${eur(f.kin)}</td></tr></table></div></div>
       <h4>Учасники <small>присутність і здобутки за період</small></h4>
       ${tabl(['Ім\'я', 'Посада', 'Статус', 'Проба зараз', 'Присутність', 'Точок проб', 'Вмілості', 'Відзнаки'],
@@ -1572,7 +1572,7 @@ window.Stan = (function () {
       const h = ist.find(x => t(x["Ім'я"]) === im && t(x['Навчальний рік']) === rk); if (!h) return '<span class="m">—</span>';
       return `${esc(t(h['Посада']) || t(h['Статус']))}<br><span class="m">${pct(num(h['Присутність']))}</span>`;
     };
-    return `<div class="ppr">${shapka('Гурток рік за роком', 'Підсумки кожного пластового року · аркуші «Роки» й «Історія учасників»', 'впорядник')}
+    return `<div class="ppr">${shapka('Гурток рік за роком', 'Підсумки кожного пластового року · аркуші «Роки» й «Історія учасників»', 'виховник')}
       ${meta([['Гурток', nazvaH()], ...KUR(), ['Років у книзі', String(l.length)]])}
       <h4>Підсумки років</h4>
       ${tabl(['Рік', 'Учасників', 'Сходин', 'Присутність', 'Точок проб', 'Вмілостей', 'Відзнак', 'Заходів', 'Прийшло', 'Витратили', 'Різниця'],
@@ -1643,7 +1643,7 @@ window.Stan = (function () {
     const probyT = Object.keys(prRazom).map(pr => { const q = prRazom[pr], vse = IX[pr] || [], brak = vse.filter(x => q.t.indexOf(tochkaN(x.t)) < 0).map(x => x.t);
       return [`<b>${esc(pr)}</b>`, vse.length ? `${new Set(q.t).size} з ${vse.length}` : String(new Set(q.t).size), esc(dd(q.ost)), q.posv ? `<span class="ok">✓ ${esc(dd(dt(q.posv['Дата виконання'])))}</span>` : '—', q.posv ? '—' : vse.length ? (brak.length > 14 ? esc(brak.slice(0, 14).join(', ')) + ' … (ще ' + (brak.length - 14) + ')' : esc(brak.join(', ')) || '—') : '<span class="m">бланка ще немає</span>']; });
     const chips = p.at.ryad.map(rr => { const m = t(rr[im]); return m ? `<span class="${m === '+' ? 'p' : m === 'в' ? 'v' : 'x'}">${ddk(rr._d)} ${esc(m)}</span>` : ''; }).join('');
-    return `<div class="ppr${brk ? ' brk' : ''}">${vyp ? shapka('Виписка для нового гуртка', 'Що вже здобув(-ла) і на чому зупинився(-лась) — для виховника, до якого переходить', 'виховник') : shapka('Картка учасника', 'Усе про одну людину з книги гуртка — від першого дня', 'впорядник')}
+    return `<div class="ppr${brk ? ' brk' : ''}">${vyp ? shapka('Виписка для нового гуртка', 'Що вже здобув(-ла) і на чому зупинився(-лась) — для виховника, до якого переходить', 'виховник') : shapka('Картка учасника', 'Усе про одну людину з книги гуртка — від першого дня', 'виховник')}
       ${meta([['Ім\'я', im], ['Гурток', nazvaH()], ...(vyp ? KUR() : []), ['Статус', vyp ? '' : t(u['Статус']) || 'вибув(-ла)'], ['У Пласті від', plast], ['У гуртку від', vid], ['Посада зараз', vyp ? '' : t(u['Посада'])], ['Проба зараз', t(u['Проба зараз'])], ['Пішов', vyp ? '' : pishov]])}
       ${kpi([[String((new Set(ist.map(h => t(h['Навчальний рік'])).concat(t(u['Статус']) && t(u['Статус']) !== 'вибув' ? [r] : []))).size || 1), 'років у гуртку (за книгою)'], [skhVse, 'сходин відвідано за всі роки'], [o.n ? pct(o.p / o.n) : '—', 'присутність цього року'], [pro.filter(x => t(x['Статус']) === 'виконано' && tochkaN(x['Точка']) !== 'ПОСВІДКА').length, 'точок проб виконано'],
              [Object.values(prRazom).filter(q => q.posv).length, 'проб здобуто', true], [vm.filter(x => t(x['Статус']) === 'здобуто').length, 'вмілостей здобуто', true], [vm.filter(x => t(x['Статус']) === 'працює').length, 'вмілостей у роботі'], [vruch, 'відзнак вручено', true]])}
