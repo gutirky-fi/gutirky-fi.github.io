@@ -1101,11 +1101,38 @@ html.pv-touch #b-print,html.pv-touch #z-druk,html.pv-touch [data-vtd],html.pv-to
     return String(t || '').split(/\s*[,;\/·]\s*(?=(?:станиця|курінь)\s)/i).map(function (x) { x = x.trim(); var m = /^(станиця|курінь)\s*:?\s+(.+)$/i.exec(x); return !x ? null : m ? {l: m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase(), v: m[2]} : {l: 'Курінь', v: x}; })
       .filter(Boolean).sort(function (a, b) { return a.l < b.l ? -1 : a.l > b.l ? 1 : 0; });
   }
-  function kurin() { try { var q = JSON.parse(localStorage.getItem('dokumenty:kurin')); return q && q.a === localStorage.getItem('dokumenty:pryimach') ? rozibKurin(q.n) : []; } catch (x) { return []; } }
-  function kurinRiad() { return kurin().map(function (k) { return '<span><i>' + esc(k.l) + '</i><u>' + esc(k.v) + '</u></span>'; }).join(''); }
-  function kurinWord() { return kurin().map(function (k) { return ' &nbsp;&nbsp; ' + esc(k.l) + ': <b>' + esc(k.v) + '</b>'; }).join(''); }
+  function zKnyhy(k) { try { var q = JSON.parse(localStorage.getItem(k)); return q && q.a === localStorage.getItem('dokumenty:pryimach') && !/\/proba\//.test(location.pathname) ? String(q.n || '') : ''; } catch (x) { return ''; } }   // у навчальній копії — нічого справжнього
+  /* ШАПКА БЛАНКА (01.01.2027, рішення власника): бланк завжди відкривається ПОВНІСТЮ ЧИСТИМ — на друк і писати ручкою.
+     Гурток, курінь / станицю й рік книга лише ПРОПОНУЄ, коли людина почала заповнювати (zapovnyty): їх можна змінити — наприклад, для іншого гуртка. */
+  var byId = function (x) { return document.getElementById(x); }, PO = ['b-hur', 'b-kur', 'b-rik'], zaprop = false;
+  function kurin() { var e = byId('b-kur'); return rozibKurin(e ? e.value : ''); }
+  function rikPl() { var d = new Date(), y = d.getFullYear() - (d.getMonth() < 8 ? 1 : 0); return y + '–' + (y + 1); }
+  function zapovnyty() {
+    if (zaprop) return; zaprop = true;
+    var v = {'b-hur': zKnyhy('dokumenty:hurtok').slice(0, 40), 'b-kur': zKnyhy('dokumenty:kurin'), 'b-rik': rikPl()};
+    PO.forEach(function (k) { var e = byId(k); if (e && !e.value.trim() && v[k]) e.value = v[k]; });
+    byId('b-hur').dispatchEvent(new Event('input', {bubbles: true}));
+  }
+  addEventListener('DOMContentLoaded', function () {
+    var ed = byId('b-edit'), bt = document.querySelector('.bar .btns'); if (!byId('b-hur') || !ed || !bt) return;
+    var mk = function (id, t) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.id = id; b.textContent = t; b.hidden = true; b.style.gridColumn = '1/-1'; bt.appendChild(b); return b; };
+    var zk = mk('b-zkn', 'Вписати мій гурток'), ch = mk('b-chyst', 'Знову чистий бланк'), forma = !!byId('b-fill');
+    var onov = function () {
+      var vp = PO.some(function (k) { var e = byId(k); return e && e.value.trim(); });
+      if (forma) PO.forEach(function (k) { var e = byId(k); if (e) e.closest('.f').hidden = !ed.checked; });   // де є «Заповнити» — ці поля у формі
+      zk.hidden = forma || vp || !zKnyhy('dokumenty:hurtok');
+      ch.hidden = !vp && ![].some.call(document.querySelectorAll('#sheet [data-k]'), function (x) { return x.textContent.trim(); });
+    };
+    ed.addEventListener('change', function () { if (ed.checked) zapovnyty(); });
+    zk.addEventListener('click', function () { zaprop = false; zapovnyty(); });
+    ch.addEventListener('click', function () { if (!confirm('Стерти вписане й почати з чистого бланка?')) return; PO.forEach(function (k) { var e = byId(k); if (e) e.value = ''; }); ed.checked = false; location.reload(); });
+    ['input', 'change', 'click', 'submit'].forEach(function (n) { document.addEventListener(n, function () { setTimeout(onov, 0); }); });
+    setTimeout(onov, 0);
+  });
+  function kurinRiad(t) { var l = t == null ? kurin() : rozibKurin(t); if (!l.length) return '<span><i>Курінь / станиця</i><u></u></span>'; return l.map(function (k) { return '<span><i>' + esc(k.l) + '</i><u>' + esc(k.v) + '</u></span>'; }).join(''); }
+  function kurinWord() { var l = kurin(); if (!l.length) return ' &nbsp;&nbsp; Курінь / станиця: ______________'; return l.map(function (k) { return ' &nbsp;&nbsp; ' + esc(k.l) + ': <b>' + esc(k.v) + '</b>'; }).join(''); }
 
-  window.Papir = {fit: fit, view: view, rozibKurin: rozibKurin, kurinRiad: kurinRiad, kurinWord: kurinWord};
+  window.Papir = {fit: fit, view: view, rozibKurin: rozibKurin, kurinRiad: kurinRiad, kurinWord: kurinWord, zapovnyty: zapovnyty, zKnyhy: zKnyhy, rikPl: rikPl};
 })();
 </script>
 <script>/* «Ця дата вже записана?» — СПІЛЬНЕ для «Відвідуваності» (vidviduvanist.html) і «Вхід виховника → Після сходин» (vykhovnyk.html). 13.11.2026.

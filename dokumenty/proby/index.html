@@ -139,7 +139,7 @@ button{cursor:pointer}
 .hd .sub{margin-top:3px;color:var(--pm);font-size:13px}
 .hd img{height:58px;width:auto;flex:none}
 .sh-f{display:flex;gap:22px;margin:2px 0 10px;font-size:13px}
-.sh-f:has(span:nth-child(4)){display:grid;grid-template-columns:1.15fr 1fr;gap:5px 22px}   /* гурток, курінь, станиця, рік на вузькому аркуші — два рядки по два */
+.sh-f:has(span:nth-child(3)){display:grid;grid-template-columns:1.15fr 1fr;gap:5px 22px}   /* гурток, курінь, станиця, рік на вузькому аркуші — два рядки по два */
 .sh-f span{display:flex;align-items:flex-end;gap:6px;flex:1;min-width:0}
 .sh-f i{font-style:normal;color:var(--pm);white-space:nowrap}
 .sh-f u{flex:1;min-height:18px;border-bottom:1px solid var(--pl);text-decoration:none;font-weight:600;padding:0 3px}
@@ -297,7 +297,7 @@ html.vykh .btn.main{background:var(--d);border-color:var(--d);color:#0e1f15}html
 .lst li b{color:var(--ink)}
 @media (max-width:700px){.prb{grid-template-columns:1fr 1fr}.tt{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}}
 /* бланк: огляд гуртка, A4 стоячи */
-.bar.pb{grid-template-columns:1.3fr 1.2fr .7fr auto}
+.bar.pb{grid-template-columns:1.2fr 1.2fr 1.1fr .6fr auto}
 .sheet.pt{aspect-ratio:auto;min-height:0;min-width:640px;max-width:820px;padding:4.4% 4.6% 3%}
 .pg{width:100%;border-collapse:collapse;table-layout:fixed}
 .pg th,.pg td{border:1px solid var(--pl);padding:1px 3px;font-size:10px;line-height:1.2;text-align:center;vertical-align:middle;height:17px}
@@ -451,6 +451,7 @@ if(k)document.documentElement.classList.add('samvh','rano');}catch(x){}})();</sc
   <section id="p-b" role="tabpanel" aria-labelledby="t-b" class="blank">
     <div class="card bar pb">
       <label class="f"><span>Гурток</span><input class="in" id="b-hur" placeholder="назва гуртка" maxlength="40"></label>
+      <label class="f"><span>Курінь / станиця</span><input class="in" id="b-kur" placeholder="напр. станиця Гельсінкі" maxlength="80"></label>
       <label class="f"><span>Проба</span><select class="in" id="b-pr"></select></label>
       <label class="f"><span>Імен</span><select class="in" id="b-n"><option>6</option><option selected>8</option><option>10</option><option>12</option></select></label>
       <div class="btns" style="grid-template-columns:auto auto">
@@ -1151,11 +1152,38 @@ if(k)document.documentElement.classList.add('samvh','rano');}catch(x){}})();</sc
     return String(t || '').split(/\s*[,;\/·]\s*(?=(?:станиця|курінь)\s)/i).map(function (x) { x = x.trim(); var m = /^(станиця|курінь)\s*:?\s+(.+)$/i.exec(x); return !x ? null : m ? {l: m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase(), v: m[2]} : {l: 'Курінь', v: x}; })
       .filter(Boolean).sort(function (a, b) { return a.l < b.l ? -1 : a.l > b.l ? 1 : 0; });
   }
-  function kurin() { try { var q = JSON.parse(localStorage.getItem('dokumenty:kurin')); return q && q.a === localStorage.getItem('dokumenty:pryimach') ? rozibKurin(q.n) : []; } catch (x) { return []; } }
-  function kurinRiad() { return kurin().map(function (k) { return '<span><i>' + esc(k.l) + '</i><u>' + esc(k.v) + '</u></span>'; }).join(''); }
-  function kurinWord() { return kurin().map(function (k) { return ' &nbsp;&nbsp; ' + esc(k.l) + ': <b>' + esc(k.v) + '</b>'; }).join(''); }
+  function zKnyhy(k) { try { var q = JSON.parse(localStorage.getItem(k)); return q && q.a === localStorage.getItem('dokumenty:pryimach') && !/\/proba\//.test(location.pathname) ? String(q.n || '') : ''; } catch (x) { return ''; } }   // у навчальній копії — нічого справжнього
+  /* ШАПКА БЛАНКА (01.01.2027, рішення власника): бланк завжди відкривається ПОВНІСТЮ ЧИСТИМ — на друк і писати ручкою.
+     Гурток, курінь / станицю й рік книга лише ПРОПОНУЄ, коли людина почала заповнювати (zapovnyty): їх можна змінити — наприклад, для іншого гуртка. */
+  var byId = function (x) { return document.getElementById(x); }, PO = ['b-hur', 'b-kur', 'b-rik'], zaprop = false;
+  function kurin() { var e = byId('b-kur'); return rozibKurin(e ? e.value : ''); }
+  function rikPl() { var d = new Date(), y = d.getFullYear() - (d.getMonth() < 8 ? 1 : 0); return y + '–' + (y + 1); }
+  function zapovnyty() {
+    if (zaprop) return; zaprop = true;
+    var v = {'b-hur': zKnyhy('dokumenty:hurtok').slice(0, 40), 'b-kur': zKnyhy('dokumenty:kurin'), 'b-rik': rikPl()};
+    PO.forEach(function (k) { var e = byId(k); if (e && !e.value.trim() && v[k]) e.value = v[k]; });
+    byId('b-hur').dispatchEvent(new Event('input', {bubbles: true}));
+  }
+  addEventListener('DOMContentLoaded', function () {
+    var ed = byId('b-edit'), bt = document.querySelector('.bar .btns'); if (!byId('b-hur') || !ed || !bt) return;
+    var mk = function (id, t) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.id = id; b.textContent = t; b.hidden = true; b.style.gridColumn = '1/-1'; bt.appendChild(b); return b; };
+    var zk = mk('b-zkn', 'Вписати мій гурток'), ch = mk('b-chyst', 'Знову чистий бланк'), forma = !!byId('b-fill');
+    var onov = function () {
+      var vp = PO.some(function (k) { var e = byId(k); return e && e.value.trim(); });
+      if (forma) PO.forEach(function (k) { var e = byId(k); if (e) e.closest('.f').hidden = !ed.checked; });   // де є «Заповнити» — ці поля у формі
+      zk.hidden = forma || vp || !zKnyhy('dokumenty:hurtok');
+      ch.hidden = !vp && ![].some.call(document.querySelectorAll('#sheet [data-k]'), function (x) { return x.textContent.trim(); });
+    };
+    ed.addEventListener('change', function () { if (ed.checked) zapovnyty(); });
+    zk.addEventListener('click', function () { zaprop = false; zapovnyty(); });
+    ch.addEventListener('click', function () { if (!confirm('Стерти вписане й почати з чистого бланка?')) return; PO.forEach(function (k) { var e = byId(k); if (e) e.value = ''; }); ed.checked = false; location.reload(); });
+    ['input', 'change', 'click', 'submit'].forEach(function (n) { document.addEventListener(n, function () { setTimeout(onov, 0); }); });
+    setTimeout(onov, 0);
+  });
+  function kurinRiad(t) { var l = t == null ? kurin() : rozibKurin(t); if (!l.length) return '<span><i>Курінь / станиця</i><u></u></span>'; return l.map(function (k) { return '<span><i>' + esc(k.l) + '</i><u>' + esc(k.v) + '</u></span>'; }).join(''); }
+  function kurinWord() { var l = kurin(); if (!l.length) return ' &nbsp;&nbsp; Курінь / станиця: ______________'; return l.map(function (k) { return ' &nbsp;&nbsp; ' + esc(k.l) + ': <b>' + esc(k.v) + '</b>'; }).join(''); }
 
-  window.Papir = {fit: fit, view: view, rozibKurin: rozibKurin, kurinRiad: kurinRiad, kurinWord: kurinWord};
+  window.Papir = {fit: fit, view: view, rozibKurin: rozibKurin, kurinRiad: kurinRiad, kurinWord: kurinWord, zapovnyty: zapovnyty, zKnyhy: zKnyhy, rikPl: rikPl};
 })();
 </script>
 <script>/* Вибір точок проби кнопками — СПІЛЬНЕ для «Проб» (proby.html) і «Вхід виховника → Прийшов, перейшов, пішов → Що вже має» (vykhovnyk.html). 14.11.2026.
@@ -1312,7 +1340,10 @@ var Vkhid = (function () {
     var chyt = function () { var p = js(sessionStorage, KP); return p && p.a === u && p.k === t.kod ? p : null; };
     if (!/^(imena|perevirka|posady|proby|probyKopiia|stan|den|spysok|nazvy|nomery|vmilosti|kalendar|kalSpilne|hroshi|vnesky|vytiah|kasa|novi|zvit|zvity|uchasnyky|vypadky|bachyv|zavdannia)$/.test(t.dija)) { var p0 = js(sessionStorage, KP); if (p0) { delete p0.proby; if (/^(uchasnyk|posadaZminyty)$/.test(t.dija)) delete p0.imena; pysh(sessionStorage, KP, p0); } }
     var knyha = function () { return f0(u, Object.assign({}, o, {body: JSON.stringify(t)})).then(function (r) { return r.clone().json().then(function (v) {
-      if (!v) return r; if (v.ok && typeof v.kurin === 'string') pysh(localStorage, 'dokumenty:kurin', v.kurin ? {a: u, n: v.kurin} : null); if (v.znak) pysh(localStorage, KZ, {a: u, z: v.znak});
+      if (!v) return r;
+      if (v.ok) { var zap = function (k, n) { pysh(localStorage, k, n ? {a: u, n: n} : null); };   // гурток, курінь, станиця — щоб бланк міг їх запропонувати
+        if (typeof v.kurin === 'string') zap('dokumenty:kurin', v.kurin); if (v.hurtok) zap('dokumenty:hurtok', v.hurtok); }
+      if (v.znak) pysh(localStorage, KZ, {a: u, z: v.znak});
       if (v.vkhidZakryto) dispatchEvent(new CustomEvent('knyha:zakryto'));
       if (v.ok && MISH.test(t.dija) && (t.dija === 'proby' || t.dija === 'kalendar' || v.rol === 'd' || v.rol === 'v')) { var p = chyt() || {a: u, k: t.kod}; p[t.dija] = {t: Date.now(), v: v}; delete p[t.dija].v.znak; delete p[t.dija].v.vkhidZakryto; if (t.dija === 'imena' || p.imena) pysh(sessionStorage, KP, p); }
       if (!v.ok && /Невірний код/.test(v.pomylka || '')) {   // код змінили — старого більше не пробуємо
@@ -1418,7 +1449,7 @@ var Vkhid = (function () {
     const k = td.dataset.k; if (bst.m[k]) delete bst.m[k]; else bst.m[k] = 1; td.textContent = bst.m[k] ? '✓' : '';
   });
   $('sheet').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.isContentEditable) { e.preventDefault(); e.target.blur(); } });
-  ['b-pr', 'b-n', 'b-edit', 'b-hur'].forEach(id => $(id).addEventListener(id === 'b-hur' ? 'input' : 'change', () => { bZberegty(); bMal(); }));
+  ['b-pr', 'b-n', 'b-edit', 'b-hur', 'b-kur'].forEach(id => $(id).addEventListener(/^b-(hur|kur)$/.test(id) ? 'input' : 'change', () => { bZberegty(); bMal(); }));
   $('b-print').addEventListener('click', () => { bZberegty(); window.print(); });
   function otkryty(tap) {   // на телефоні «Переглянути» немає: торкаєшся аркуша — він відкривається на весь екран, готовий до вписування
     if (tap && !$('b-edit').checked) { $('b-edit').checked = true; bZberegty(); bMal(); }
