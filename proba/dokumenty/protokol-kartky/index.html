@@ -2168,7 +2168,9 @@ window.Nazvy = (function () {
   }
   function pkUvaha(i) {
     const b = document.querySelector(`.pk-k[data-k="${i}"] .pk-u`); if (!b) return; const s = PK[i].h.reduce((a, x) => a + x, 0), n = Number($('z-p' + idx(PKR.n)).value) || 0;
-    b.hidden = !(n && s && s !== n); b.textContent = s > n ? `Голосів ${s}, а присутніх ${n}. Перевірте.` : `Голосів ${s} з ${n}. Хтось не голосував?`;
+    b.hidden = !(n && s && s !== n); b.textContent = s > n ? `Голосів ${s}, а присутніх ${n}. Перевірте.` : `Голосів ${s} з ${n}. Ще ${n - s}.`;
+    document.querySelectorAll(`.pk-k[data-k="${i}"] [data-pk="+"]`).forEach(q => { q.disabled = pkZamok || !!(n && s >= n); });   // більше голосів, ніж присутніх, не натиснути (власник 01.01.2027)
+    document.querySelectorAll(`.pk-k[data-k="${i}"] [data-pk="-"]`).forEach(q => { q.disabled = pkZamok || !PK[i].h[+q.dataset.j]; });
   }
   function pkMal() {
     const NAZ = ['За', 'Проти', 'Утрим.'], b = $('z-pk'), d = pkZamok ? ' disabled' : ''; if (!b) return;
@@ -2420,6 +2422,7 @@ window.Nazvy = (function () {
     const brak = K.polia.map((p, i) => [p, i]).filter(([p, i]) => p.req && !$('z-p' + i).value.trim());
     document.querySelectorAll('#z-polia .f').forEach(f => f.classList.toggle('need', brak.some(([, i]) => i === +f.dataset.i)));
     if (K.planDni && !$('z-p' + idx('Коли (місяць/квартал)')).value) { const x = $('z-p' + idx(bezDnia ? 'Коли (місяць/квартал)' : 'Термін')); x.closest('.f').classList.add('need'); msg.textContent = bezDnia ? 'Виберіть місяць.' : 'Виберіть день або натисніть «День ще невідомий».'; return x.focus(); }
+    if (PKR) { const n = Number($('z-p' + idx(PKR.n)).value) || 0, i = PK.findIndex(x => n && x.h.reduce((a, q) => a + q, 0) > n); if (i >= 0) { msg.textContent = `Питання ${i + 1}: голосів більше, ніж присутніх (${n}). Перевірте.`; document.querySelector(`.pk-k[data-k="${i}"]`).scrollIntoView({block: 'center'}); return; } }
     if (brak.length) { msg.textContent = 'Заповніть: ' + brak.map(([p]) => p.l || p.h).join(', ') + '.'; return $('z-p' + brak[0][1]).focus(); }
     const bad = K.polia.map((p, i) => [p, i]).find(([p, i]) => p.typ === 'num' && $('z-p' + i).value.trim() && !/^\d+([.,]\d+)?$/.test($('z-p' + i).value.trim()));
     if (bad) { msg.textContent = '«' + (bad[0].l || bad[0].h) + '» — лише число.'; return $('z-p' + bad[1]).focus(); }
