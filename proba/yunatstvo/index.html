@@ -548,6 +548,7 @@ html.vkl-g .vtabs .wd{display:none}
 .moie p{margin:6px 0 12px;color:var(--body);font-size:15.5px;line-height:1.45}.moie input,.moie select{width:100%;box-sizing:border-box;min-height:48px;margin:0 0 12px;padding:10px 14px;border:1px solid var(--ln);border-radius:var(--s-r,12px);background:var(--bg,#14171a);color:var(--ink);font-size:17px}
 .moie .go0{width:100%;min-height:48px;border:0;border-radius:var(--s-r,12px);background:#c8284a;color:#fff;font-weight:700;font-size:16px;cursor:pointer}
 .uv{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;margin:0 0 22px;padding:12px 18px;min-height:52px;border:1px solid var(--ln);border-radius:var(--s-r-plytka,18px);background:none;color:var(--body);font-size:15.5px;text-align:left;cursor:pointer}.uv b{white-space:nowrap;color:#ff7d99}
+.moie h3 small{font:400 14px/1 var(--txt,inherit);letter-spacing:0;text-transform:none;color:#ff7d99;margin-left:6px}.moie a.lnk{display:inline-flex;align-items:center;margin-top:8px}.zp{display:grid;gap:8px}.zp a{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 16px;border:1px solid var(--ln);border-radius:var(--s-r,12px);background:var(--card2,#2a2f36);color:var(--ink);font-weight:700;text-decoration:none}.zp i{font-style:normal;color:#ff7d99}
 </style></head>
 <body>
 <style>
@@ -2068,17 +2069,25 @@ document.querySelectorAll('a.back, a#nazad').forEach(function(b){var t;try{t=new
 
 <script>(function(){
   if (!location.hash) location.replace(location.pathname + '#yun');
-  var y=document.querySelector('.ybar[href="/dokumenty/"]:not(.vy)'); y.href='/proba/dokumenty/'; y.querySelector('span').textContent='для діловодів: план, протокол, каса';
-  var D={'Олесь':{z:[['28.01','Знайти маршрут до музею Arabia']],v:[['3 з 5','Кераміка І','готуюся'],['здобуто','Впоряд І','']]},'Дана':{z:[['17.01','Вибрати пісню на сходини'],['01.03','Намалювати прапорець гуртка']],v:[['1 з 5','Будова літальних апаратів І','готуюся']]},'Ярко':{z:[],v:[]}};
-  var b=document.createElement('div'); y.before(b); var K='proba-yun', im=''; try{im=sessionStorage.getItem(K)||''}catch(e){}
+  var y=document.querySelector('.ybar[href="/dokumenty/"]:not(.vy)'); y.hidden=true; y.style.display='none';
+  var P='/proba/dokumenty/', POD=[['нд','10.01','Гурткова Рада','12:00–14:00, в одностроях'],['нд','17.01','Сходини: Кераміка','12:00–14:00'],['нд','31.01','Прогулька: музей Arabia','збір о 12:00'],['нд','07.02','Сходини: керамічна студія','взяти фартух'],['нд','14.02','Сходини: Шевченківські читання','ділимо ролі'],['нд','21.02','Прогулька: ковзани','']];
+  var ZV=[['17.01','Дана','Вибрати пісню на сходини'],['28.01','Олесь','Знайти маршрут до музею Arabia'],['28.02','Остап','Вивчити вірш на Шевченківські читання'],['01.03','Дана','Намалювати прапорець гуртка']];
+  var D={'Олесь':{p:'гуртковий',f:[['План праці','plan/'],['Сходини','skhodyny/'],['Завдання','zavdannia/']],v:[['3 з 5','Кераміка І','готуюся'],['здобуто','Впоряд І','']]},'Дана':{p:'писар',f:[['Протокол','protokol/']],v:[['1 з 5','Будова літальних апаратів І','готуюся']]},'Ярко':{p:'',f:[],v:[]}};
+  var b=document.createElement('div'); y.before(b); var K='proba-yun', im='', vp=0, vz=0; try{im=sessionStorage.getItem(K)||''}catch(e){}
   function r(a,t,d){return '<div class="r"><time>'+a+'</time><span><b>'+t+'</b>'+(d||'')+'</span></div>'}
-  function uv(){b.innerHTML='<button type="button" class="uv" data-m="kod"><span>У гуртку? Побачиш свої завдання й події.</span><b>Увійти →</b></button>'}
+  function uv(){b.innerHTML='<button type="button" class="uv" data-m="kod"><span>Ти в гуртку? Тут будуть твої події й завдання.</span><b>Увійти →</b></button>'}
   function kod(){b.innerHTML='<div class="moie"><div class="top0"><h3>Вхід у гурток</h3><button type="button" class="lnk" data-m="uv">Закрити</button></div><p>Код дає виховник. Вводиш один раз. У пробі підійде будь-який.</p><input id="mk" aria-label="Код гуртка" placeholder="Код гуртка" autocomplete="off"><button type="button" class="go0" data-m="imia">Далі</button></div>';document.getElementById('mk').focus()}
   function imia(){b.innerHTML='<div class="moie"><div class="top0"><h3>Хто ти?</h3><button type="button" class="lnk" data-m="uv">Закрити</button></div><p>Вибери своє ім’я. Телефон його запам’ятає.</p><select id="mi" aria-label="Твоє ім’я"><option>Олесь</option><option>Дана</option><option>Ярко</option></select><button type="button" class="go0" data-m="tak">Увійти</button></div>'}
-  function moie(){var d=D[im];if(!d)return uv();b.innerHTML='<div class="moie"><div class="top0"><h3>Моє · '+im+'</h3><button type="button" class="lnk" data-m="vyi">Вийти</button></div><h4>Найближча подія</h4>'+r('неділя<b>10.01</b>','Гурткова Рада','12:00–14:00, в одностроях')+'<h4>Мої завдання</h4>'+(d.z.map(function(x){return r('до<b>'+x[0]+'</b>',x[1])}).join('')||'<p>Завдань немає.</p>')+'<h4>Мої вмілості</h4>'+(d.v.map(function(x){return r(x[0],x[1],x[2])}).join('')||'<p>Ще жодної. Вибери внизу, у «Вмілостях».</p>')+'</div>'}
+  function moie(){var d=D[im];if(!d)return uv(); var z=ZV.filter(function(x){return vz||x[1]===im});
+    b.innerHTML='<div class="moie"><div class="top0"><h3>'+im+(d.p?'<small> '+d.p+'</small>':'')+'</h3><button type="button" class="lnk" data-m="vyi">Вийти</button></div>'
+    +'<h4>'+(vp?'Усі події':'Найближчі події')+'</h4>'+POD.slice(0,vp?99:2).map(function(x){return r(x[0]+'<b>'+x[1]+'</b>',x[2],x[3])}).join('')+'<button type="button" class="lnk" data-m="vp">'+(vp?'Згорнути':'Показати всі')+'</button>'
+    +'<h4>'+(vz?'Завдання гуртка':'Мої завдання')+'</h4>'+(z.map(function(x){return r('до<b>'+x[0]+'</b>',x[2],vz?x[1]:'')}).join('')||'<p>У тебе завдань немає.</p>')+'<button type="button" class="lnk" data-m="vz">'+(vz?'Лише мої':'Завдання всього гуртка')+'</button>'
+    +'<h4>Мої вмілості</h4>'+(d.v.map(function(x){return r(x[0],x[1],x[2])}).join('')||'<p>Ще жодної. Вибери нижче, у «Вмілостях».</p>')
+    +(d.f.length?'<h4>Записати</h4><div class="zp">'+d.f.map(function(x){return '<a href="'+P+x[1]+'">'+x[0]+'<i aria-hidden="true">→</i></a>'}).join('')+'</div>':'')
+    +'<a class="lnk" href="'+P+'">Усі посади й обов’язки</a></div>'}
   b.addEventListener('click',function(e){var q=e.target.closest('[data-m]');if(!q)return;var m=q.dataset.m;
-    if(m==='kod')kod();else if(m==='uv')uv();else if(m==='imia'){if(!document.getElementById('mk').value.trim())return document.getElementById('mk').focus();imia()}
-    else{im=m==='tak'?document.getElementById('mi').value:'';try{im?sessionStorage.setItem(K,im):sessionStorage.removeItem(K)}catch(x){}moie()}});
+    if(m==='kod')kod();else if(m==='uv')uv();else if(m==='vp'){vp=!vp;moie()}else if(m==='vz'){vz=!vz;moie()}else if(m==='imia'){if(!document.getElementById('mk').value.trim())return document.getElementById('mk').focus();imia()}
+    else{im=m==='tak'?document.getElementById('mi').value:'';vp=vz=0;try{im?sessionStorage.setItem(K,im):sessionStorage.removeItem(K)}catch(x){}moie()}});
   moie();
 })()</script>
 </body>
