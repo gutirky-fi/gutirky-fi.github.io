@@ -554,9 +554,10 @@ html.pv-touch #b-print,html.pv-touch #z-druk,html.pv-touch [data-vtd],html.pv-to
 /* відкрито з «Входу виховника» (?v): колір виховника, як у vykhovnyk.html (14.11) */
 /* «План праці»: кнопки подій — як у календарі; план по днях — як «Уже записано» */
 .vydy{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}.vydy button{min-height:44px;padding:6px 14px;border:1px solid var(--ln);border-radius:var(--s-r-pil);background:var(--card2);font-size:15px}.vydy [aria-pressed=true]{border-color:var(--d-t);color:var(--d-t);font-weight:700}
+.bd{display:block;margin:-6px 0 12px;min-height:44px;padding:0 2px;border:0;background:none;color:var(--body);font-size:15px;text-decoration:underline;text-underline-offset:3px}
 .pld{margin:16px 0 0}.pld h4{margin:14px 0 4px;font:600 15px/1.2 var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 .pld .pr{display:flex;gap:14px;align-items:center;width:100%;min-height:52px;padding:8px 4px;border:0;border-top:1px solid var(--ln);background:none;text-align:left;color:var(--ink);font-size:16px}
-.pld .pd{flex:none;width:34px;text-align:center;font-weight:700;font-size:18px;line-height:1.1}.pld .pr small{display:block;font-weight:400;font-size:13.5px;color:var(--mut)}.pld .pt{min-width:0;overflow-wrap:anywhere;line-height:1.3}.pld small.zt{color:var(--ok-t)}.pld small.st{color:#f0c060}
+.pld .pd{flex:none;width:34px;text-align:center;font-weight:700;font-size:18px;line-height:1.1}.pld .pd.zd{width:52px;font-size:16px}.pld .pr small{display:block;font-weight:400;font-size:13.5px;color:var(--mut)}.pld .pt{min-width:0;overflow-wrap:anywhere;line-height:1.3}.pld small.zt{color:var(--ok-t)}.pld small.st{color:#f0c060}
 #z-polia .shche{margin:4px 0 14px}.shche summary::before{content:'+'!important}#z-polia .shche>div{padding:4px 14px 2px}
 html.vykh{--d:#3daf6e;--d-t:#62cf93}
 html.vykh .back span{display:inline!important}
@@ -1445,7 +1446,7 @@ var Vkhid = (function () {
     if (!t || !t.dija) return f0.apply(window, arguments);
     var zn = js(localStorage, KZ); if (zn && zn.a === u) t.znak = zn.z;
     var chyt = function () { var p = js(sessionStorage, KP); return p && p.a === u && p.k === t.kod ? p : null; };
-    if (!/^(imena|perevirka|posady|proby|probyKopiia|stan|den|spysok|nazvy|nomery|vmilosti|kalendar|kalSpilne|hroshi|vnesky|vytiah|kasa|novi|zvit|zvity|uchasnyky|vypadky|bachyv)$/.test(t.dija)) { var p0 = js(sessionStorage, KP); if (p0) { delete p0.proby; if (/^(uchasnyk|posadaZminyty)$/.test(t.dija)) delete p0.imena; pysh(sessionStorage, KP, p0); } }
+    if (!/^(imena|perevirka|posady|proby|probyKopiia|stan|den|spysok|nazvy|nomery|vmilosti|kalendar|kalSpilne|hroshi|vnesky|vytiah|kasa|novi|zvit|zvity|uchasnyky|vypadky|bachyv|zavdannia)$/.test(t.dija)) { var p0 = js(sessionStorage, KP); if (p0) { delete p0.proby; if (/^(uchasnyk|posadaZminyty)$/.test(t.dija)) delete p0.imena; pysh(sessionStorage, KP, p0); } }
     var knyha = function () { return f0(u, Object.assign({}, o, {body: JSON.stringify(t)})).then(function (r) { return r.clone().json().then(function (v) {
       if (!v) return r; if (v.znak) pysh(localStorage, KZ, {a: u, z: v.znak});
       if (v.vkhidZakryto) dispatchEvent(new CustomEvent('knyha:zakryto'));
@@ -1855,8 +1856,10 @@ window.Nazvy = (function () {
       if (t.dija === 'imena') return {ok: true, imena: DEMO_IM};
       if (t.dija === 'spysok') return {ok: true, spysok: Object.values(DDB).map(x => x.nazva)};
       if (t.dija === 'nazvy') return {ok: true, nazvy: ['Шиття', 'Якірництво', 'нашивка табору «Літо 2026»', 'нашивка 1-ї проби']};
-      if (t.dija === 'stan') { const x = DDB[dKey(t.dani)]; return x ? {ok: true, ye: true, zatverdzheno: !!x.zatv, khto: x.khto, koly: x.koly, dani: x.dani} : {ok: true, ye: false}; }
-      if (t.dija === 'kalendar') return {ok: true, podii: Object.values(DDB).filter(x => x.zatv && x.dani['Термін']).map((x, i) => ({id: i + 1, d: x.dani['Термін'], t: x.dani['Ціль / тема'], st: 'затверджено'})), plan: Object.values(DDB).filter(x => !(x.zatv && x.dani['Термін'])).map(x => Object.assign({t: x.dani['Ціль / тема'], st: x.dani['Статус'], z: x.zatv ? 1 : 0}, x.dani['Термін'] ? {d: x.dani['Термін']} : {m: misK(x.dani['Коли (місяць/квартал)'])}))};
+      if (t.dija === 'stan') { const x = DDB[dKey(t.dani)]; return x ? {ok: true, ye: true, zatverdzheno: !!x.zatv, mozhna: !!K.planDni, khto: x.khto, koly: x.koly, dani: x.dani} : {ok: true, ye: false}; }
+      if (t.dija === 'zapys' && t.bulo) { const x = DDB[dKey(t.bulo)]; if (!x) return {ok: false, pomylka: 'Немає такого заходу.'}; delete DDB[dKey(t.bulo)]; const kv = 'd' + Math.random().toString(36).slice(2, 10); DDB[dKey(t.dani)] = Object.assign(x, {dani: Object.assign({}, t.dani), khto: t.khto, koly: 'щойно', zatv: false}); return {ok: true, ryadok: x.ryadok, onovleno: true}; }
+      if (t.dija === 'kalendar') return {ok: true, planZm: 1, podii: Object.values(DDB).filter(x => x.zatv && x.dani['Термін']).map((x, i) => ({id: i + 1, d: x.dani['Термін'], t: x.dani['Ціль / тема'], st: 'затверджено'})), plan: Object.values(DDB).filter(x => !(x.zatv && x.dani['Термін'])).map(x => Object.assign({t: x.dani['Ціль / тема'], st: x.dani['Статус'], z: x.zatv ? 1 : 0}, x.dani['Термін'] ? {d: x.dani['Термін']} : {m: misK(x.dani['Коли (місяць/квартал)'])}))};
+      if (t.dija === 'zavdannia') return {ok: true, zavdannia: Object.values(DDB).filter(x => !['зроблено', 'відкладено'].includes(x.dani['Статус'])).map(x => ({t: x.dani['Завдання'], khto: x.dani['Відповідальний'] || '', d: x.dani['Термін'] || ''})).sort((a, b) => (a.d || '9').localeCompare(b.d || '9'))};
       if (t.dija === 'kalSpilne') return {ok: true, ye: true, spilne: [{d: '2027-01-31', t: 'Спільні сходини: День Соборності', st: 'затверджено'}]};
       if (t.dija === 'vnesky') {
         const sp = JSON.parse(JSON.stringify(K.demoSplacheno || {}));
@@ -2042,7 +2045,7 @@ window.Nazvy = (function () {
   function chystyNekliuchovi() { K.polia.forEach((p, i) => { const el = $('z-p' + i); if (el && !KLX.includes(p.h)) el.value = p.typovo || ''; }); shcheLichba(); }
   async function perevirStan() {
     if (!KL.length || fixing) return;
-    const b = $('z-stan'), kl = {};
+    const b = $('z-stan'), kl = {}; if (K.planDni && planZmina()) return;
     for (const h of KL) { const v = $('z-p' + idx(h)).value.trim(); if (!v) { b.hidden = true; zamok(false); return; } kl[h] = v; }
     // «Перевіряю…» — лише якщо довго: інакше кнопка під пальцем зсувається і натиск «Надіслати» губиться
     const moye = ++stanN, tm = setTimeout(() => { if (moye === stanN) { b.hidden = false; b.className = 'stan chk'; b.textContent = 'Перевіряю, чи це вже записано…'; } }, 400);
@@ -2053,7 +2056,7 @@ window.Nazvy = (function () {
     if (K.kliuchShche) K.kliuchShche.forEach(h => { const e = $('z-p' + idx(h)); if (v.ye && v.dani && !e.value && v.dani[h]) e.value = v.dani[h]; });
     if (v.ye && v.dani) KL.forEach(h => { if (h !== 'Дата' && v.dani[h]) { kl[h] = String(v.dani[h]); const e = $('z-p' + idx(h)); if (e.tagName === 'SELECT' && ![...e.options].some(o => o.value === kl[h])) e.add(new Option(kl[h], kl[h])); e.value = kl[h]; } });   // назва — як у книзі
     const nm = K.planDni ? '«' + kl['Ціль / тема'] + '»' + ($('z-p' + idx('Термін')).value ? ', ' + isoDd($('z-p' + idx('Термін')).value) : '') : kliuchOpys(kl);
-    zSt = v.ye ? v : null;
+    zSt = v.ye ? v : null; if (K.planDni) misiats();
     if (!v.ye) {
       b.hidden = true; zamok(false);
       if (zapovneno) { chystyNekliuchovi(); zapovneno = false; }
@@ -2075,6 +2078,8 @@ window.Nazvy = (function () {
       el.value = x;
     });
     if (v.khto && !v.zatverdzheno) { const kh = $('z-khto'); if (![...kh.options].some(o => o.value === v.khto)) kh.add(new Option(v.khto, v.khto)); }
+    if (K.planDni && planVidkr && !planBulo) planBulo = planK();
+    if (K.planDni && planZm) { const e = $('z-p' + idx('Примітка')); e.value = e.value.replace(/^Календар №\d+(?: · )?/, ''); }   // службовий зв'язок із календарем людині не показуємо — книга його зберігає сама
     zapovneno = true; zamok(!!v.zatverdzheno && ROL !== 'v'); shcheLichba();   // виховник доповнює й затверджене (13.12; виправлено 27.12)
   }
   $('z-polia').addEventListener('change', e => { const f = e.target.closest('.f'), p = f && K.polia[+f.dataset.i]; if (p) usiVykonano(p.h); shcheLichba(); });
@@ -2139,7 +2144,8 @@ window.Nazvy = (function () {
     }
     { const kf = KL.length && $('z-p' + idx(KL[KL.length - 1])); const blok = kf && (kf.closest('.row2') || kf.closest('.f')); if (blok) blok.after($('z-stan')); }
     K.polia.forEach((p, i) => { const el = $('z-p' + i); if (el && p.typ === 'date' && !p.pust) el.value = K.den && ostData ? ostData : den(); if (el && p.typovo) el.value = p.typovo; });
-    if (K.planDni) { planMisiatsi(); misiats(); if (kod) setTimeout(planDni, 0); }
+    if (K.arkush === 'Завдання' && kod) setTimeout(zvSpysok, 0);
+    if (K.planDni) { bezDnia = false; zSt = null; planBulo = null; planVidkr = false; $('z-p' + idx('Коли (місяць/квартал)')).closest('.f').insertAdjacentHTML('afterend', '<button type="button" class="bd" id="z-bd">День ще невідомий</button>'); planMisiatsi(); misiats(); if (kod) setTimeout(planDni, 0); }
     $('z-khto').innerHTML = opts(VYKH ? imena.concat(['виховник']) : imena, '— виберіть —'); if (VYKH) $('z-khto').value = 'виховник'; if (ROL === 's') $('z-khto').innerHTML = opts([PAMKH]); Khto.init($('z-khto'), {vykh: VYKH, pamiat: ROL !== 's'});
     const m = $('z-msg'); m.style.color = ''; m.textContent = K.povtor || ''; $('z-fixing').hidden = true; $('z-fixing').textContent = 'Виправляєте щойно надісланий запис — зміни ляжуть у той самий рядок книги.';
     zSt = null; zapovneno = false; $('z-stan').hidden = true; zamok(false); $('z-send').lastChild.textContent = 'Надіслати в книгу';
@@ -2160,8 +2166,21 @@ window.Nazvy = (function () {
   function misiats() {
     const d = $('z-p' + idx('Термін')).value, e = $('z-p' + idx('Коли (місяць/квартал)')), p = $('z-p' + idx('Період'));
     if (d) { const v = MISP[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4); if (misK(e.value) !== d.slice(0, 7)) { if (![...e.options].some(o => o.value === v)) e.add(new Option(v, v)); e.value = v; } }
-    e.closest('.f').hidden = !!d; p.value = /^20\d\d\/\d\d/.test(e.value) ? 'рік' : /квартал/.test(e.value) ? 'квартал' : 'місяць'; vydyVydno();
+    if (d) bezDnia = false; else if (e.value) bezDnia = true;
+    e.closest('.f').hidden = !bezDnia; $('z-p' + idx('Термін')).closest('.f').hidden = bezDnia; $('z-bd').textContent = bezDnia ? 'Вибрати день' : 'День ще невідомий'; planStan(); p.value = /^20\d\d\/\d\d/.test(e.value) ? 'рік' : /квартал/.test(e.value) ? 'квартал' : 'місяць'; vydyVydno();
   }
+  let planBulo = null, planZm = 0, planVidkr = false;   // відкрили захід із «Плану по днях»: зміни дня чи назви — той самий запис, не другий
+  const planK = () => ({'Ціль / тема': $('z-p' + idx('Ціль / тема')).value.trim(), 'Термін': $('z-p' + idx('Термін')).value, 'Коли (місяць/квартал)': $('z-p' + idx('Коли (місяць/квартал)')).value, 'Період': $('z-p' + idx('Період')).value});
+  function planZmina() {   // true — захід відкрито й щось у ньому змінили (книгу не питаємо)
+    if (!planBulo || !zSt) return false; const n = planK(), b = $('z-stan'), dn = n['Термін'] !== planBulo['Термін'], tn = norm(n['Ціль / тема']) !== norm(planBulo['Ціль / тема']); if (!dn && !tn) return false;
+    const s = $('z-p' + idx('Статус')); if (dn && n['Термін'] && s.value === 'відкладено') s.value = 'нове';
+    stanN++; b.hidden = false; b.className = 'stan ye';
+    b.innerHTML = [dn ? `<b>${n['Термін'] ? (planBulo['Термін'] ? 'Переносите' : 'Ставите') + ' на ' + isoDd(n['Термін']) : 'Без дня'}</b>${planBulo['Термін'] ? ' (було ' + isoDd(planBulo['Термін']) + ')' : ''}.` : '', tn ? `<b>Замість «${esc(planBulo['Ціль / тема'])}»</b> буде «${esc(n['Ціль / тема'])}».` : ''].filter(Boolean).join(' ') + (planZm ? ' Виховник затвердить — і зміниться скрізь.' : ' Поки що день і назву змінює виховник у «Календарі».');
+    return true;
+  }
+  let bezDnia = false;   // «День ще невідомий» — замість дня місяць
+  function planStan() { $('z-p' + idx('Статус')).closest('.f').hidden = !zSt; }   // новий запис — завжди «планується»; стан міняють, коли подія вже є
+  $('z-polia').addEventListener('click', e => { if (e.target.id !== 'z-bd') return; bezDnia = !bezDnia; $('z-p' + idx('Термін')).value = ''; $('z-p' + idx('Коли (місяць/квартал)')).value = ''; misiats(); $('z-p' + idx(bezDnia ? 'Коли (місяць/квартал)' : 'Термін')).focus(); });
   function vydyVydno() { document.querySelectorAll('.vydy button').forEach(b => { const x = norm($(b.dataset.do).value), v = norm(b.dataset.vyd); b.setAttribute('aria-pressed', x === v || x.startsWith(v + ':')); }); }
   $('z-polia').addEventListener('click', e => {
     const b = e.target.closest('.vydy button'); if (!b) return; const i = $(b.dataset.do); if (i.disabled) return;
@@ -2170,20 +2189,33 @@ window.Nazvy = (function () {
   });
   $('z-polia').addEventListener('input', e => { if (K.planDni) vydyVydno(); });
   $('z-polia').addEventListener('focusout', e => { const b = K.planDni && e.target.closest('.f'); if (b && b.querySelector('.vydy') && e.target.tagName === 'INPUT') { const v = e.target.value.replace(/[:\s]+$/, ''); if (v !== e.target.value) { e.target.value = v; vydyVydno(); } } });
+  /* «Завдання»: унизу — хто що має зробити; натиснути — відкрити й поставити «зроблено» */
+  let zvR = [];
+  async function zvSpysok() {
+    const box = $('z-plan'); if (!box || !kod) return; let v; try { v = await zapyt({kod, dija: 'zavdannia'}); } catch (x) { v = null; }
+    if (!v || !v.ok) return; zvR = v.zavdannia || []; box.hidden = false;
+    box.innerHTML = `<div class="dh"><b>Ще не зроблено</b></div><p class="ds">${zvR.length ? 'Натисніть на завдання, щоб змінити його чи поставити «зроблено».' : 'Усе зроблено, завдань немає.'}</p>` + zvR.map((x, j) => `<button type="button" class="pr" data-zv="${j}"><span class="pd zd">${x.d ? x.d.slice(8) + '.' + x.d.slice(5, 7) : '—'}</span><span class="pt">${esc(x.t)}<small>${esc(x.khto || 'ще ніхто не взяв')}</small></span></button>`).join('');
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('#z-plan [data-zv]'); if (!b) return; $('z-done').hidden = true; $('z-form').hidden = false; fixing = false; formaChysta();
+    $('z-p' + idx('Завдання')).value = zvR[+b.dataset.zv].t; perevirStan(); $('z-form').scrollIntoView({behavior: 'smooth', block: 'start'});
+  });
   let pdN = 0, pdR = [];
   async function planDni() {
     const box = $('z-plan'), moye = ++pdN; if (!box || !kod) return;
     let a, s; try { [a, s] = await Promise.all([zapyt({kod, dija: 'kalendar'}), zapyt({kod, dija: 'kalSpilne'}).catch(() => null)]); } catch (x) { a = null; }
     if (moye !== pdN || !a || !a.ok) return;
-    const sh = den(), DN = ['нд', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'], bez = t => String(t).replace(/^станиця:\s*/i, '');
-    pdR = (a.podii || []).filter(x => x.d && x.st !== 'скасовано').map(x => ({d: x.d, t: x.t, st: x.st === 'ідея' ? 'ідея' : x.st, k: x.st === 'затверджено' || x.st === 'перенесено' ? 'zt' : '', my: x.st !== 'ідея' && !/^станиця:/i.test(x.t)}))
-      .concat((a.plan || []).map(x => ({d: x.d || '', m: x.m || '', t: x.t, st: x.st === 'зроблено' ? 'зроблено' : x.z === 1 ? 'затверджено' : x.z === 0 ? 'чекає на виховника' : 'у плані', k: x.z === 1 ? 'zt' : '', my: !/^станиця:/i.test(x.t)})))
+    const sh = den(), mynule = (d => { d.setDate(d.getDate() - 14); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })(new Date()), DN = ['нд', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'], bez = t => String(t).replace(/^станиця:\s*/i, '');
+    planZm = a.planZm ? 1 : 0;
+    const ust = t => /^станиця:/i.test(t), nov = x => x.pl && !x.pl.z ? [x.pl.st === 'відкладено' && x.st !== 'відкладено' ? 'відкласти' : '', x.pl.d && x.pl.d !== x.d && x.pl.st !== 'відкладено' ? 'на ' + isoDd(x.pl.d).slice(0, 5) : '', norm(x.pl.t) !== norm(bez(x.t)) ? '«' + x.pl.t + '»' : ''].filter(Boolean).join(', ') : '';
+    pdR = (a.podii || []).filter(x => x.st !== 'скасовано' && (x.d || x.st === 'відкладено')).map(x => { const n = nov(x), v = x.pl && x.pl.st === 'зроблено' ? 'відбулося' : x.st; return {d: x.d, vk: !x.d, t: x.t, st: n ? v + ' · чекає на виховника: ' + n : v, k: !n && (x.st === 'затверджено' || x.st === 'перенесено') ? 'zt' : '', my: x.st !== 'ідея' && !ust(x.t) && (!!x.pl || !!x.d), vd: x.pl ? x.pl.d : x.d, vt: x.pl ? x.pl.t : x.t}; })
+      .concat((a.plan || []).map(x => ({d: x.d || '', m: x.m || '', t: x.t, st: x.st === 'зроблено' ? 'відбулося' : x.z === 1 ? 'затверджено' : x.z === 0 ? 'чекає на виховника' : 'у плані', k: x.z === 1 ? 'zt' : '', my: !ust(x.t), vd: x.d || '', vt: x.t})))
       .concat(((s && s.spilne) || []).map(x => ({d: x.d, t: x.t, st: 'станиця', k: 'st'})))
-      .filter(x => x.d ? x.d >= sh : x.m >= sh.slice(0, 7)).sort((x, y) => (x.d || x.m + '-99').localeCompare(y.d || y.m + '-99'));
+      .filter(x => x.vk || (x.d ? x.d >= mynule : x.m >= sh.slice(0, 7))).sort((x, y) => (x.vk ? 'я' : x.d || x.m + '-99').localeCompare(y.vk ? 'я' : y.d || y.m + '-99'));
     let mis = '';
     box.hidden = false;
-    box.innerHTML = `<div class="dh"><b>План по днях</b></div><p class="ds">${pdR.length ? 'Натисніть на подію, щоб її відкрити й доповнити.' : 'Поки порожньо. Перша подія з’явиться тут, щойно її запишете.'}</p>` + pdR.map((x, j) => {
-      const mk = (x.d || x.m).slice(0, 7), h = mk !== mis ? `<h4>${MISP[+mk.slice(5) - 1]} ${mk.slice(0, 4)}</h4>` : ''; mis = mk;
+    box.innerHTML = `<div class="dh"><b>План по днях</b></div><p class="ds">${pdR.length ? 'Натисніть на подію, щоб доповнити її, перенести чи відкласти.' : 'Поки порожньо. Перша подія з’явиться тут, щойно її запишете.'}</p>` + pdR.map((x, j) => {
+      const mk = x.vk ? 'vk' : (x.d || x.m).slice(0, 7), h = mk !== mis ? `<h4>${x.vk ? 'Відкладено' : MISP[+mk.slice(5) - 1] + ' ' + mk.slice(0, 4)}</h4>` : ''; mis = mk;
       const w = x.d ? DN[new Date(x.d + 'T12:00').getDay()] : '', vm = `<span class="pd">${x.d ? +x.d.slice(8) : '?'}<small>${x.d ? w : 'день'}</small></span><span class="pt">${esc(bez(x.t))}<small class="${x.k}">${esc(x.st)}</small></span>`;
       return h + (x.my ? `<button type="button" class="pr" data-pd="${j}">${vm}</button>` : `<div class="pr">${vm}</div>`);
     }).join('');
@@ -2192,9 +2224,9 @@ window.Nazvy = (function () {
     const b = e.target.closest('#z-plan [data-pd]'); if (!b) return; const x = pdR[+b.dataset.pd]; if (!x) return;
     if ($('z-form').hidden) { $('z-done').hidden = true; $('z-form').hidden = false; }
     if (fixing) { fixing = false; } formaChysta();
-    $('z-p' + idx('Термін')).value = x.d; $('z-p' + idx('Ціль / тема')).value = x.t;
-    if (!x.d) { const el = $('z-p' + idx('Коли (місяць/квартал)')), v = MISP[+x.m.slice(5) - 1] + ' ' + x.m.slice(0, 4); if (![...el.options].some(o => o.value === v)) el.add(new Option(v, v)); el.value = v; }
-    misiats(); perevirStan(); $('z-form').scrollIntoView({behavior: 'smooth', block: 'start'});
+    $('z-p' + idx('Термін')).value = x.vd; $('z-p' + idx('Ціль / тема')).value = x.vt;
+    if (!x.vd) { const el = $('z-p' + idx('Коли (місяць/квартал)')), v = MISP[+x.m.slice(5) - 1] + ' ' + x.m.slice(0, 4); if (![...el.options].some(o => o.value === v)) el.add(new Option(v, v)); el.value = v; }
+    misiats(); planVidkr = true; perevirStan(); $('z-form').scrollIntoView({behavior: 'smooth', block: 'start'});
   });
   let nazadOk = false;
   $('z-form').addEventListener('input', e => {
@@ -2219,6 +2251,7 @@ window.Nazvy = (function () {
     const msg = $('z-msg'); msg.style.color = 'var(--d-t)';
     const brak = K.polia.map((p, i) => [p, i]).filter(([p, i]) => p.req && !$('z-p' + i).value.trim());
     document.querySelectorAll('#z-polia .f').forEach(f => f.classList.toggle('need', brak.some(([, i]) => i === +f.dataset.i)));
+    if (K.planDni && !$('z-p' + idx('Коли (місяць/квартал)')).value) { const x = $('z-p' + idx(bezDnia ? 'Коли (місяць/квартал)' : 'Термін')); x.closest('.f').classList.add('need'); msg.textContent = bezDnia ? 'Виберіть місяць.' : 'Виберіть день або натисніть «День ще невідомий».'; return x.focus(); }
     if (brak.length) { msg.textContent = 'Заповніть: ' + brak.map(([p]) => p.l || p.h).join(', ') + '.'; return $('z-p' + brak[0][1]).focus(); }
     const bad = K.polia.map((p, i) => [p, i]).find(([p, i]) => p.typ === 'num' && $('z-p' + i).value.trim() && !/^\d+([.,]\d+)?$/.test($('z-p' + i).value.trim()));
     if (bad) { msg.textContent = '«' + (bad[0].l || bad[0].h) + '» — лише число.'; return $('z-p' + bad[1]).focus(); }
@@ -2237,11 +2270,12 @@ window.Nazvy = (function () {
     }
     if (!$('z-khto').value) { msg.textContent = 'Виберіть, хто записав.'; return $('z-khto').focus(); }
     if (zSt && zSt.zatverdzheno && ROL !== 'v') { msg.textContent = 'Цей запис уже затверджено — змінити може лише виховник.'; return; }
+    if (K.planDni && !planZm && planZmina()) { msg.textContent = 'День і назву записаного заходу поки що змінює виховник у «Календарі».'; return; }
     const dani = {};
     K.polia.forEach((p, i) => { dani[p.h] = $('z-p' + i).value.trim(); });   // порожнє теж: щоб виправлення могло стерти
     const b = $('z-send'), khto = $('z-khto').value; b.disabled = true; msg.style.color = ''; msg.textContent = 'Надсилаю в книгу…';
     try {
-      const v = await zapyt(ost && fixing ? {kod, dija: 'vypravyty', kvytok: ost.kvytok, dani, khto} : {kod, dija: 'zapys', arkush: K.arkush, dani, khto});
+      const v = await zapyt(ost && fixing ? {kod, dija: 'vypravyty', kvytok: ost.kvytok, dani, khto} : Object.assign({kod, dija: 'zapys', arkush: K.arkush, dani, khto}, planBulo && planZm && zSt ? {bulo: planBulo} : {}));
       if (!v.ok) throw new Error(v.pomylka || 'Книга не прийняла запис.');
       const vypr = fixing; fixing = false;
       if (!vypr) ost = v.kvytok ? {kvytok: v.kvytok} : null;
