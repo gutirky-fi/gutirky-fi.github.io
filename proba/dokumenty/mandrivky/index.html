@@ -1533,14 +1533,16 @@ window.Stan = (function () {
     return n + '-' + z + ' сходини';
   }
 
-  /* План праці для інших форм (01.01.2027): подію записано один раз — у плані, решта форм її вибирає.
-     [{d, t: 'Прогулька: Arabia', vyd: 'прогулька', tema: 'Arabia', skh: чи сходини, o: що робимо, kh: хто відповідає, st}] — лише гурткове й з датою; null — немає зв'язку */
+  /* План праці для інших форм (01.01.2027): подію записано один раз — у плані, решта форм її вибирає; stan: 1 — спільна подія станиці.
+     [{d, t: 'Прогулька: Arabia', vyd: 'прогулька', tema: 'Arabia', skh: чи сходини, o: що робимо, kh: хто відповідає, st}] — лише з датою; null — немає зв'язку */
   const rozib = t => { t = String(t || '').trim(); const m = /^([^:]{1,20}):\s*(.+)$/.exec(t); return {vyd: (m ? m[1] : '').trim().toLowerCase(), tema: m ? m[2].trim() : t}; };
   async function plan(zapyt, kod) {
-    let v; try { v = await zapyt({kod, dija: 'kalendar'}); } catch (x) { v = null; } if (!v || !v.ok) return null;
-    const skh = t => /^(сходини|гурткова рада)/i.test(t), nash = t => t && !/^станиця:/i.test(t);
+    let v, s; try { [v, s] = await Promise.all([zapyt({kod, dija: 'kalendar'}), zapyt({kod, dija: 'kalSpilne'}).catch(() => null)]); } catch (x) { v = null; } if (!v || !v.ok) return null;
+    const skh = t => /^(сходини|спільні сходини|гурткова рада)/i.test(t), nash = t => t && !/^станиця:/i.test(t);
+    const st = ((s && s.ok && s.spilne) || []).filter(x => x.d && !/^(скасовано|відкладено)$/.test(x.st)).map(x => ({d: x.d, t: x.t, o: '', kh: '', st: '', stan: 1}))   // спільні події станиці: їх теж записує хронікар чи гуртковий
+      .concat((v.podii || []).filter(x => x.d && /^станиця:/i.test(x.t) && !/^(ідея|скасовано|відкладено)$/.test(x.st)).map(x => ({d: x.d, t: x.t.replace(/^станиця:\s*/i, ''), o: '', kh: '', st: '', stan: 1})));
     return (v.podii || []).filter(x => x.d && !/^(ідея|скасовано|відкладено)$/.test(x.st)).map(x => Object.assign({d: x.d, t: x.t, o: '', kh: '', st: ''}, x.pl ? {o: x.pl.o || '', kh: x.pl.kh || '', st: x.pl.st} : {}))
-      .concat((v.plan || []).filter(x => x.d).map(x => ({d: x.d, t: x.t, o: x.o || '', kh: x.khto || '', st: x.st}))).filter(x => nash(x.t)).map(x => Object.assign(x, rozib(x.t), {skh: skh(x.t)})).sort((a, b) => a.d.localeCompare(b.d));
+      .concat((v.plan || []).filter(x => x.d).map(x => ({d: x.d, t: x.t, o: x.o || '', kh: x.khto || '', st: x.st}))).filter(x => nash(x.t)).concat(st).map(x => Object.assign(x, rozib(x.t), {skh: skh(x.t)})).map(x => x.stan && (v.zapysy || []).some(z => z.d === x.d && (x.skh ? z.a === 'Сходини' : z.a === 'Мандрівки' && rozib(z.t).tema.toLowerCase() === x.tema.toLowerCase())) ? Object.assign(x, {st: 'зроблено'}) : x).sort((a, b) => a.d.localeCompare(b.d));
   }
   const buly = v => v && v.ye ? Object.values(v.prys || {}).filter(x => x === '+').length : 0;
 
@@ -1976,6 +1978,7 @@ window.Nazvy = (function () {
       if (t.dija === 'kalendar' && K.zPlanu) return {ok: true, podii: [[-2, 'Сходини: Вузли', 'вчимо 5 вузлів'], [-9, 'Прогулька: музей Arabia', 'збір о 12:00'], [12, 'Мандрівка: Нуксіо', 'намети, вогнище']].map((x, i) => ({id: i + 1, d: plusD(x[0]), t: x[1], st: 'затверджено', pl: {d: plusD(x[0]), t: x[1], st: 'нове', z: 1, o: x[2], kh: 'Олесь'}})), plan: []};
       if (t.dija === 'kalendar') return {ok: true, planZm: 1, podii: Object.values(DDB).filter(x => x.zatv && x.dani['Термін']).map((x, i) => ({id: i + 1, d: x.dani['Термін'], t: x.dani['Ціль / тема'], st: 'затверджено'})).concat([{id: 91, d: '2027-03-21', t: 'Нічна гра в лісі', st: 'ідея', khto: 'Остап'}, {id: 92, d: '2027-04-24', t: 'Похід із ночівлею', st: 'ідея', khto: 'Дана'}]), plan: Object.values(DDB).filter(x => !(x.zatv && x.dani['Термін'])).map(x => Object.assign({t: x.dani['Ціль / тема'], st: x.dani['Статус'], z: x.zatv ? 1 : 0}, x.dani['Термін'] ? {d: x.dani['Термін']} : {m: misK(x.dani['Коли (місяць/квартал)'])}))};
       if (t.dija === 'zavdannia') return {ok: true, zavdannia: Object.values(DDB).filter(x => !['зроблено', 'відкладено'].includes(x.dani['Статус'])).map(x => ({t: x.dani['Завдання'], khto: x.dani['Відповідальний'] || '', d: x.dani['Термін'] || ''})).sort((a, b) => (a.d || '9').localeCompare(b.d || '9'))};
+      if (t.dija === 'kalSpilne' && K.zPlanu) return {ok: true, ye: true, spilne: [{d: plusD(-5), t: 'Прогулька: Ковзани', st: 'затверджено'}]};
       if (t.dija === 'kalSpilne') return {ok: true, ye: true, spilne: [{d: '2027-01-31', t: 'Спільні сходини: День Соборності', st: 'затверджено'}]};
       if (t.dija === 'vnesky') {
         const sp = JSON.parse(JSON.stringify(K.demoSplacheno || {}));
@@ -2357,9 +2360,9 @@ window.Nazvy = (function () {
   const plusD = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   async function zpSpysok() {
     const Z = K.zPlanu, l = await Stan.plan(zapyt, kod); let b = $('z-zp');
-    zpR = (l || []).filter(x => x.skh === !!Z.skh && x.d >= plusD(-28) && x.d <= plusD(Z.napered || 0) && x.st !== 'зроблено').slice(-5);
+    zpR = (l || []).filter(x => x.skh === !!Z.skh && x.d >= plusD(-28) && x.d <= plusD(Z.napered || 0) && x.st !== 'зроблено').slice(-6);
     if (!b) { b = document.createElement('div'); b.id = 'z-zp'; b.className = 'den pld'; } $('z-polia').prepend(b);
-    b.hidden = !zpR.length; b.innerHTML = `<div class="dh"><b>З плану праці</b></div><p class="ds">Натисніть на подію: дата й назва впишуться самі.</p>` + zpR.map((x, j) => `<button type="button" class="pr" data-zp="${j}"><span class="pd zd">${x.d.slice(8)}.${x.d.slice(5, 7)}</span><span class="pt">${esc(x.t)}</span></button>`).join('');
+    b.hidden = !zpR.length; b.innerHTML = `<div class="dh"><b>З плану праці</b></div><p class="ds">Натисніть на подію: дата й назва впишуться самі.</p>` + zpR.map((x, j) => `<button type="button" class="pr" data-zp="${j}"><span class="pd zd">${x.d.slice(8)}.${x.d.slice(5, 7)}</span><span class="pt">${esc(x.t)}${x.stan ? '<small class="st">станиця</small>' : ''}</span></button>`).join('');
   }
   async function zpUchasnyky() {   // скільки було — з «Відвідуваності» того дня (якщо вже записана й поле порожнє)
     const U = K.zPlanu ? K.zPlanu.uch : K.kartky && K.kartky.n, e = U && $('z-p' + idx(U)), d = $('z-p' + idx('Дата')).value; if (!e || !d || d > den()) return;

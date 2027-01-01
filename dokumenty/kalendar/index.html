@@ -452,7 +452,8 @@ var Vkhid = (function () {
     let a = SH.s ? sviata(+ym.slice(0, 4)).slice() : [];
     {
       let b = [];
-      b = b.concat(zap.map((x, i) => ({zp: 1, id: 'z' + i, d: x.d, t: x.t, n: 'записано в книзі гуртка'})), pod.filter(x => x.d && (stoit(x) || x.st === 'ідея')), plan.map((x, i) => x.d ? zPlanu(x, i) : null).filter(Boolean), spl.map(zSp));
+      const tm = t => String(t).replace(/^станиця:\s*/i, '').replace(/^[^:]{1,20}:\s*/, '').trim().toLowerCase(), uzhe = x => spl.some(q => q.d === x.d && (tm(q.t) === tm(x.t) || (x.a === 'Сходини' && /^(спільні )?сходини/i.test(q.t))));   // спільну подію станиці хронікар теж записав — показуємо раз
+      b = b.concat(zap.map((x, i) => uzhe(x) ? null : ({zp: 1, id: 'z' + i, d: x.d, t: x.t, n: 'записано в книзі гуртка'})).filter(Boolean), pod.filter(x => x.d && (stoit(x) || x.st === 'ідея')), plan.map((x, i) => x.d ? zPlanu(x, i) : null).filter(Boolean), spl.map(zSp));
       pod.forEach(x => (x.bulo || []).forEach(q => b.push({gh: 1, d: q.d, t: x.t, n: q.n, id: x.id})));
       a = a.concat(zlyty(b).filter(x => SH[chy(x)]), rol === 'v' && SH.i ? insh.map(zIn) : []);
     }

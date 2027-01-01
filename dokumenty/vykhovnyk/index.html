@@ -1034,14 +1034,16 @@ window.Stan = (function () {
     return n + '-' + z + ' сходини';
   }
 
-  /* План праці для інших форм (01.01.2027): подію записано один раз — у плані, решта форм її вибирає.
-     [{d, t: 'Прогулька: Arabia', vyd: 'прогулька', tema: 'Arabia', skh: чи сходини, o: що робимо, kh: хто відповідає, st}] — лише гурткове й з датою; null — немає зв'язку */
+  /* План праці для інших форм (01.01.2027): подію записано один раз — у плані, решта форм її вибирає; stan: 1 — спільна подія станиці.
+     [{d, t: 'Прогулька: Arabia', vyd: 'прогулька', tema: 'Arabia', skh: чи сходини, o: що робимо, kh: хто відповідає, st}] — лише з датою; null — немає зв'язку */
   const rozib = t => { t = String(t || '').trim(); const m = /^([^:]{1,20}):\s*(.+)$/.exec(t); return {vyd: (m ? m[1] : '').trim().toLowerCase(), tema: m ? m[2].trim() : t}; };
   async function plan(zapyt, kod) {
-    let v; try { v = await zapyt({kod, dija: 'kalendar'}); } catch (x) { v = null; } if (!v || !v.ok) return null;
-    const skh = t => /^(сходини|гурткова рада)/i.test(t), nash = t => t && !/^станиця:/i.test(t);
+    let v, s; try { [v, s] = await Promise.all([zapyt({kod, dija: 'kalendar'}), zapyt({kod, dija: 'kalSpilne'}).catch(() => null)]); } catch (x) { v = null; } if (!v || !v.ok) return null;
+    const skh = t => /^(сходини|спільні сходини|гурткова рада)/i.test(t), nash = t => t && !/^станиця:/i.test(t);
+    const st = ((s && s.ok && s.spilne) || []).filter(x => x.d && !/^(скасовано|відкладено)$/.test(x.st)).map(x => ({d: x.d, t: x.t, o: '', kh: '', st: '', stan: 1}))   // спільні події станиці: їх теж записує хронікар чи гуртковий
+      .concat((v.podii || []).filter(x => x.d && /^станиця:/i.test(x.t) && !/^(ідея|скасовано|відкладено)$/.test(x.st)).map(x => ({d: x.d, t: x.t.replace(/^станиця:\s*/i, ''), o: '', kh: '', st: '', stan: 1})));
     return (v.podii || []).filter(x => x.d && !/^(ідея|скасовано|відкладено)$/.test(x.st)).map(x => Object.assign({d: x.d, t: x.t, o: '', kh: '', st: ''}, x.pl ? {o: x.pl.o || '', kh: x.pl.kh || '', st: x.pl.st} : {}))
-      .concat((v.plan || []).filter(x => x.d).map(x => ({d: x.d, t: x.t, o: x.o || '', kh: x.khto || '', st: x.st}))).filter(x => nash(x.t)).map(x => Object.assign(x, rozib(x.t), {skh: skh(x.t)})).sort((a, b) => a.d.localeCompare(b.d));
+      .concat((v.plan || []).filter(x => x.d).map(x => ({d: x.d, t: x.t, o: x.o || '', kh: x.khto || '', st: x.st}))).filter(x => nash(x.t)).concat(st).map(x => Object.assign(x, rozib(x.t), {skh: skh(x.t)})).map(x => x.stan && (v.zapysy || []).some(z => z.d === x.d && (x.skh ? z.a === 'Сходини' : z.a === 'Мандрівки' && rozib(z.t).tema.toLowerCase() === x.tema.toLowerCase())) ? Object.assign(x, {st: 'зроблено'}) : x).sort((a, b) => a.d.localeCompare(b.d));
   }
   const buly = v => v && v.ye ? Object.values(v.prys || {}).filter(x => x === '+').length : 0;
 
