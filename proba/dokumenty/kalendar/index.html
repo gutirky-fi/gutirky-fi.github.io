@@ -419,7 +419,7 @@ var Vkhid = (function () {
     const r = await zapyt({dija: 'imena'});
     if (!r.ok) { kod = bulo; return r; }
     imena = (r.imena || []).slice().sort((a, b) => String(a).localeCompare(String(b), 'uk')); rol = r.rol;
-    if (!DEMO) { if (rol === 'v') { try { sessionStorage.setItem(VKOD, k); } catch (x) {} } else ls(DKOD, JSON.stringify({a: addr, k})); }   // код гуртка пам'ятає телефон (для цієї книги); код виховника — лише ця вкладка
+    if (!DEMO) { if (rol === 'v') { try { sessionStorage.setItem(VKOD, k); } catch (x) {} if (!VYKH) { location.replace('?v'); return r; } } else ls(DKOD, JSON.stringify({a: addr, k})); }   // код гуртка пам'ятає телефон (для цієї книги); код виховника — лише ця вкладка
     await onovyty(); mal(); return r;
   }
   function vyity() { Vkhid.chysto(); kod = rol = ''; imena = []; pod = []; zap = []; plan = []; spl = []; insh = []; TAB = 'k'; $('kh-p').textContent = PIDP; ls(DKOD, null); try { sessionStorage.removeItem(VKOD); } catch (x) {} zbii(''); mal(); }
@@ -599,7 +599,7 @@ var Vkhid = (function () {
   (async () => {   // телефон уже входив — заходимо самі
     if (DEMO) { const n = $('rb-t'); if (n) n.textContent = 'Ваші зміни лишаються тільки в цьому браузері.'; return uviity('v'); }
     if (!addr) return;
-    let k = ''; try { k = sessionStorage.getItem(VKOD) || ''; } catch (x) {}
+    let k = ''; if (VYKH) try { k = sessionStorage.getItem(VKOD) || ''; } catch (x) {}   // код виховника — лише зі «Входу виховника» (?v); через «Мій гурток» календар завжди юнацький, як інші форми (02.01.2027)
     if (!k) { try { const q = JSON.parse(ls(DKOD)); if (q && q.a === addr) k = q.k; } catch (x) {} }
     if (!k) return;
     Vkhid.sam();
